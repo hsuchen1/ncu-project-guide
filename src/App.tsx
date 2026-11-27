@@ -4,8 +4,9 @@ import Header, { type Page } from './components/Header';
 import BulletinBoard from './components/BulletinBoard';
 import { useAuth } from './auth/AuthContext';
 import LoginModal from './auth/LoginModal';
+import ProfilePage from './profile/ProfilePage';
 
-const pageFromHash = (): Page => window.location.hash === '#bulletin-board' ? 'bulletin-board' : 'project-plan';
+const pageFromHash = (): Page => window.location.hash === '#profile' ? 'profile' : window.location.hash === '#bulletin-board' ? 'bulletin-board' : 'project-plan';
 
 function ProjectInput() {
   return (
@@ -37,7 +38,7 @@ function ProjectInput() {
 }
 
 export default function App() {
-  const { loginOpen } = useAuth();
+  const { loginOpen, logout } = useAuth();
   const [page, setPage] = useState<Page>(pageFromHash);
   useEffect(() => {
     const updatePage = () => { setPage(pageFromHash()); window.scrollTo(0, 0); };
@@ -47,7 +48,7 @@ export default function App() {
 
   return (
     <div className="site-shell">
-      <Header page={page} onNavigate={nextPage => { window.location.hash = nextPage; }} />
+      <Header page={page} onNavigate={nextPage => { window.location.hash = nextPage; }} onLogout={() => { logout(); if (page === 'profile') window.location.hash = 'project-plan'; }} />
       <main className="workspace" hidden={page !== 'project-plan'}>
         <div className="left-grid" aria-hidden="true" />
         <div className="coordinates" aria-hidden="true"><span>24.9675° N<br />121.1916° E</span><i className="crosshair" /></div>
@@ -66,6 +67,7 @@ export default function App() {
         </footer>
       </main>
       <BulletinBoard hidden={page !== 'bulletin-board'} />
+      <ProfilePage hidden={page !== 'profile'} />
       {loginOpen && <LoginModal />}
     </div>
   );
