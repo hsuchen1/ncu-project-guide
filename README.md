@@ -31,7 +31,7 @@ npm run preview
 - `public/assets/ncu-logo.png`：從同一參考圖擷取的品牌 Logo。
 - 字型透過 npm 套件本機提供，不依賴外部字型服務。
 
-桌面版首頁以原圖 1672 × 941 的比例為基準；平板與手機使用響應式排版。首頁的通知、登入、輸入模式、附件與開始規劃按鈕保留為無實際功能的 UI。
+桌面版首頁以原圖 1672 × 941 的比例為基準；平板與手機使用響應式排版。首頁的通知、輸入模式、附件與開始規劃按鈕保留為無實際功能的 UI。登入按鈕開啟第三階段的 Demo 登入視窗。
 
 ## 第二階段：Bulletin Board
 
@@ -71,6 +71,51 @@ node scripts/verify-bulletin.mjs
 ```sh
 node scripts/verify-bulletin.mjs http://127.0.0.1:4173/ncu-project-guide/
 ```
+
+## 第三階段：Demo 登入與個人檔案
+
+於 `feature/auth-profile` 分支開發，透過 Pull Request 使用 merge commit 合併至 main，保留各階段紀錄。沿用既有 Hash 導覽，個人檔案位於 `#profile`，重新整理不需要額外伺服器路由。
+
+### Demo 操作
+
+1. 點擊 Header 的「登入帳號」，使用公開展示帳號 `test`、密碼 `299792458`。
+2. 登入後留在原頁面。點擊右上姓名，選擇「個人檔案」；「我的專案」僅顯示尚未開放提示。
+3. 預設為瀏覽模式；點擊「編輯資料」後，可編輯七區塊的所有欄位，新增／刪除技能標籤、經歷、作品及外部連結。
+4. 標籤按 Enter 或離開輸入框時新增；不接受重複標籤。儲存前驗證必填、Email、合作日期與 HTTP／HTTPS 連結。
+5. 完整度依姓名、系所、Email、合作狀態、技能及興趣六項計算；選填資訊不影響達到 100%。預設 Demo 為 100%。
+6. 儲存後更新 Header 姓名並寫入 localStorage；未儲存時，離頁、取消、返回或登出會提醒。
+7. 重新整理後保留登入狀態及已儲存個人資料；登出只改變登入狀態，不清除檔案。
+
+### 資料與限制
+
+- `src/auth/`：全站共用 AuthContext、登入視窗、個人選單與會員樣式。
+- `src/data/mockProfile.ts`：獨立的虛擬學生預設資料。
+- `src/profile/`：共用 TypeScript 資料型別、驗證、完整度計算、七區塊瀏覽／編輯與 TagInput。
+- localStorage：`ncu.demo.session.v1` 及 `ncu.demo.profile.v1`；包含版本及結構驗證，無效或損壞資料會退回 Demo 預設值。
+- 密碼只在登入表單記憶體中使用，不儲存、不傳送。儲存被瀏覽器停用時會顯示提示，僅保留本次頁面狀態。
+- 僅限虛擬資料展示。Gmail 與其他聯絡方式標註「僅本人可見」，但前端 Demo 登入和 localStorage **不構成正式驗證或安全資料隔離**，請勿輸入真實個人資訊。
+- 沒有後端、OAuth、SSO、寄信、AI 推薦或完整「我的專案」頁面。
+
+### 驗證
+
+Node.js 24 可直接執行資料模型測試；瀏覽器互動測試需要 Google Chrome 及已啟動的開發伺服器。
+
+```sh
+node scripts/verify-profile-model.mjs
+node scripts/verify-profile.mjs
+node scripts/verify-bulletin.mjs
+npm run build
+```
+
+啟動 `npm run preview` 後，也可對正式版子路徑執行：
+
+```sh
+node scripts/verify-profile.mjs http://127.0.0.1:4173/ncu-project-guide/
+```
+
+驗證內容包括：損壞／停用儲存、正確及錯誤登入、密碼顯示、Enter、Escape、遮罩、選單、七區塊編輯、標籤與經歷增刪、Email／URL／日期驗證、完整度、取消與離頁提醒、刷新保留資料、登出、桌面／平板／手機版面及 Console Error。
+
+PR 摘要與截圖見 [docs/pull-requests/auth-profile.md](docs/pull-requests/auth-profile.md)。合併前須完成 Build、相關測試及 Repository 要求的 Checks 與審查，再使用 Create a merge commit；不使用 Squash、Rebase 或 Force Push。
 
 ## GitHub Pages 自動部署
 

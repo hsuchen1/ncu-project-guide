@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Boxes, Lightbulb, Paperclip } from 'lucide-react';
 import Header, { type Page } from './components/Header';
 import BulletinBoard from './components/BulletinBoard';
+import { useAuth } from './auth/AuthContext';
+import LoginModal from './auth/LoginModal';
+import ProfilePage from './profile/ProfilePage';
 
-const pageFromHash = (): Page => window.location.hash === '#bulletin-board' ? 'bulletin-board' : 'project-plan';
+const pageFromHash = (): Page => window.location.hash === '#profile' ? 'profile' : window.location.hash === '#bulletin-board' ? 'bulletin-board' : 'project-plan';
 
 function ProjectInput() {
   return (
@@ -35,16 +38,33 @@ function ProjectInput() {
 }
 
 export default function App() {
+  const { loginOpen, logout } = useAuth();
   const [page, setPage] = useState<Page>(pageFromHash);
+  const currentPage = useRef(page);
+  const dirty = useRef(false);
+  const onDirtyChange = useCallback((value: boolean) => { dirty.current = value; }, []);
+  const allowLeave = () => !dirty.current || window.confirm('尚有未儲存的變更，確定放棄並離開？');
+  const navigate = (nextPage: Page) => {
+    if (nextPage === currentPage.current) return;
+    if (!allowLeave()) return;
+    dirty.current = false;
+    window.location.hash = nextPage;
+  };
   useEffect(() => {
-    const updatePage = () => { setPage(pageFromHash()); window.scrollTo(0, 0); };
+    const updatePage = () => {
+      const next = pageFromHash();
+      if (next !== currentPage.current && dirty.current && !window.confirm('尚有未儲存的變更，確定放棄並離開？')) {
+        window.history.replaceState(null, '', `#${currentPage.current}`); return;
+      }
+      dirty.current = false; currentPage.current = next; setPage(next); window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', updatePage);
     return () => window.removeEventListener('hashchange', updatePage);
   }, []);
 
   return (
     <div className="site-shell">
-      <Header page={page} onNavigate={nextPage => { window.location.hash = nextPage; }} />
+      <Header page={page} onNavigate={navigate} onLogout={() => { if (!allowLeave()) return; dirty.current = false; logout(); if (page === 'profile') window.location.hash = 'project-plan'; }} />
       <main className="workspace" hidden={page !== 'project-plan'}>
         <div className="left-grid" aria-hidden="true" />
         <div className="coordinates" aria-hidden="true"><span>24.9675° N<br />121.1916° E</span><i className="crosshair" /></div>
@@ -63,6 +83,8 @@ export default function App() {
         </footer>
       </main>
       <BulletinBoard hidden={page !== 'bulletin-board'} />
+      <ProfilePage hidden={page !== 'profile'} onDirtyChange={onDirtyChange} />
+      {loginOpen && <LoginModal />}
     </div>
   );
 }
