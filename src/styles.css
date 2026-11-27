@@ -6,6 +6,16 @@
   --font-sans: 'Noto Sans TC Variable', 'Microsoft JhengHei', sans-serif;
   --font-mono: Consolas, 'Liberation Mono', monospace;
   --u: calc(100vw / 1672);
+  --muted: #73716f;
+  --card: #fffcf8;
+  --rule: #bfb5a9;
+  /* Resource palette (from design/style-compare.html) */
+  --people: #E0664F; --people-soft: #FBE1DA;
+  --learn: #3F82C9; --learn-soft: #DCE9F7;
+  --equip: #E39B2D; --equip-soft: #FBEBCD;
+  --space: #4E9D5E; --space-soft: #DCEFDD;
+  --award: #8E63BF; --award-soft: #EADFF5;
+  --exp: #8F7E6C; --exp-soft: #ECE5DC;
   font-family: var(--font-sans);
   color: var(--ink);
   background: var(--paper);
@@ -23,7 +33,7 @@ button:hover { filter: brightness(.94); }
 button:active { translate: 0 2px; }
 button:focus-visible, textarea:focus-visible { outline: 3px solid var(--orange); outline-offset: 5px; }
 button svg { flex-shrink: 0; stroke-width: 1.6; }
-.site-shell { overflow: hidden; }
+.site-shell { overflow-x: clip; }
 .header {
   height: calc(105 * var(--u));
   min-height: 74px;
@@ -178,3 +188,20 @@ textarea:focus-visible { outline-offset: -5px; }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
 }
+
+/* ---------- Shared resource colours & status marks ---------- */
+.c-people { --c: var(--people); --soft: var(--people-soft); }
+.c-learn { --c: var(--learn); --soft: var(--learn-soft); }
+.c-equip { --c: var(--equip); --soft: var(--equip-soft); }
+.c-space { --c: var(--space); --soft: var(--space-soft); }
+.c-award { --c: var(--award); --soft: var(--award-soft); }
+.c-exp { --c: var(--exp); --soft: var(--exp-soft); }
+.res-dot { display: inline-block; flex-shrink: 0; width: 10px; height: 10px; background: var(--c); transform: skewX(-12deg); }
+.res-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 1.6; padding: 2px 8px; background: var(--soft); border-left: 3px solid var(--c); color: var(--ink); }
+/* Status uses black/white/line patterns so it never competes with resource colours. */
+.st { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 2px; font-size: 11.5px; font-weight: 650; line-height: 1.6; white-space: nowrap; vertical-align: middle; }
+.st-ok { background: var(--ink); color: var(--paper); border: 1px solid var(--ink); }
+.st-wait { border: 1.3px dashed var(--ink); color: var(--ink); }
+.st-no { border: 1.3px solid #9a948c; color: #77716a; }
+.st-pending { border: 1.3px solid var(--ink); color: var(--ink); background: repeating-linear-gradient(135deg, transparent 0 4px, #2021211a 4px 5px); }
+[hidden] { display: none !important; }
