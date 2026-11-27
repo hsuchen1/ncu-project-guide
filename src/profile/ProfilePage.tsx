@@ -1,19 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { LockKeyhole, Pencil, Clock3, ArrowUpRight, UserRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
-import { profileCompletion, type Profile } from './profile';
+import { profileCompletion, validateProfile, type Profile } from './profile';
+import ProfileSection, { profileSections } from './ProfileSection';
+import ProfileEditor from './ProfileEditor';
 import './profile.css';
 
-export const profileSections = [
-  ['about', 'ABOUT ME', '基本資料'], ['skills', 'SKILL SET', '專業能力'], ['interests', 'INTERESTS', '興趣與目標'],
-  ['collaboration', 'COLLABORATION', '合作偏好'], ['resources', 'RESOURCES', '個人資源'], ['experience', 'EXPERIENCE', '經歷與作品'], ['notes', 'NOTES', '備註'],
-] as const;
 export const cooperationLabels = { '': '尚未填寫', help: '短時技術協助', team: '正式專案組隊', both: '短時技術協助與正式組隊皆可' };
 
-export function ProfileSection({ index, children }: { index: number; children: ReactNode }) {
-  const [id, english, title] = profileSections[index];
-  return <section id={`profile-${id}`} className="profile-section" aria-labelledby={`profile-heading-${id}`}><header><h2 id={`profile-heading-${id}`}><span>{String(index + 1).padStart(2, '0')}</span>{title}</h2><span>{english}</span></header>{children}</section>;
-}
 export function ProfileTags({ values }: { values: string[] }) { return values.length ? <div className="profile-tags">{values.map(value => <span key={value}>{value}</span>)}</div> : <p className="profile-empty">尚未填寫</p>; }
 export function ProfileField({ label, value, privateField = false }: { label: string; value: string; privateField?: boolean }) {
   return <div className="profile-field"><dt>{label}{privateField && <span className="private-label"><LockKeyhole size={12} aria-hidden="true" />僅本人可見</span>}</dt><dd>{value || <span className="profile-empty">尚未填寫</span>}</dd></div>;
@@ -43,10 +37,30 @@ export function ProfileReadView({ profile }: { profile: Profile }) {
   </div>;
 }
 
-export default function ProfilePage({ hidden }: { hidden: boolean }) {
-  const { signedIn, profile, openLogin } = useAuth();
-  return <main className="profile-page" hidden={hidden} aria-labelledby="profile-title"><div className="profile-container"><div className="profile-page-head"><div><p className="profile-eyebrow">// NCU / PERSONAL PROFILE</p><h1 id="profile-title">個人檔案</h1><p>讓 AI 了解你的能力、資源與合作偏好，找到更適合你的實作路徑。</p></div>{signedIn && <button className="member-button primary" type="button" disabled><Pencil size={16} aria-hidden="true" />編輯資料</button>}</div>
-    {signedIn ? <><p className="profile-demo-note"><LockKeyhole size={14} aria-hidden="true" />本人檔案・僅限虛擬資料展示，請勿填寫真實私人聯絡資訊。</p><div className="profile-layout"><ProfileSidebar profile={profile} /><ProfileReadView profile={profile} /></div><aside className="profile-ai-note"><h2>這些資訊如何幫助你？</h2><ul><li>未來 AI 規劃專案時，可參考你的既有技能，避免重複詢問。</li><li>優先利用你手上已有的設備與工具。</li><li>依興趣及合作偏好推薦相關專案。</li><li>聯絡方式不對外公開。</li></ul><p>本階段僅提供 UI 與資料結構，尚未串接 AI 或推薦服務。Demo 登入與本機儲存不是正式的資料隔離機制。</p></aside></> : <section className="profile-gate"><UserRound size={36} aria-hidden="true" /><h2>登入後查看你的個人檔案</h2><p>使用 Demo 帳號即可體驗；首頁與布告欄仍可自由瀏覽。</p><button className="member-button primary" type="button" onClick={openLogin}>登入帳號</button></section>}
+export default function ProfilePage({ hidden, onDirtyChange }: { hidden: boolean; onDirtyChange: (dirty: boolean) => void }) {
+  const { signedIn, profile, openLogin, saveProfile } = useAuth();
+  const [draft, setDraft] = useState<Profile | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(profile);
+  useEffect(() => { onDirtyChange(dirty); return () => onDirtyChange(false); }, [dirty, onDirtyChange]);
+  useEffect(() => { if (hidden || !signedIn) { setDraft(null); setErrors({}); } }, [hidden, signedIn]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+  const save = () => {
+    if (!draft) return;
+    const next = { ...draft, name: draft.name.trim(), department: draft.department.trim(), email: draft.email.trim() };
+    const validation = validateProfile(next);
+    setErrors(validation);
+    if (Object.keys(validation).length) { requestAnimationFrame(() => document.querySelector<HTMLElement>('.profile-editor [aria-invalid="true"]')?.focus()); return; }
+    if (saveProfile(next)) { setDraft(null); setErrors({}); }
+    else setErrors({ storage: '無法儲存此份資料，請檢查欄位格式與日期。' });
+  };
+  return <main className="profile-page" hidden={hidden} aria-labelledby="profile-title"><div className="profile-container"><div className="profile-page-head"><div><p className="profile-eyebrow">// NCU / PERSONAL PROFILE</p><h1 id="profile-title">個人檔案</h1><p>讓 AI 了解你的能力、資源與合作偏好，找到更適合你的實作路徑。</p></div>{signedIn && !draft && <button className="member-button primary" type="button" onClick={() => { setDraft(structuredClone(profile)); setErrors({}); }}><Pencil size={16} aria-hidden="true" />編輯資料</button>}</div>
+    {signedIn ? <><p className="profile-demo-note"><LockKeyhole size={14} aria-hidden="true" />本人檔案・僅限虛擬資料展示，請勿填寫真實私人聯絡資訊。</p><div className="profile-layout"><ProfileSidebar profile={draft || profile} />{draft ? <ProfileEditor draft={draft} setDraft={setDraft} errors={errors} onSave={save} onCancel={() => { if (!dirty || window.confirm('尚有未儲存的變更，確定取消編輯？')) { setDraft(null); setErrors({}); } }} /> : <ProfileReadView profile={profile} />}</div><aside className="profile-ai-note"><h2>這些資訊如何幫助你？</h2><ul><li>未來 AI 規劃專案時，可參考你的既有技能，避免重複詢問。</li><li>優先利用你手上已有的設備與工具。</li><li>依興趣及合作偏好推薦相關專案。</li><li>聯絡方式不對外公開。</li></ul><p>本階段僅提供 UI 與資料結構，尚未串接 AI 或推薦服務。Demo 登入與本機儲存不是正式的資料隔離機制。</p></aside></> : <section className="profile-gate"><UserRound size={36} aria-hidden="true" /><h2>登入後查看你的個人檔案</h2><p>使用 Demo 帳號即可體驗；首頁與布告欄仍可自由瀏覽。</p><button className="member-button primary" type="button" onClick={openLogin}>登入帳號</button></section>}
     <footer className="profile-footer"><span>NCU INNOVATION HUB / PROFILE</span><span>DEMO DATA / 03</span></footer>
   </div></main>;
 }
