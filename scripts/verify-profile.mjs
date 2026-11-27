@@ -43,6 +43,9 @@ try {
   await page.screenshot({ path: '.local/profile-login.png' });
   await page.keyboard.press('Escape');
   assert.equal(await page.getByRole('dialog').count(), 0);
+  await page.getByRole('button', { name: '登入帳號', exact: true }).click();
+  await page.mouse.click(5, 5);
+  assert.equal(await page.getByRole('dialog').count(), 0);
   await page.getByRole('button', { name: 'Bulletin Board', exact: true }).click();
   await page.getByRole('button', { name: '登入帳號', exact: true }).click();
   await fillLogin('wrong', 'wrong');
@@ -72,7 +75,10 @@ try {
   assert.equal(await page.getByText('demo.ncu.student@example.com', { exact: true }).isVisible(), true);
   assert.equal(await profilePage.getByText('僅本人可見', { exact: true }).count(), 2);
   await page.evaluate(() => document.fonts.ready);
+  await page.locator('.member-toast.visible').waitFor({ state: 'hidden', timeout: 6000 });
+  await page.locator('#profile-title').click();
   await page.screenshot({ path: '.local/profile-desktop.png', fullPage: true });
+  await page.screenshot({ path: '.local/profile-overview.png' });
 
   await edit();
   await page.getByLabel(/^姓名／暱稱/).fill('');
@@ -141,6 +147,11 @@ try {
   await page.waitForURL('**/#bulletin-board');
   await openProfile();
   assert.equal(await profilePage.locator('input').count(), 0);
+  await edit(); await page.getByLabel(/^姓名／暱稱/).fill('歷史導航未儲存');
+  await confirmNext(() => page.goBack(), false);
+  await page.waitForURL('**/#profile');
+  assert.ok(page.url().endsWith('#profile'));
+  await confirmNext(() => page.getByRole('button', { name: '取消編輯', exact: true }).click(), true);
 
   for (const width of [1440, 1024, 768, 390, 360]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -148,6 +159,7 @@ try {
     assert.equal(layout.width, layout.content);
     assert.equal(layout.columns, width <= 650 ? 1 : 2);
     await page.screenshot({ path: `.local/profile-${width}.png`, fullPage: true });
+    if (width === 390) { await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: '.local/profile-mobile-overview.png' }); }
     await edit();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), true);
     if (width === 390) await page.screenshot({ path: '.local/profile-edit-mobile.png', fullPage: true });
@@ -159,6 +171,19 @@ try {
   assert.equal(await page.locator('.header').getByRole('button', { name: '登入帳號', exact: true }).isVisible(), true);
   assert.equal(await page.evaluate(profileKey => JSON.parse(localStorage.getItem(profileKey)).profile.name, profileKey), '林小安 Demo');
   assert.equal(await page.evaluate(sessionKey => JSON.parse(localStorage.getItem(sessionKey)).signedIn, sessionKey), false);
+  const blocked = await browser.newPage();
+  await blocked.addInitScript(() => {
+    Storage.prototype.getItem = () => { throw new DOMException('Storage disabled', 'SecurityError'); };
+    Storage.prototype.setItem = () => { throw new DOMException('Storage disabled', 'SecurityError'); };
+  });
+  blocked.on('pageerror', error => errors.push(error.message));
+  await blocked.goto(baseUrl);
+  await blocked.locator('.header').getByRole('button', { name: '登入帳號', exact: true }).click();
+  await blocked.getByLabel('帳號', { exact: true }).fill('test');
+  await blocked.getByLabel('密碼', { exact: true }).fill('299792458');
+  await blocked.getByRole('button', { name: '登入', exact: true }).click();
+  assert.equal(await blocked.getByText('登入成功；瀏覽器無法儲存狀態，重新整理後需再次登入。').isVisible(), true);
+  await blocked.close();
   assert.deepEqual(errors, []);
   console.log('PASS: corrupt storage recovery, login/error/Enter/password visibility, session persistence, menu, 7 profile sections, validation, tags, experiences, links, completion, save/cancel, unsaved guards, responsive layout and logout; no console/HTTP errors.');
 } finally { await browser.close(); }
