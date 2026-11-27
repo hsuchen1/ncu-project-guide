@@ -1,25 +1,9 @@
-import { ArrowRight, Bell, Boxes, Layers, Lightbulb, Paperclip, Sparkles, UserRound } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Boxes, Lightbulb, Paperclip } from 'lucide-react';
+import Header, { type Page } from './components/Header';
+import BulletinBoard from './components/BulletinBoard';
 
-function Header() {
-  return (
-    <header className="header">
-      <div className="brand" aria-label="中大開工指南 NCU Innovation Hub">
-        <img className="brand-mark" src={`${import.meta.env.BASE_URL}assets/ncu-logo.png`} alt="" />
-        <div><div className="brand-name">中大開工指南</div><div className="brand-english">NCU Innovation Hub</div></div>
-      </div>
-      <span className="header-slash" aria-hidden="true" />
-      <nav className="navigation" aria-label="主要導覽">
-        <button className="nav-item selected" type="button" aria-current="page"><Sparkles aria-hidden="true" /><span>Project Plan</span></button>
-        <button className="nav-item" type="button"><Layers aria-hidden="true" /><span>Bulletin Board</span></button>
-      </nav>
-      <div className="account-actions">
-        <span className="header-slash" aria-hidden="true" />
-        <button className="notification" type="button" aria-label="通知，1 則未讀"><Bell aria-hidden="true" /><span className="notification-count">1</span></button>
-        <button className="login" type="button"><UserRound aria-hidden="true" /><span>登入帳號</span></button>
-      </div>
-    </header>
-  );
-}
+const pageFromHash = (): Page => window.location.hash === '#bulletin-board' ? 'bulletin-board' : 'project-plan';
 
 function ProjectInput() {
   return (
@@ -51,10 +35,17 @@ function ProjectInput() {
 }
 
 export default function App() {
+  const [page, setPage] = useState<Page>(pageFromHash);
+  useEffect(() => {
+    const updatePage = () => { setPage(pageFromHash()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', updatePage);
+    return () => window.removeEventListener('hashchange', updatePage);
+  }, []);
+
   return (
     <div className="site-shell">
-      <Header />
-      <main className="workspace">
+      <Header page={page} onNavigate={nextPage => { window.location.hash = nextPage; }} />
+      <main className="workspace" hidden={page !== 'project-plan'}>
         <div className="left-grid" aria-hidden="true" />
         <div className="coordinates" aria-hidden="true"><span>24.9675° N<br />121.1916° E</span><i className="crosshair" /></div>
         <section className="hero" aria-labelledby="hero-title">
@@ -71,6 +62,7 @@ export default function App() {
           <div className="footer-brand"><span className="footer-hatching" aria-hidden="true" /><span>NCU INNOVATION HUB</span></div>
         </footer>
       </main>
+      <BulletinBoard hidden={page !== 'bulletin-board'} />
     </div>
   );
 }

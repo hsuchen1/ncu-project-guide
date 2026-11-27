@@ -1,0 +1,37 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+
+export default function Modal({ title, eyebrow, onClose, children }: {
+  title: string; eyebrow: string; onClose: () => void; children: ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const element = dialog.current!;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    element.showModal();
+    return () => {
+      element.close();
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus({ preventScroll: true });
+    };
+  }, []);
+
+  return (
+    <dialog ref={dialog} className="board-dialog" aria-labelledby={titleId}
+      onCancel={event => { event.preventDefault(); onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="dialog-document">
+        <header className="dialog-header">
+          <p className="document-code">{eyebrow}</p>
+          <button className="dialog-close" type="button" aria-label="關閉視窗" onClick={onClose}><X size={22} aria-hidden="true" /></button>
+          <h2 id={titleId}>{title}</h2>
+        </header>
+        {children}
+      </div>
+    </dialog>
+  );
+}

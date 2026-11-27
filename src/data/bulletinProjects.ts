@@ -1,0 +1,140 @@
+export type ResourceCategory = 'people' | 'learn' | 'equip' | 'space' | 'award' | 'exp';
+export const resourceCategories: Record<ResourceCategory, string> = {
+  people: '人才與合作', learn: '學習與指導', equip: '設備與材料',
+  space: '空間場地', award: '競賽與補助', exp: '作品與經驗',
+};
+export type ResourceTag = { category: ResourceCategory; label: string };
+
+type ProjectBase = {
+  id: string;
+  title: string;
+  team: string;
+  summary: string;
+  tags: ResourceTag[];
+  date: string;
+  members: number;
+};
+export type OpenProject = ProjectBase & {
+  status: 'open';
+  targetMembers: number;
+  mine: boolean;
+  collaboration: 'team' | 'help';
+  commitment: string;
+  goal: string;
+  outcome: string;
+  progress: string;
+  steps: { title: string; done: boolean }[];
+  existingResources: string[];
+  helpNeeded: string;
+};
+export type ClosedProject = ProjectBase & {
+  status: 'closed';
+  outcome: string;
+  handoff: {
+    used: string;
+    challenge: string;
+    improve: string;
+    conditions: string;
+    attachments: string[];
+    checkedAt: string;
+    remaining: string;
+  };
+};
+export type BulletinProject = OpenProject | ClosedProject;
+
+// All projects, people, dates and resource availability below are fictional demo data.
+export const bulletinProjects: BulletinProject[] = [
+  {
+    id: '01', status: 'open', title: '校園議題投票台', team: '資管系小組', mine: false,
+    summary: '兩顆按鈕投票，網頁即時顯示票數。單區計票已完成，下一步進行擺放測試。',
+    tags: [{ category: 'people', label: '前端網頁' }, { category: 'equip', label: '按鈕接線檢查' }, { category: 'space', label: '擺放地點' }],
+    date: '12/12', members: 3, targetMembers: 4, collaboration: 'team', commitment: '每週約 2 小時，持續至 12/12 展示',
+    goal: '讓路過的同學用兩顆實體按鈕，表達對校園議題的選擇。',
+    outcome: '一座可操作的雙選項投票台，以及同步呈現累積票數的網頁。',
+    progress: '單區按鈕讀取與計票已完成；目前準備確認展示位置與整合網頁。',
+    steps: [{ title: '確認議題與雙選項互動方式', done: true }, { title: '完成按鈕接線、單區讀取與計票', done: true }, { title: '串接前端票數畫面並檢查連續按壓', done: false }, { title: '確認擺放地點、進行現場測試', done: false }, { title: '完成整合測試與成果展示', done: false }],
+    existingResources: ['雙按鈕試作模型', '可讀取按鍵的控制板', '單區計票程式與測試紀錄'],
+    helpNeeded: '協助製作即時票數網頁、檢查按鈕去彈跳與接線，並一起尋找合適的展示位置。',
+  },
+  {
+    id: '02', status: 'open', title: '敲擊式互動展板', team: '林小安等 2 人', mine: true,
+    summary: '單區亮燈已完成，需要協助檢查多區觸發問題。',
+    tags: [{ category: 'equip', label: '多區觸發除錯' }, { category: 'space', label: '成果展場地' }],
+    date: '12/11', members: 2, targetMembers: 3, collaboration: 'help', commitment: '短時技術協助，約 30 分鐘',
+    goal: '讓觀眾敲擊展板不同區域時，對應的燈光能獨立回應。',
+    outcome: '可穩定辨識多區敲擊的互動展板，以及一份觸發測試清單。',
+    progress: '單區感測與亮燈已完成；多區同時觸發時仍會發生誤判。',
+    steps: [{ title: '製作單區感測試片', done: true }, { title: '完成單區亮燈程式', done: true }, { title: '檢查線長、接地與觸發門檻', done: false }, { title: '逐區與同時敲擊測試', done: false }, { title: '確認成果展場地並完成安裝', done: false }],
+    existingResources: ['壓電感測片與控制板', '單區亮燈程式', '紙板展板與初步接線圖'],
+    helpNeeded: '請協助檢查多區感測的線路干擾，陪同完成一次逐區觸發測試，預計約 30 分鐘。',
+  },
+  {
+    id: '03', status: 'open', title: '社團成果展 AR 導覽', team: '攝影社', mine: false,
+    summary: '用手機掃描海報查看作品介紹，目前需要 Unity 與 3D 建模人才。',
+    tags: [{ category: 'learn', label: 'Unity' }, { category: 'people', label: '3D 建模' }, { category: 'award', label: '補助申請' }],
+    date: '12/20', members: 4, targetMembers: 5, collaboration: 'team', commitment: '每週約 3 小時，展前安排一次現場測試',
+    goal: '讓成果展的攝影海報成為入口，透過手機呈現作品背後的故事。',
+    outcome: '三張可辨識的 AR 展示海報、作品介紹場景與手機操作說明。',
+    progress: '作品與介紹文字已整理完成，正在測試圖像辨識與場景載入。',
+    steps: [{ title: '選定展示作品與導覽腳本', done: true }, { title: '完成海報辨識初步測試', done: true }, { title: '建立 Unity 場景與輕量 3D 模型', done: false }, { title: '整理補助需求與申請資料', done: false }, { title: '測試不同手機與現場光線', done: false }],
+    existingResources: ['三組作品影像與介紹文字', '初版海報', '社團測試手機與展示規劃'],
+    helpNeeded: '協助 Unity 場景整合或製作輕量模型；也歡迎協助整理成果展補助申請資料。',
+  },
+  {
+    id: '04', status: 'open', title: '宿舍二手物交換小站', team: '經濟系小組', mine: false,
+    summary: '期末在宿舍區辦兩天二手交換活動，需要場地與宣傳協助。',
+    tags: [{ category: 'space', label: '擺攤空間' }, { category: 'people', label: '行銷宣傳' }],
+    date: '12/18', members: 2, targetMembers: 4, collaboration: 'team', commitment: '籌備每週約 2 小時，活動兩天可輪班',
+    goal: '讓宿舍閒置物品找到新主人，降低期末搬離時的丟棄量。',
+    outcome: '兩天的實體交換活動、物品分類指引與活動成果紀錄。',
+    progress: '交換規則與物品分類已完成草案，尚待確認場地與宣傳排程。',
+    steps: [{ title: '訂定交換規則與可收物品範圍', done: true }, { title: '製作物品分類與登記草稿', done: true }, { title: '洽詢宿舍區場地與桌椅', done: false }, { title: '完成宣傳圖與社群公告', done: false }, { title: '活動執行、剩餘物處理與紀錄', done: false }],
+    existingResources: ['交換活動規則草案', '物品登記表', '兩位籌備成員與宣傳文案初稿'],
+    helpNeeded: '一起確認可擺攤的空間、製作社群宣傳素材，或協助活動當日分類與輪班。',
+  },
+  {
+    id: '05', status: 'closed', title: '雙人反應挑戰機', team: '2026 春・電機系',
+    summary: '先用鍵盤跑通判定，再換實體按鈕，最後測試幾乎同時按下的情況。',
+    tags: [{ category: 'exp', label: '交接卡' }, { category: 'equip', label: '控制板借用' }, { category: 'equip', label: '剩料' }],
+    date: '2026/05', members: 3,
+    outcome: '完成可供雙人挑戰的反應時間裝置，包含燈號提示、搶按判定與結果顯示。',
+    handoff: {
+      used: '控制板、兩顆大型按鈕、LED 燈與木板外殼。先用鍵盤驗證判定程式，再接上實體按鈕；設備借用流程另整理為示例。',
+      challenge: '兩人幾乎同時按下時，原本的判定順序會偏向先讀取的按鈕；另外，按鈕彈跳也會產生重複訊號。',
+      improve: '先寫好同時按壓與誤觸的測試案例，以時間戳記判定，再逐顆加入硬體並測試去彈跳；最後才固定外殼。',
+      conditions: '適合有基礎程式與控制板接線經驗的小組，以室內、低電壓的按鈕互動原型為前提。',
+      attachments: ['接線圖.pdf', '材料清單.csv', '雙按鈕測試紀錄.pdf', '控制板借用經驗.md'],
+      checkedAt: '2026/05/30', remaining: '示例剩料：按鈕、短導線與木板邊料。僅作 Demo，不代表目前可領取。',
+    },
+  },
+  {
+    id: '06', status: 'closed', title: '中大夜市互動燈籠', team: '2025 秋・光影社',
+    summary: '戶外展出先確認場地電源，燈條防水預留兩天測試。',
+    tags: [{ category: 'exp', label: '交接卡' }, { category: 'space', label: '場地申請範例' }],
+    date: '2025/12', members: 5,
+    outcome: '製作一組能隨觀眾靠近改變燈光的燈籠，完成夜間展示及拆場紀錄。',
+    handoff: {
+      used: '低電壓 LED 燈條、距離感測器、控制板與燈籠骨架；先以室內桌面原型確認互動，再帶至戶外測試。',
+      challenge: '原先規劃的位置距離電源過遠，延長線路徑又與人流交錯；燈條接頭遇濕也需要重新處理。',
+      improve: '場勘時先畫出電源與人流路徑，向場地管理單位確認供電方式；防水與夜間亮度至少預留兩天測試。',
+      conditions: '適合短期戶外展覽規劃參考；現場供電、天候與使用規範需向管理單位重新確認。',
+      attachments: ['場地申請範例.pdf', '燈籠材料清單.csv', '戶外測試紀錄.pdf', '電源配置示意.pdf'],
+      checkedAt: '2025/12/22', remaining: '示例資源：燈籠骨架尺寸與燈條裁切紀錄；不提供實際器材借用。',
+    },
+  },
+  {
+    id: '07', status: 'closed', title: '校園植物 QR 解說牌', team: '2025 秋・生科系',
+    summary: '解說內容先給老師審閱，掛牌前先詢問總務處。',
+    tags: [{ category: 'exp', label: '交接卡' }, { category: 'learn', label: '網頁模板' }],
+    date: '2025/11', members: 2,
+    outcome: '完成一組植物介紹網頁與 QR 解說牌原型，整理內容審閱及掛牌前的確認流程。',
+    handoff: {
+      used: '靜態網頁模板、QR Code、植物照片與耐候標牌。以手機掃描測試文字大小，再製作實體樣牌。',
+      challenge: '植物俗名與學名需要反覆核對；原先選的固定方式也未確認是否符合校園植栽管理規範。',
+      improve: '先請老師審閱內容並記錄圖片授權，再向總務處確認可放置位置與固定方式，核可後才批次印製。',
+      conditions: '適合靜態資訊導覽，須有植物知識審閱者；使用照片、文字及校園空間前應另行確認授權與申請。',
+      attachments: ['植物解說網頁模板.zip', '內容審閱清單.pdf', '樣牌尺寸圖.pdf'],
+      checkedAt: '2025/11/28', remaining: '示例資源：網頁模板與樣牌尺寸；沒有可下載的真實檔案或可領材料。',
+    },
+  },
+];

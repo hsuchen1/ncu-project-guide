@@ -31,7 +31,46 @@ npm run preview
 - `public/assets/ncu-logo.png`：從同一參考圖擷取的品牌 Logo。
 - 字型透過 npm 套件本機提供，不依賴外部字型服務。
 
-桌面版以原圖 1672 × 941 的比例為基準；平板與手機使用響應式排版。導覽、通知、登入、輸入模式、附件與開始規劃按鈕均保留為無實際功能的 UI。
+桌面版首頁以原圖 1672 × 941 的比例為基準；平板與手機使用響應式排版。首頁的通知、登入、輸入模式、附件與開始規劃按鈕保留為無實際功能的 UI。
+
+## 第二階段：Bulletin Board
+
+點擊共用 Header 的 **Bulletin Board** 進入校園布告欄，**Project Plan** 返回首頁。以 `#bulletin-board` / `#project-plan` 切換，不新增路由套件；GitHub Pages 重新整理或直接開啟帶 Hash 的網址均不需要伺服器路由。
+
+- 七筆 Demo 專案，包含四筆未結案、三筆已結案；篩選數量由資料自動計算。
+- 支援狀態篩選、名稱／團隊／技能／資源搜尋，以及無結果提示。
+- 桌面三欄、平板兩欄、手機單欄；沿用首頁 Header、品牌與樣式變數。
+- 每個專案有獨立的計畫摘要或經驗交接卡。模擬附件僅展示檔名，不提供下載。
+- 模擬申請後顯示「等待確認」，自己的專案不開放申請；經驗可加入模擬待辦並防止重複加入。
+- 申請與待辦僅存於目前頁面記憶體，切換頁面保留，重新整理後重設。不會送出資料、寄信或交換聯絡方式。
+- 原生 `<dialog>` 視窗支援 Escape、背景點擊關閉、鍵盤焦點限制，以及關閉後回到觸發按鈕。
+
+程式碼：
+
+- `src/components/Header.tsx`：共用 Header 與選取狀態。
+- `src/components/BulletinBoard.tsx`：布告欄、篩選搜尋與前端狀態。
+- `src/components/ProjectCard.tsx`：專案卡片、分類標籤及共用操作。
+- `src/components/Modal.tsx`、`ProjectModals.tsx`：視窗及計畫／交接／申請內容。
+- `src/components/bulletin-board.css`：布告欄專屬樣式，不變更首頁 CSS。
+- `src/data/bulletinProjects.ts`：七筆具型別的獨立 Mock Data。
+
+所有人物、專案、日期、資源與招募均為 Demo 示例，不代表真實校園資訊。
+
+### 瀏覽器互動驗證
+
+需要本機已安裝 Google Chrome。先啟動開發伺服器，再於另一個終端機執行：
+
+```sh
+node scripts/verify-bulletin.mjs
+```
+
+驗證首頁切換、瀏覽器上一頁、Hash 重新整理、篩選搜尋、七份詳情、Escape 與焦點、模擬申請／待辦，以及 1536／1024／768／390／360px 的版面。截圖寫入已忽略的 `.local/`。
+
+也可對正式建置預覽執行：
+
+```sh
+node scripts/verify-bulletin.mjs http://127.0.0.1:4173/ncu-project-guide/
+```
 
 ## GitHub Pages 自動部署
 

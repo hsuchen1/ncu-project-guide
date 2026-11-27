@@ -1,0 +1,41 @@
+import { ArrowRight, Check, Plus } from 'lucide-react';
+import { resourceCategories, type BulletinProject, type OpenProject, type ResourceTag } from '../data/bulletinProjects';
+
+export function ResourceTags({ tags }: { tags: ResourceTag[] }) {
+  return <div className="resource-tags">{tags.map(tag => <span className={`resource-tag tag-${tag.category}`} key={tag.label} title={resourceCategories[tag.category]}>{tag.label}</span>)}</div>;
+}
+
+export function ApplicationButton({ project, pending, onApply }: { project: OpenProject; pending: boolean; onApply: () => void }) {
+  if (project.mine) return null;
+  return <button className="board-button orange" type="button" disabled={pending} onClick={onApply}>{pending ? <><Check aria-hidden="true" />等待確認</> : <>{project.collaboration === 'help' ? '提供協助' : '申請加入'}<ArrowRight aria-hidden="true" /></>}</button>;
+}
+
+export function TodoButton({ saved, onSave, fullLabel = false }: { saved: boolean; onSave: () => void; fullLabel?: boolean }) {
+  return <button className="board-button" type="button" disabled={saved} onClick={onSave}>{saved ? <><Check aria-hidden="true" />已加入待辦</> : <><Plus aria-hidden="true" />{fullLabel ? '加入我的待辦' : '加入待辦'}</>}</button>;
+}
+
+export default function ProjectCard({ project, pending, saved, onDetail, onApply, onSave }: {
+  project: BulletinProject; pending: boolean; saved: boolean;
+  onDetail: () => void; onApply: () => void; onSave: () => void;
+}) {
+  const open = project.status === 'open';
+  return (
+    <article className="project-card" aria-labelledby={`project-${project.id}`}>
+      <div className="project-card-content">
+        <div className="card-top">
+          <span className={`project-status ${open ? 'is-open' : ''}`}>{open ? '未結案' : '已結案'}</span>
+          {open && project.mine && <span className="project-mine">我的專案</span>}
+          <span className="project-number">PROJECT / {project.id}</span>
+        </div>
+        <h2 id={`project-${project.id}`}>{project.title}</h2>
+        <p className="project-team">{project.team}<span>・</span>{open ? project.collaboration === 'help' ? '短時協助・30 分鐘' : '正式組隊' : '實作經驗'}</p>
+        <p className="project-summary">{project.summary}</p>
+        <div className="card-resources"><p>{open ? '目前需要的技能／資源' : '當時用到的資源'}</p><ResourceTags tags={project.tags} /></div>
+        <div className="project-meta"><span>{open ? '截止' : '結案'} {project.date}</span><span>團隊 {project.members}{open && ` / ${project.targetMembers}`} 人</span></div>
+        <div className="card-actions">
+          {open ? <><ApplicationButton project={project} pending={pending} onApply={onApply} /><button className="board-button" type="button" onClick={onDetail}>查看計畫{project.mine && <ArrowRight aria-hidden="true" />}</button></> : <><button className="board-button dark" type="button" onClick={onDetail}>查看交接卡<ArrowRight aria-hidden="true" /></button><TodoButton saved={saved} onSave={onSave} /></>}
+        </div>
+      </div>
+    </article>
+  );
+}
