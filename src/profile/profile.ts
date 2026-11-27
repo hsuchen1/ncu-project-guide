@@ -12,6 +12,7 @@ export type Profile = {
 };
 
 export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 export function isHttpUrl(value: string) {
   try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !!url.hostname && !url.username && !url.password; }
   catch { return false; }
@@ -23,6 +24,8 @@ export function validateProfile(profile: Profile): Record<string, string> {
   if (!profile.department.trim()) errors.department = '請填寫系所';
   if (!isEmail(profile.email.trim())) errors.email = '請填寫有效的電子郵件格式（僅使用虛擬資料）';
   if (!['open', 'closed'].includes(profile.availability)) errors.availability = '請選擇是否開放合作';
+  if (profile.startDate && !isDate(profile.startDate)) errors.startDate = '請填寫有效的起始日期';
+  if (profile.endDate && !isDate(profile.endDate)) errors.endDate = '請填寫有效的結束日期';
   if (profile.startDate && profile.endDate && profile.endDate < profile.startDate) errors.endDate = '結束日不得早於起始日';
   profile.experiences.forEach((entry, index) => { if (!entry.title.trim()) errors[`experience-${entry.id}`] = `請填寫第 ${index + 1} 筆經歷的名稱，或移除此筆`; });
   profile.portfolio.forEach(entry => {
@@ -69,6 +72,5 @@ export function parseProfile(value: unknown): Profile | null {
     links: (data.links as ProfileLink[]).map(({ id, label, url }) => ({ id, label, url })),
   };
   if (Object.keys(validateProfile(profile)).length) return null;
-  for (const date of [profile.startDate, profile.endDate]) if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))) return null;
   return profile;
 }

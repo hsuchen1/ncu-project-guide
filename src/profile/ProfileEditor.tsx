@@ -14,7 +14,7 @@ export default function ProfileEditor({ draft, setDraft, errors, onSave, onCance
   draft: Profile; setDraft: (profile: Profile) => void; errors: Record<string, string>; onSave: () => void; onCancel: () => void;
 }) {
   const update = <K extends keyof Profile>(key: K, value: Profile[K]) => setDraft({ ...draft, [key]: value });
-  const input = (key: keyof Profile, type = 'text', placeholder = '') => <input type={type} value={String(draft[key])} maxLength={key === 'name' ? 40 : 200} required={['name', 'department', 'email'].includes(key)} aria-invalid={!!errors[key]} placeholder={placeholder} onChange={event => update(key, event.target.value as never)} />;
+  const input = (key: 'name' | 'department' | 'grade' | 'email' | 'contact' | 'weeklyHours' | 'startDate' | 'endDate', type = 'text', placeholder = '') => <input type={type} value={draft[key]} maxLength={key === 'name' ? 40 : 200} required={['name', 'department', 'email'].includes(key)} aria-invalid={!!errors[key]} placeholder={placeholder} onChange={event => update(key, event.target.value)} />;
   const text = (key: 'bio' | 'notes', placeholder: string) => <textarea rows={4} maxLength={3000} value={draft[key]} onChange={event => update(key, event.target.value)} placeholder={placeholder} />;
   const addExperience = (kind: ExperienceKind) => update('experiences', [...draft.experiences, { id: crypto.randomUUID(), kind, title: '', period: '', description: '', role: '' }]);
   const experienceLabels = { project: '專題經驗', competition: '競賽經驗', activity: '社團與活動經驗' };

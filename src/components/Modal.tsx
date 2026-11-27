@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
-export default function Modal({ title, eyebrow, onClose, children }: {
-  title: string; eyebrow: string; onClose: () => void; children: ReactNode;
+export default function Modal({ title, eyebrow, onClose, children, className = '' }: {
+  title: string; eyebrow: string; onClose: () => void; children: ReactNode; className?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -21,7 +21,7 @@ export default function Modal({ title, eyebrow, onClose, children }: {
   }, []);
 
   return (
-    <dialog ref={dialog} className="board-dialog" aria-labelledby={titleId}
+    <dialog ref={dialog} className={`board-dialog${className ? ` ${className}` : ''}`} aria-labelledby={titleId}
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="dialog-document">

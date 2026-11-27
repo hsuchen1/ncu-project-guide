@@ -1,4 +1,5 @@
 .profile-page { background-image: linear-gradient(#6763560b 1px, transparent 1px), linear-gradient(90deg, #6763560b 1px, transparent 1px); background-size: 30px 30px; padding: 36px 0 26px; min-height: calc(100svh - 105 * var(--u)); }
+.site-shell:has(.profile-page:not([hidden])) { overflow: clip; }
 .profile-container { width: 92%; max-width: 1440px; margin: auto; }
 .profile-page-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 24px; }
 .profile-eyebrow { font: 700 14px/1.5 var(--font-mono); color: #bb5606; letter-spacing: .05em; margin: 0 0 14px; }
@@ -6,6 +7,7 @@
 .profile-page-head h1::before { content: ''; position: absolute; z-index: -1; bottom: 0; left: 0; width: 100%; height: 15px; background: var(--orange); transform: skewX(-16deg); }
 .profile-page-head > div > p:last-child { font-size: 16px; line-height: 1.7; margin: 0; color: #686158; }
 .profile-page-head > button { flex-shrink: 0; }
+.profile-page-head > button.primary { border-color: var(--ink); clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px); }
 .profile-demo-note { display: flex; align-items: center; gap: 7px; color: #7a7165; font-size: 12px; line-height: 1.6; margin: 12px 0; }
 .profile-layout { display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 73fr); gap: 28px; align-items: start; margin-top: 16px; }
 .profile-sidebar { position: sticky; top: 24px; min-width: 0; }
@@ -42,6 +44,7 @@
 .profile-empty { color: #8a8174; font-size: 14px; font-weight: 400; }
 .profile-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-tags > span { padding: 5px 12px; background: #f8e9dc; border: 1px solid #d6bda7; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.profile-section#profile-interests .profile-tags > span { background: transparent; border-color: #a69b89; }
 .profile-section > .profile-field + .profile-field { margin-top: 22px; }
 .profile-note { color: #827665; font-size: 12px; line-height: 1.8; margin-top: 18px; }
 .profile-experience-group + .profile-experience-group { margin-top: 26px; }

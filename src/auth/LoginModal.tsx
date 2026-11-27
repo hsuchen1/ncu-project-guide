@@ -10,7 +10,7 @@ export default function LoginModal() {
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
-  return <Modal title="登入中大開工指南" eyebrow="NCU / MEMBER ACCESS" onClose={closeLogin}>
+  return <Modal title="登入中大開工指南" eyebrow="NCU / MEMBER ACCESS" onClose={closeLogin} className="login-dialog">
     <p className="member-intro">建立你的個人檔案，讓 AI 更了解你的能力與資源。</p>
     <p className="member-demo"><LockKeyhole size={16} aria-hidden="true" />競賽展示用・Demo Login</p>
     <form className="member-form" onSubmit={event => { event.preventDefault(); if (!login(account, password)) setError('帳號或密碼錯誤，請重新確認'); setPassword(''); }}>

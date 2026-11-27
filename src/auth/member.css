@@ -1,4 +1,5 @@
 .member-intro { font-size: 15px; line-height: 1.8; margin: 12px 0 20px; }
+.login-dialog { width: min(580px, calc(100vw - 32px)); }
 .member-demo { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: #f4e9dc; border-left: 3px solid var(--orange); font-size: 13px; }
 .member-form label { display: block; margin: 20px 0; font-size: 15px; font-weight: 650; }
 .member-form input { display: block; width: 100%; min-width: 0; border: 1px solid #8e877e; background: #fffcf8; color: var(--ink); padding: 12px 14px; margin-top: 8px; font: 16px/1.5 var(--font-sans); border-radius: 3px; }
