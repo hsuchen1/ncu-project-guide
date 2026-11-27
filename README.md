@@ -92,6 +92,7 @@ node scripts/verify-bulletin.mjs http://127.0.0.1:4173/ncu-project-guide/
 - `src/data/mockProfile.ts`：獨立的虛擬學生預設資料。
 - `src/profile/`：共用 TypeScript 資料型別、驗證、完整度計算、七區塊瀏覽／編輯與 TagInput。
 - localStorage：`ncu.demo.session.v1` 及 `ncu.demo.profile.v1`；包含版本及結構驗證，無效或損壞資料會退回 Demo 預設值。
+- 個人檔案儲存 key 保持不變，內容格式已升為 v2。讀取有效的 v1／v2 資料時，僅移除年級、合作方式、經歷日期／角色等淘汰欄位，保留其餘內容；不清除登入狀態或其他 localStorage。
 - 密碼只在登入表單記憶體中使用，不儲存、不傳送。儲存被瀏覽器停用時會顯示提示，僅保留本次頁面狀態。
 - 僅限虛擬資料展示。Gmail 與其他聯絡方式標註「僅本人可見」，但前端 Demo 登入和 localStorage **不構成正式驗證或安全資料隔離**，請勿輸入真實個人資訊。
 - 沒有後端、OAuth、SSO、寄信、AI 推薦或完整「我的專案」頁面。
@@ -102,6 +103,7 @@ Node.js 24 可直接執行資料模型測試；瀏覽器互動測試需要 Googl
 
 ```sh
 node scripts/verify-profile-model.mjs
+node scripts/verify-profile-fields.mjs
 node scripts/verify-profile.mjs
 node scripts/verify-bulletin.mjs
 npm run build
@@ -116,6 +118,8 @@ node scripts/verify-profile.mjs http://127.0.0.1:4173/ncu-project-guide/
 驗證內容包括：損壞／停用儲存、正確及錯誤登入、密碼顯示、Enter、Escape、遮罩、選單、七區塊編輯、標籤與經歷增刪、Email／URL／日期驗證、完整度、取消與離頁提醒、刷新保留資料、登出、桌面／平板／手機版面及 Console Error。
 
 PR 摘要與截圖見 [docs/pull-requests/auth-profile.md](docs/pull-requests/auth-profile.md)。合併前須完成 Build、相關測試及 Repository 要求的 Checks 與審查，再使用 Create a merge commit；不使用 Squash、Rebase 或 Force Push。
+
+目前個人檔案的唯一欄位規格為 [七大分類、十九欄位核對表](docs/profile-fields.md)。只有姓名／暱稱、系所、Gmail、是否開放合作為必填；技能與興趣為建議填寫，其餘均為選填。經歷保留可選的名稱與說明，作品／連結亦不強制填名稱；不要求年級、學號、額外合作方式、經歷日期或角色。既有 auth-profile PR 文件與截圖為該階段歷史紀錄，欄位以最新核對表為準。
 
 ## GitHub Pages 自動部署
 

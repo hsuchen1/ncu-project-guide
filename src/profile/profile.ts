@@ -1,11 +1,11 @@
 export type ExperienceKind = 'project' | 'competition' | 'activity';
-export type Experience = { id: string; kind: ExperienceKind; title: string; period: string; description: string; role: string };
+export type Experience = { id: string; kind: ExperienceKind; title: string; description: string };
 export type PortfolioItem = { id: string; title: string; description: string; url: string };
 export type ProfileLink = { id: string; label: string; url: string };
 export type Profile = {
-  name: string; department: string; grade: string; email: string; contact: string; bio: string;
+  name: string; department: string; email: string; contact: string; bio: string;
   skills: string[]; tools: string[]; interests: string[];
-  availability: '' | 'open' | 'closed'; collaboration: '' | 'help' | 'team' | 'both';
+  availability: '' | 'open' | 'closed';
   weeklyHours: string; startDate: string; endDate: string;
   equipment: string[]; software: string[];
   experiences: Experience[]; portfolio: PortfolioItem[]; links: ProfileLink[]; notes: string;
@@ -27,13 +27,11 @@ export function validateProfile(profile: Profile): Record<string, string> {
   if (profile.startDate && !isDate(profile.startDate)) errors.startDate = '請填寫有效的起始日期';
   if (profile.endDate && !isDate(profile.endDate)) errors.endDate = '請填寫有效的結束日期';
   if (profile.startDate && profile.endDate && profile.endDate < profile.startDate) errors.endDate = '結束日不得早於起始日';
-  profile.experiences.forEach((entry, index) => { if (!entry.title.trim()) errors[`experience-${entry.id}`] = `請填寫第 ${index + 1} 筆經歷的名稱，或移除此筆`; });
   profile.portfolio.forEach(entry => {
-    if (!entry.title.trim()) errors[`portfolio-${entry.id}`] = '請填寫作品名稱，或移除此筆';
-    else if (entry.url && !isHttpUrl(entry.url)) errors[`portfolio-${entry.id}`] = '作品連結僅接受有效的 HTTP／HTTPS 網址';
+    if (entry.url && !isHttpUrl(entry.url)) errors[`portfolio-${entry.id}`] = '作品連結僅接受有效的 HTTP／HTTPS 網址';
   });
   profile.links.forEach(entry => {
-    if (!entry.label.trim() || !isHttpUrl(entry.url)) errors[`link-${entry.id}`] = '請填寫連結名稱與有效的 HTTP／HTTPS 網址，或移除此筆';
+    if (entry.url && !isHttpUrl(entry.url)) errors[`link-${entry.id}`] = '連結僅接受有效的 HTTP／HTTPS 網址';
   });
   return errors;
 }
@@ -54,19 +52,19 @@ export function profileCompletion(profile: Profile) {
 export function parseProfile(value: unknown): Profile | null {
   if (!value || typeof value !== 'object') return null;
   const data = value as Record<string, unknown>;
-  const strings = ['name', 'department', 'grade', 'email', 'contact', 'bio', 'weeklyHours', 'startDate', 'endDate', 'notes'] as const;
+  const strings = ['name', 'department', 'email', 'contact', 'bio', 'weeklyHours', 'startDate', 'endDate', 'notes'] as const;
   if (strings.some(key => typeof data[key] !== 'string' || (data[key] as string).length > 5000)) return null;
   const arrays = ['skills', 'tools', 'interests', 'equipment', 'software'] as const;
   if (arrays.some(key => !Array.isArray(data[key]) || data[key].length > 50 || data[key].some(item => typeof item !== 'string' || !item.trim() || item.length > 80))) return null;
-  if (!['', 'open', 'closed'].includes(String(data.availability)) || !['', 'help', 'team', 'both'].includes(String(data.collaboration))) return null;
+  if (!['', 'open', 'closed'].includes(String(data.availability))) return null;
   const validRows = (rows: unknown, fields: string[]) => Array.isArray(rows) && rows.length <= 50 && rows.every(row => row && typeof row === 'object' && fields.every(key => typeof row[key] === 'string' && row[key].length <= 5000)) && new Set(rows.map(row => row.id)).size === rows.length;
-  if (!validRows(data.experiences, ['id', 'kind', 'title', 'period', 'description', 'role']) || !validRows(data.portfolio, ['id', 'title', 'description', 'url']) || !validRows(data.links, ['id', 'label', 'url'])) return null;
-  const experiences = (data.experiences as Experience[]).map(({ id, kind, title, period, description, role }) => ({ id, kind, title, period, description, role }));
+  if (!validRows(data.experiences, ['id', 'kind', 'title', 'description']) || !validRows(data.portfolio, ['id', 'title', 'description', 'url']) || !validRows(data.links, ['id', 'label', 'url'])) return null;
+  const experiences = (data.experiences as Experience[]).map(({ id, kind, title, description }) => ({ id, kind, title, description }));
   if (experiences.some(entry => !['project', 'competition', 'activity'].includes(entry.kind))) return null;
   const profile: Profile = {
     ...Object.fromEntries(strings.map(key => [key, data[key]])) as Pick<Profile, typeof strings[number]>,
     ...Object.fromEntries(arrays.map(key => [key, [...new Set((data[key] as string[]).map(item => item.trim()))]])) as Pick<Profile, typeof arrays[number]>,
-    availability: data.availability as Profile['availability'], collaboration: data.collaboration as Profile['collaboration'],
+    availability: data.availability as Profile['availability'],
     experiences,
     portfolio: (data.portfolio as PortfolioItem[]).map(({ id, title, description, url }) => ({ id, title, description, url })),
     links: (data.links as ProfileLink[]).map(({ id, label, url }) => ({ id, label, url })),
@@ -74,3 +72,13 @@ export function parseProfile(value: unknown): Profile | null {
   if (Object.keys(validateProfile(profile)).length) return null;
   return profile;
 }
+
+// Keep the existing storage key; upgrade only this profile's payload in place.
+// v1 fields that are no longer approved are dropped by parseProfile's whitelist.
+export const PROFILE_STORAGE_VERSION = 2;
+export function parseStoredProfile(value: unknown): Profile | null {
+  if (!value || typeof value !== 'object') return null;
+  const stored = value as Record<string, unknown>;
+  return stored.version === 1 || stored.version === PROFILE_STORAGE_VERSION ? parseProfile(stored.profile) : null;
+}
+export const profileEnvelope = (profile: Profile) => ({ version: PROFILE_STORAGE_VERSION, profile });
