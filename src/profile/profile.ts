@@ -1,0 +1,74 @@
+export type ExperienceKind = 'project' | 'competition' | 'activity';
+export type Experience = { id: string; kind: ExperienceKind; title: string; period: string; description: string; role: string };
+export type PortfolioItem = { id: string; title: string; description: string; url: string };
+export type ProfileLink = { id: string; label: string; url: string };
+export type Profile = {
+  name: string; department: string; grade: string; email: string; contact: string; bio: string;
+  skills: string[]; tools: string[]; interests: string[];
+  availability: '' | 'open' | 'closed'; collaboration: '' | 'help' | 'team' | 'both';
+  weeklyHours: string; startDate: string; endDate: string;
+  equipment: string[]; software: string[];
+  experiences: Experience[]; portfolio: PortfolioItem[]; links: ProfileLink[]; notes: string;
+};
+
+export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+export function isHttpUrl(value: string) {
+  try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !!url.hostname && !url.username && !url.password; }
+  catch { return false; }
+}
+
+export function validateProfile(profile: Profile): Record<string, string> {
+  const errors: Record<string, string> = {};
+  if (!profile.name.trim()) errors.name = '請填寫姓名／暱稱';
+  if (!profile.department.trim()) errors.department = '請填寫系所';
+  if (!isEmail(profile.email.trim())) errors.email = '請填寫有效的電子郵件格式（僅使用虛擬資料）';
+  if (!['open', 'closed'].includes(profile.availability)) errors.availability = '請選擇是否開放合作';
+  if (profile.startDate && profile.endDate && profile.endDate < profile.startDate) errors.endDate = '結束日不得早於起始日';
+  profile.experiences.forEach((entry, index) => { if (!entry.title.trim()) errors[`experience-${entry.id}`] = `請填寫第 ${index + 1} 筆經歷的名稱，或移除此筆`; });
+  profile.portfolio.forEach(entry => {
+    if (!entry.title.trim()) errors[`portfolio-${entry.id}`] = '請填寫作品名稱，或移除此筆';
+    else if (entry.url && !isHttpUrl(entry.url)) errors[`portfolio-${entry.id}`] = '作品連結僅接受有效的 HTTP／HTTPS 網址';
+  });
+  profile.links.forEach(entry => {
+    if (!entry.label.trim() || !isHttpUrl(entry.url)) errors[`link-${entry.id}`] = '請填寫連結名稱與有效的 HTTP／HTTPS 網址，或移除此筆';
+  });
+  return errors;
+}
+
+export function profileCompletion(profile: Profile) {
+  const checks = [
+    { filled: !!profile.name.trim(), hint: '填寫姓名／暱稱。' },
+    { filled: !!profile.department.trim(), hint: '填寫你的系所。' },
+    { filled: isEmail(profile.email.trim()), hint: '填寫有效格式的 Demo 電子郵件。' },
+    { filled: ['open', 'closed'].includes(profile.availability), hint: '選擇是否開放合作。' },
+    { filled: profile.skills.length > 0, hint: '新增你的技能，讓 AI 更了解你能完成哪些任務。' },
+    { filled: profile.interests.length > 0, hint: '新增感興趣的領域，讓未來的專案建議更貼近你的目標。' },
+  ];
+  return { percent: Math.round(checks.filter(check => check.filled).length / checks.length * 100), hints: checks.filter(check => !check.filled).map(check => check.hint) };
+}
+
+// Validate and whitelist persisted data. Unknown fields (including credentials) are discarded.
+export function parseProfile(value: unknown): Profile | null {
+  if (!value || typeof value !== 'object') return null;
+  const data = value as Record<string, unknown>;
+  const strings = ['name', 'department', 'grade', 'email', 'contact', 'bio', 'weeklyHours', 'startDate', 'endDate', 'notes'] as const;
+  if (strings.some(key => typeof data[key] !== 'string' || (data[key] as string).length > 5000)) return null;
+  const arrays = ['skills', 'tools', 'interests', 'equipment', 'software'] as const;
+  if (arrays.some(key => !Array.isArray(data[key]) || data[key].length > 50 || data[key].some(item => typeof item !== 'string' || !item.trim() || item.length > 80))) return null;
+  if (!['', 'open', 'closed'].includes(String(data.availability)) || !['', 'help', 'team', 'both'].includes(String(data.collaboration))) return null;
+  const validRows = (rows: unknown, fields: string[]) => Array.isArray(rows) && rows.length <= 50 && rows.every(row => row && typeof row === 'object' && fields.every(key => typeof row[key] === 'string' && row[key].length <= 5000)) && new Set(rows.map(row => row.id)).size === rows.length;
+  if (!validRows(data.experiences, ['id', 'kind', 'title', 'period', 'description', 'role']) || !validRows(data.portfolio, ['id', 'title', 'description', 'url']) || !validRows(data.links, ['id', 'label', 'url'])) return null;
+  const experiences = (data.experiences as Experience[]).map(({ id, kind, title, period, description, role }) => ({ id, kind, title, period, description, role }));
+  if (experiences.some(entry => !['project', 'competition', 'activity'].includes(entry.kind))) return null;
+  const profile: Profile = {
+    ...Object.fromEntries(strings.map(key => [key, data[key]])) as Pick<Profile, typeof strings[number]>,
+    ...Object.fromEntries(arrays.map(key => [key, [...new Set((data[key] as string[]).map(item => item.trim()))]])) as Pick<Profile, typeof arrays[number]>,
+    availability: data.availability as Profile['availability'], collaboration: data.collaboration as Profile['collaboration'],
+    experiences,
+    portfolio: (data.portfolio as PortfolioItem[]).map(({ id, title, description, url }) => ({ id, title, description, url })),
+    links: (data.links as ProfileLink[]).map(({ id, label, url }) => ({ id, label, url })),
+  };
+  if (Object.keys(validateProfile(profile)).length) return null;
+  for (const date of [profile.startDate, profile.endDate]) if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))) return null;
+  return profile;
+}

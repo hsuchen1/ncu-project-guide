@@ -1,8 +1,10 @@
 import { Bell, Layers, Sparkles, UserRound } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
 
 export type Page = 'project-plan' | 'bulletin-board';
 
 export default function Header({ page, onNavigate }: { page: Page; onNavigate: (page: Page) => void }) {
+  const { openLogin } = useAuth();
   return (
     <header className="header">
       <div className="brand" aria-label="中大開工指南 NCU Innovation Hub">
@@ -17,7 +19,7 @@ export default function Header({ page, onNavigate }: { page: Page; onNavigate: (
       <div className="account-actions">
         <span className="header-slash" aria-hidden="true" />
         <button className="notification" type="button" aria-label="通知，1 則未讀"><Bell aria-hidden="true" /><span className="notification-count">1</span></button>
-        <button className="login" type="button"><UserRound aria-hidden="true" /><span>登入帳號</span></button>
+        <button className="login" type="button" onClick={openLogin}><UserRound aria-hidden="true" /><span>登入帳號</span></button>
       </div>
     </header>
   );

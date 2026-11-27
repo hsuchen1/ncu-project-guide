@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Boxes, Lightbulb, Paperclip } from 'lucide-react';
 import Header, { type Page } from './components/Header';
 import BulletinBoard from './components/BulletinBoard';
+import { useAuth } from './auth/AuthContext';
+import LoginModal from './auth/LoginModal';
 
 const pageFromHash = (): Page => window.location.hash === '#bulletin-board' ? 'bulletin-board' : 'project-plan';
 
@@ -35,6 +37,7 @@ function ProjectInput() {
 }
 
 export default function App() {
+  const { loginOpen } = useAuth();
   const [page, setPage] = useState<Page>(pageFromHash);
   useEffect(() => {
     const updatePage = () => { setPage(pageFromHash()); window.scrollTo(0, 0); };
@@ -63,6 +66,7 @@ export default function App() {
         </footer>
       </main>
       <BulletinBoard hidden={page !== 'bulletin-board'} />
+      {loginOpen && <LoginModal />}
     </div>
   );
 }
