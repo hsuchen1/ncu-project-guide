@@ -85,7 +85,7 @@ try {
   await page.getByLabel(/^系所/).fill('');
   await page.getByLabel(/^Gmail/).fill('bad-email');
   await page.getByLabel(/^是否開放合作/).selectOption('');
-  await page.getByLabel('可合作期間：結束日', { exact: true }).fill('2026-11-01');
+  await page.getByLabel('可合作的期間：結束日', { exact: true }).fill('2026-11-01');
   await page.getByRole('button', { name: '新增連結', exact: true }).click();
   const link = page.getByRole('group', { name: '外部連結 1', exact: true });
   await link.getByLabel(/^連結名稱/).fill('Demo 網站');
@@ -98,8 +98,7 @@ try {
   await page.getByLabel(/^系所/).fill('資訊管理學系');
   await page.getByLabel(/^Gmail/).fill('updated.student@example.com');
   await page.getByLabel(/^是否開放合作/).selectOption('closed');
-  await page.getByLabel('合作方式', { exact: true }).selectOption('help');
-  await page.getByLabel('可合作期間：結束日', { exact: true }).fill('2027-01-15');
+  await page.getByLabel('可合作的期間：結束日', { exact: true }).fill('2027-01-15');
   await link.getByLabel(/^網址/).fill('https://example.com/demo');
   const skills = page.getByLabel(/^已具備的技能/);
   await skills.fill('TypeScript'); await skills.press('Enter');
@@ -109,8 +108,6 @@ try {
   await page.getByRole('button', { name: '新增專題經驗', exact: true }).click();
   const experience = page.getByRole('group', { name: '專題經驗 2', exact: true });
   await experience.getByLabel(/^名稱/).fill('跨域校園 Demo');
-  await experience.getByLabel('日期或期間', { exact: true }).fill('2026 冬季');
-  await experience.getByLabel('擔任角色', { exact: true }).fill('前端開發');
   await experience.getByLabel('簡短描述', { exact: true }).fill('這是虛擬測試經驗。');
   await page.getByRole('button', { name: '新增作品', exact: true }).click();
   const portfolio = page.getByRole('group', { name: '作品 2', exact: true });
@@ -128,7 +125,9 @@ try {
   assert.ok((await user().innerText()).includes('林小安 Demo'));
   const saved = await page.evaluate(profileKey => JSON.parse(localStorage.getItem(profileKey)).profile, profileKey);
   assert.equal(saved.name, '林小安 Demo'); assert.ok(saved.skills.includes('TypeScript')); assert.equal(saved.experiences.length, 4);
-  assert.equal(saved.collaboration, 'help'); assert.equal(saved.availability, 'closed');
+  assert.equal(saved.availability, 'closed');
+  assert.equal('grade' in saved, false); assert.equal('collaboration' in saved, false);
+  assert.equal(await page.evaluate(profileKey => JSON.parse(localStorage.getItem(profileKey)).version, profileKey), 2);
   assert.equal(await page.getByRole('link', { name: /^Demo 網站/ }).getAttribute('href'), 'https://example.com/demo');
   await page.reload(); await user().waitFor();
   assert.ok((await user().innerText()).includes('林小安 Demo'));

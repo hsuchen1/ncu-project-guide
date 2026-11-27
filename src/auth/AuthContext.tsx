@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { mockProfile } from '../data/mockProfile';
-import { parseProfile, validateProfile, type Profile } from '../profile/profile';
+import { parseProfile, parseStoredProfile, profileEnvelope, validateProfile, type Profile } from '../profile/profile';
 
 export const SESSION_KEY = 'ncu.demo.session.v1';
 export const PROFILE_KEY = 'ncu.demo.profile.v1';
 function read(key: string): unknown { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } }
 function write(key: string, value: unknown) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
-function initialProfile() { const stored = read(PROFILE_KEY) as { version?: number; profile?: unknown } | null; return stored?.version === 1 && parseProfile(stored.profile) || structuredClone(mockProfile); }
+function initialProfile() { return parseStoredProfile(read(PROFILE_KEY)) || structuredClone(mockProfile); }
 function initialSession() { const stored = read(SESSION_KEY) as { version?: number; signedIn?: boolean } | null; return stored?.version === 1 && stored.signedIn === true; }
 
 type AuthValue = {
@@ -20,6 +20,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [loginOpen, setLoginOpen] = useState(false);
   const [notice, setNotice] = useState('');
+  useEffect(() => {
+    const stored = read(PROFILE_KEY);
+    const migrated = parseStoredProfile(stored);
+    if (migrated && JSON.stringify(stored) !== JSON.stringify(profileEnvelope(migrated))) write(PROFILE_KEY, profileEnvelope(migrated));
+  }, []);
   useEffect(() => { if (notice) { const timer = window.setTimeout(() => setNotice(''), 5000); return () => window.clearTimeout(timer); } }, [notice]);
   const login = (account: string, password: string) => {
     // Public demo credentials only. Never store or send the supplied password.
@@ -38,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!signedIn || Object.keys(validateProfile(next)).length) return false;
     const clean = parseProfile(next);
     if (!clean) return false;
-    const stored = write(PROFILE_KEY, { version: 1, profile: clean });
+    const stored = write(PROFILE_KEY, profileEnvelope(clean));
     setProfile(clean);
     setNotice(stored ? '個人資料已更新' : '個人資料已更新（僅本次頁面）；瀏覽器無法儲存資料。');
     return true;

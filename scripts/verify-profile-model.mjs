@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { mockProfile } from '../src/data/mockProfile.ts';
-import { isHttpUrl, parseProfile, profileCompletion, validateProfile } from '../src/profile/profile.ts';
+import { isHttpUrl, parseProfile, parseStoredProfile, profileEnvelope, profileCompletion, validateProfile } from '../src/profile/profile.ts';
 
 const clone = () => structuredClone(mockProfile);
 assert.deepEqual(validateProfile(clone()), {});
 assert.equal(profileCompletion(clone()).percent, 100);
-const minimal = { ...clone(), grade: '', contact: '', bio: '', tools: [], equipment: [], software: [], experiences: [], portfolio: [], links: [], notes: '', weeklyHours: '', startDate: '', endDate: '', collaboration: '' };
+const minimal = { ...clone(), contact: '', bio: '', tools: [], equipment: [], software: [], experiences: [], portfolio: [], links: [], notes: '', weeklyHours: '', startDate: '', endDate: '' };
 assert.equal(profileCompletion(minimal).percent, 100, 'Optional/private details must not lower completion');
 assert.equal(profileCompletion({ ...minimal, skills: [], interests: [] }).percent, 67);
 assert.equal(profileCompletion({ ...minimal, name: '', department: '', email: '', availability: '', skills: [], interests: [] }).percent, 0);
@@ -14,4 +14,16 @@ for (const url of ['javascript:alert(1)', 'data:text/html,hello', 'file:///tmp/d
 for (const url of ['https://example.com/demo', 'http://example.com']) assert.equal(isHttpUrl(url), true);
 assert.equal(parseProfile({ ...clone(), password: 'never-persist', unknownField: true }).password, undefined);
 assert.ok(validateProfile({ ...clone(), links: [{ id: 'bad-link', label: 'Demo', url: 'javascript:alert(1)' }] })['link-bad-link']);
-console.log('PASS: required fields, optional-data independence, completion, corrupt profiles, calendar dates, date order, safe URLs and storage whitelist.');
+const legacy = { ...clone(), grade: '大三', studentId: 'DEMO-ONLY', collaboration: 'both', experiences: clone().experiences.map(entry => ({ ...entry, period: '2026 秋季', role: '示範角色' })) };
+for (const version of [1, 2]) assert.deepEqual(parseStoredProfile({ version, profile: legacy }), clone(), 'Legacy metadata must be dropped without losing approved fields');
+assert.deepEqual(parseStoredProfile(profileEnvelope(clone())), clone());
+assert.equal(profileEnvelope(clone()).version, 2);
+assert.equal(parseStoredProfile({ version: 99, profile: clone() }), null);
+assert.equal(parseStoredProfile({ version: 1, profile: { name: 123 } }), null);
+const optionalRows = { ...minimal, experiences: [{ id: 'blank', kind: 'project', title: '', description: '' }], portfolio: [{ id: 'blank', title: '', description: '', url: '' }], links: [{ id: 'blank', label: '', url: '' }] };
+assert.deepEqual(validateProfile(optionalRows), {}, 'Optional record names and contents must not become mandatory');
+assert.notEqual(parseProfile(optionalRows), null);
+assert.deepEqual(validateProfile({ ...optionalRows, links: [{ id: 'url-only', label: '', url: 'https://example.com' }] }), {});
+for (const key of ['name', 'department', 'email', 'availability']) assert.ok(validateProfile({ ...minimal, [key]: '' })[key]);
+assert.deepEqual(Object.keys(clone()).sort(), ['name', 'department', 'email', 'contact', 'bio', 'skills', 'tools', 'interests', 'availability', 'weeklyHours', 'startDate', 'endDate', 'equipment', 'software', 'experiences', 'portfolio', 'links', 'notes'].sort());
+console.log('PASS: four required fields, two recommended fields, optional records, completion, legacy migration/data preservation, calendar dates, safe URLs and exact storage whitelist.');

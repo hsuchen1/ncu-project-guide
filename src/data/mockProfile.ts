@@ -1,17 +1,17 @@
 import type { Profile } from '../profile/profile';
 
 export const mockProfile: Profile = {
-  name: '林小安', department: '資訊管理學系', grade: '大三', email: 'demo.ncu.student@example.com', contact: '',
+  name: '林小安', department: '資訊管理學系', email: 'demo.ncu.student@example.com', contact: '',
   bio: '喜歡 AI 應用、網頁開發與校園創新，希望透過跨領域合作，將有趣的點子實際做出來。',
   skills: ['Python', 'React', 'SQL', 'UI/UX 設計', '資料分析'], tools: ['VS Code', 'GitHub', 'Figma', 'Canva'],
   interests: ['人工智慧', '智慧校園', 'IoT', '黑客松'],
-  availability: 'open', collaboration: 'both', weeklyHours: '6–8 小時', startDate: '2026-12-01', endDate: '2027-01-15',
+  availability: 'open', weeklyHours: '6–8 小時', startDate: '2026-12-01', endDate: '2027-01-15',
   equipment: ['筆記型電腦', 'Arduino Uno ×1', '麵包板 ×1', 'LED 與按鈕模組'],
   software: ['VS Code', 'Google Workspace', 'Figma 免費版', 'GitHub'],
   experiences: [
-    { id: 'demo-project', kind: 'project', title: '校園議題投票台', period: '', description: '負責前端網頁及即時計票畫面。', role: '前端開發' },
-    { id: 'demo-competition', kind: 'competition', title: '校園 AI 創新提案競賽', period: '', description: '負責需求分析與前端原型。', role: '需求分析與原型設計' },
-    { id: 'demo-activity', kind: 'activity', title: '校園科技工作坊', period: '', description: '參與基礎 Arduino 實作。', role: '' },
+    { id: 'demo-project', kind: 'project', title: '校園議題投票台', description: '負責前端網頁及即時計票畫面。' },
+    { id: 'demo-competition', kind: 'competition', title: '校園 AI 創新提案競賽', description: '負責需求分析與前端原型。' },
+    { id: 'demo-activity', kind: 'activity', title: '校園科技工作坊', description: '參與基礎 Arduino 實作。' },
   ],
   portfolio: [{ id: 'demo-portfolio', title: '校園議題投票台 Demo', description: '虛擬展示作品，暫未提供外部連結。', url: '' }],
   links: [], notes: '平日晚間及週末較方便合作，希望優先參與具有明確實作目標的專案。',
