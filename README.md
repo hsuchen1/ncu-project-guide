@@ -74,7 +74,7 @@ node scripts/verify-bulletin.mjs http://127.0.0.1:4173/ncu-project-guide/
 
 ## 第三階段：Demo 登入與個人檔案
 
-於 `feature/auth-profile` 分支開發；尚未合併至 main。沿用既有 Hash 導覽，個人檔案位於 `#profile`，重新整理不需要額外伺服器路由。
+於 `feature/auth-profile` 分支開發，透過 Pull Request 使用 merge commit 合併至 main，保留各階段紀錄。沿用既有 Hash 導覽，個人檔案位於 `#profile`，重新整理不需要額外伺服器路由。
 
 ### Demo 操作
 
@@ -115,7 +115,7 @@ node scripts/verify-profile.mjs http://127.0.0.1:4173/ncu-project-guide/
 
 驗證內容包括：損壞／停用儲存、正確及錯誤登入、密碼顯示、Enter、Escape、遮罩、選單、七區塊編輯、標籤與經歷增刪、Email／URL／日期驗證、完整度、取消與離頁提醒、刷新保留資料、登出、桌面／平板／手機版面及 Console Error。
 
-PR 摘要與截圖見 [docs/pull-requests/auth-profile.md](docs/pull-requests/auth-profile.md)。保留分階段 Commit，待確認後才以 Create a merge commit 合併；不使用 Squash、Force Push 或自行合併 main。
+PR 摘要與截圖見 [docs/pull-requests/auth-profile.md](docs/pull-requests/auth-profile.md)。合併前須完成 Build、相關測試及 Repository 要求的 Checks 與審查，再使用 Create a merge commit；不使用 Squash、Rebase 或 Force Push。
 
 ## GitHub Pages 自動部署
 
