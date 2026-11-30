@@ -1,20 +1,24 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  ArrowLeftRight, BookMarked, Bookmark, BookOpen, Building2, Check, ChevronsRight,
-  ClipboardPaste, Clock, Copy, Download, ExternalLink, Eye, FileSpreadsheet, FileText,
-  Flag, HelpCircle, Mail, Paperclip, Pin, Plus, Save, Send, Sparkles, Sun, Trophy,
-  Users, Wallet, Wrench, X,
+  ArrowLeftRight, BookMarked, Bookmark, BookOpen, Building2, Check, ChevronDown, ChevronUp,
+  ChevronsRight, ClipboardPaste, Clock, Copy, Download, ExternalLink, Eye, FileSpreadsheet,
+  FileText, Flag, HelpCircle, Mail, Minimize2, Paperclip, PencilLine, Pin, Plus, Save, Send,
+  SlidersHorizontal, Sparkles, Sun, Trophy, Users, Wallet, Wrench, X,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import type { Page } from '../components/Header';
 import Modal from '../components/Modal';
 import { ContactModal, HandoffModal } from '../components/ProjectModals';
+import WorkflowStepper from '../components/WorkflowStepper';
 import type { BulletinProject, ClosedProject, ResourceCategory } from '../data/bulletinProjects';
+import type { Field } from '../data/exploration';
 import {
   approaches, borrowRules, flow, identities, quickPrompts, resourceGroups, sampleReply, sentInquiry,
   teacherMail, textDrafts, wideDrafts,
   type Action, type ActionIcon, type ApproachId, type DraftId, type FlowNode, type Identity, type Info, type ResGroup, type ResItem, type Status,
 } from '../data/workbench';
 import { useDemo } from '../state/DemoContext';
+import { useExploration } from '../state/ExplorationContext';
 import LockedPanel from './LockedPanel';
 import './workbench.css';
 
@@ -24,6 +28,9 @@ const actionIcons: Record<ActionIcon, typeof Mail> = {
   reply: ClipboardPaste, eye: Eye, file: FileText, users: Users, bookmark: Bookmark,
 };
 const statusIcons: Record<Status, typeof Check> = { ok: Check, wait: HelpCircle, no: X, pending: Clock };
+const confirmedFieldLabels: Partial<Record<Field, string>> = {
+  goal: '目標', outcome: '交付', must: '必要功能', venue: '場地', risk: '策略',
+};
 
 type Msg = { id: number; role: 'ai' | 'me'; text: string; options?: string[]; step?: string; used?: boolean };
 type MailVariant = 'default' | 'formal' | 'short';
@@ -46,18 +53,23 @@ function InfoModal({ info, onClose }: { info: Info; onClose: () => void }) {
   </Modal>;
 }
 
-export default function Workbench({ hidden }: { hidden: boolean }) {
+export default function Workbench({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const { signedIn, notify, profile } = useAuth();
   const {
     projectTitle, todos, addTodo, toggleTodo, removeTodo, hasTodo, publishProject,
     boardProjects, plan, aiQueue, consumeAi, resourceTarget, clearResourceTarget,
   } = useDemo();
+  const { state: exploreState } = useExploration();
+  const confirmed = exploreState.confirmed;
+  const confirmedAnswers = confirmed?.answers || {};
+
   const [selected, setSelected] = useState<string | null>(null);
   const [openDrafts, setOpenDrafts] = useState<Set<DraftId>>(new Set());
   const [revealed, setRevealed] = useState<Set<ResourceCategory>>(new Set());
   const [searching, setSearching] = useState<ResourceCategory | null>(null);
   const [flashKey, setFlashKey] = useState<ResourceCategory | null>(null);
   const [approach, setApproach] = useState<ApproachId>('fast');
+  const [compareOpen, setCompareOpen] = useState(false);
   const [threeDay, setThreeDay] = useState(false);
   const [ident, setIdent] = useState<Identity>('group');
   const [mailVariant, setMailVariant] = useState<MailVariant>('default');
@@ -88,14 +100,20 @@ export default function Workbench({ hidden }: { hidden: boolean }) {
     const add = (role: Msg['role'], text: string, options?: string[], step?: string) => initial.push({ id: ++msgId.current, role, text, options, step });
     if (plan.prompt) add('me', plan.prompt);
     if (plan.files.length) add('me', `已附上文件：${plan.files.join('、')}`);
-    add('ai', `我把「兩週、NT$1,500 的${projectTitle}」拆成 5 個任務，左邊 6 格是找到的資源。\n先確認一件會影響做法的事：`);
-    add('ai', '**多區互動是驗收條件，還是可以先做一區試作？**', ['一定要多區', '先做一區試作', '還不確定'], 'multi');
+    const deadlineText = confirmedAnswers.deadline || '兩週';
+    const budgetText = confirmedAnswers.budget || 'NT$1,500';
+    add('ai', `我把「${deadlineText}、${budgetText} 的${projectTitle}」拆成 5 個任務，左邊 6 格是找到的資源。`);
+    if (confirmedAnswers.must) {
+      add('ai', `已套用你在方向確認勾選的必要功能：**${confirmedAnswers.must}**。\n接著確認會影響場地申請的條件：**展出場地由誰主辦？**`, ['一般學生小組', '社團主辦', '還沒安排'], 'host');
+    } else {
+      add('ai', '先確認一件會影響做法的事：\n**多區互動是驗收條件，還是可以先做一區試作？**', ['一定要多區', '先做一區試作', '還不確定'], 'multi');
+    }
     setMessages(initial);
     setNodeNotes({});
     setThreeDay(false);
-    // Reset only when a new plan is started from the home page.
+    // Reset only when a new plan or confirmed exploration snapshot is published.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plan.version]);
+  }, [plan.version, exploreState.revision]);
   useEffect(() => { if (aiQueue.length) { aiQueue.forEach(text => push('ai', text)); consumeAi(); setDockOpen(true); } }, [aiQueue]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { msgList.current?.scrollTo({ top: msgList.current.scrollHeight }); }, [messages]);
 
@@ -126,7 +144,7 @@ export default function Workbench({ hidden }: { hidden: boolean }) {
       push('ai', '已切換為 **3 天急件重排**：展板改用紙板試作、整合測試改為桌面試玩；若公開展出仍為必要條件，場地格將保留「場地尚未確認」阻礙。');
     } else {
       setNodeNotes(previous => { const next = { ...previous }; delete next.board; delete next.test; delete next.show; return next; });
-      push('ai', '已還原為 **14 天完整計畫**，恢復原定展板製作與正式展示時程。');
+      push('ai', '已還原為 **原定期限計畫**，恢復原定展板製作與正式展示時程。');
     }
   };
 
@@ -207,7 +225,23 @@ export default function Workbench({ hidden }: { hidden: boolean }) {
     ? { title: '12/4 下午到器材室取控制板', note: '取件後就能開始單區測試；記得帶學生證押件' }
     : { title: '確認控制板能否在 12/4 前借到', note: '確認器材後，才能開始單區測試' };
   const activeApproach = approaches.find(item => item.id === approach)!;
+  const otherApproach = approaches.find(item => item.id !== approach)!;
   const openTodos = todos.filter(item => !item.done).length;
+
+  const deadlineChipLabel = threeDay
+    ? '期限 3 天（急件重排）'
+    : confirmedAnswers.deadline
+      ? `期限 ${confirmedAnswers.deadline}`
+      : '期限 14 天（12/11）';
+  const budgetCap = confirmedAnswers.budget || '1,500';
+  const budgetChipLabel = approach === 'fast' ? `預估 NT$490 / 上限 ${budgetCap}` : `預估 NT$930+ / 上限 ${budgetCap}`;
+  const sceneChipLabel = confirmedAnswers.scene || '社團成果展';
+  const confirmedSummary = (Object.keys(confirmedFieldLabels) as Field[])
+    .filter(key => !!confirmedAnswers[key])
+    .map(key => ({ label: confirmedFieldLabels[key]!, value: confirmedAnswers[key]! }));
+
+  const visibleItems = resourceGroups.flatMap(group => revealed.has(group.key) ? [...group.items, ...group.more] : group.items);
+  const confirmedResourceCount = visibleItems.filter(item => statusOf(item)?.[0] === 'ok').length;
 
   const renderDraft = (draft: DraftId) => {
     switch (draft) {
@@ -270,6 +304,7 @@ export default function Workbench({ hidden }: { hidden: boolean }) {
     <main className="wb-page" hidden={hidden} aria-labelledby="wb-title">
       <div className="wb-container">
         {!signedIn ? <LockedPanel /> : <>
+          <WorkflowStepper current="workbench" onNavigate={onNavigate} />
           <div className={`wb-layout${dockOpen ? '' : ' dock-off'}`}>
             <div className="wb-main">
               <div className="wb-head">
@@ -277,12 +312,13 @@ export default function Workbench({ hidden }: { hidden: boolean }) {
                   <p className="wb-eyebrow"><span aria-hidden="true">//</span> NCU / PROJECT WORKBENCH</p>
                   <h1 id="wb-title" className="wb-title"><span>{projectTitle}</span></h1>
                   <div className="wb-chips">
-                    <button type="button" className={`wb-chip wb-chip-btn${threeDay ? ' is-active' : ''}`} aria-pressed={threeDay} title="點擊模擬期限變更重排" onClick={() => applyThreeDay(!threeDay)}>
-                      <Clock aria-hidden="true" />{threeDay ? '期限 3 天（急件重排）' : '期限 14 天（12/11）'}<ArrowLeftRight aria-hidden="true" />
+                    <button type="button" className={`wb-chip wb-chip-btn${threeDay ? ' is-active' : ''}`} aria-pressed={threeDay} title="點擊模擬期限縮短為 3 天重排" onClick={() => applyThreeDay(!threeDay)}>
+                      <Clock aria-hidden="true" />{deadlineChipLabel}
+                      <span className="wb-chip-action"><ArrowLeftRight aria-hidden="true" />{threeDay ? '還原期限' : '模擬改 3 天'}</span>
                     </button>
-                    <span className="wb-chip"><Wallet aria-hidden="true" />{activeApproach.budgetChip}</span>
+                    <span className="wb-chip"><Wallet aria-hidden="true" />{budgetChipLabel}</span>
                     <span className="wb-chip"><Users aria-hidden="true" />{ident === 'club' ? '社團主辦・2 人' : '一般學生小組・2 人'}</span>
-                    <span className="wb-chip"><Flag aria-hidden="true" />社團成果展</span>
+                    <span className="wb-chip"><Flag aria-hidden="true" />{sceneChipLabel}</span>
                   </div>
                 </div>
                 <div className="wb-head-acts">
@@ -291,6 +327,16 @@ export default function Workbench({ hidden }: { hidden: boolean }) {
                   <button type="button" className="wb-btn primary" onClick={() => notify('專案已儲存（Demo，僅保留於本次頁面）')}><Save aria-hidden="true" />儲存專案</button>
                 </div>
               </div>
+
+              {confirmedSummary.length > 0 && (
+                <div className="wb-confirmed-bar">
+                  <span className="wb-code">CONFIRMED /</span>
+                  <div className="wb-confirmed-items">
+                    {confirmedSummary.map(item => <span key={item.label}><b>{item.label}</b>：{item.value}</span>)}
+                  </div>
+                  <button type="button" className="wb-btn ghost" onClick={() => onNavigate('explore')}><PencilLine aria-hidden="true" />修改方向</button>
+                </div>
+              )}
 
               <section className="bp-card wb-today c-equip" aria-label="今天先做這一件">
                 <div className="bp-card-body">
@@ -321,9 +367,21 @@ export default function Workbench({ hidden }: { hidden: boolean }) {
                 </div>
               </section>
 
-              <section className="wb-compare-wrap" aria-labelledby="compare-title">
-                <div className="wb-sec-title"><h2 id="compare-title">做法比較</h2><small>依預算與展出需求，隨時切換主路線</small></div>
-                <div className="wb-compare-grid">
+              <section className="wb-compare-wrap" aria-label="做法比較">
+                <div className="wb-compare-bar">
+                  <div className="wb-compare-summary">
+                    <span className="wb-code"><SlidersHorizontal aria-hidden="true" />做法比較</span>
+                    <strong>{activeApproach.title}</strong>
+                    <span className="wb-compare-meta">{activeApproach.knownCost}・{activeApproach.timeNeeded}</span>
+                  </div>
+                  <div className="wb-compare-acts">
+                    <button type="button" className="wb-btn" onClick={() => selectApproach(otherApproach.id)}>改用{otherApproach.id === 'durable' ? '方案 B' : '方案 A'}</button>
+                    <button type="button" className="wb-btn ghost" aria-expanded={compareOpen} onClick={() => setCompareOpen(!compareOpen)}>
+                      {compareOpen ? <><ChevronUp aria-hidden="true" />收合比較</> : <><ChevronDown aria-hidden="true" />展開比較 2 個方案</>}
+                    </button>
+                  </div>
+                </div>
+                {compareOpen && <div className="wb-compare-grid">
                   {approaches.map(item => {
                     const active = item.id === approach;
                     return <article key={item.id} className={`bp-card wb-approach${active ? ' is-active' : ''}`}>
@@ -345,7 +403,7 @@ export default function Workbench({ hidden }: { hidden: boolean }) {
                       </div>
                     </article>;
                   })}
-                </div>
+                </div>}
               </section>
 
               <section className="bp-card wb-flow-wrap" aria-labelledby="flow-title">
@@ -364,9 +422,17 @@ export default function Workbench({ hidden }: { hidden: boolean }) {
               <div className="wb-sec-title">
                 <h2>資源與下一步</h2>
                 <small>每一格各自進行——等回覆的時候，可以先做別格</small>
-                {selectedNode && <button type="button" className="wb-filter-pill" onClick={() => setSelected(null)}>
-                  篩選：{selectedNode.title}<span>顯示全部</span><X aria-hidden="true" />
-                </button>}
+                <div className="wb-res-controls">
+                  <span className="wb-res-stat">已確認 {confirmedResourceCount} / {visibleItems.length} 項</span>
+                  {openDrafts.size > 0 && (
+                    <button type="button" className="wb-btn ghost wb-collapse-all" onClick={() => setOpenDrafts(new Set())}>
+                      <Minimize2 aria-hidden="true" />收合全部草稿（{openDrafts.size}）
+                    </button>
+                  )}
+                  {selectedNode && <button type="button" className="wb-filter-pill" onClick={() => setSelected(null)}>
+                    篩選：{selectedNode.title}<span>顯示全部</span><X aria-hidden="true" />
+                  </button>}
+                </div>
               </div>
               <div className="wb-res-grid">
                 {resourceGroups.map((group, index) => {

@@ -43,6 +43,7 @@ try {
   await page.screenshot({ path: '.local/pick-desktop.png', fullPage: true });
   await page.locator('.idea').nth(2).getByRole('button', { name: /選這題/ }).click();
   await page.waitForURL('**/#explore');
+  await page.screenshot({ path: '.local/explore-desktop.png', fullPage: true });
   await page.getByRole('button', { name: '儲存方向', exact: true }).click();
   await page.waitForURL('**/#workbench');
   assert.equal(await page.locator('#wb-title').innerText(), '敲擊式互動展板');
@@ -66,9 +67,11 @@ try {
   const colsOpen = await page.evaluate(() => getComputedStyle(document.querySelector('.wb-res-grid')).gridTemplateColumns.split(' ').length);
   assert.equal(colsOpen, 2);
 
-  // Approach comparison switch + 14-day <-> 3-day quick toggle.
+  // Approach comparison expand + switch + collapse, plus 14-day <-> 3-day quick toggle.
+  await page.getByRole('button', { name: /比較 2 個方案/ }).click();
   await page.locator('.wb-approach').nth(1).getByRole('button', { name: '改用此方案' }).click();
   assert.match(await page.locator('.wb-layout .wb-chips').innerText(), /930/);
+  await page.getByRole('button', { name: /收合比較/ }).click();
   await page.getByRole('button', { name: /期限 14 天/ }).click();
   assert.match(await page.locator('.wb-layout .wb-chips').innerText(), /3 天/);
   await page.getByRole('button', { name: /期限 3 天/ }).click();
@@ -85,11 +88,12 @@ try {
   await page.locator('#r-people').getByRole('button', { name: '更正式一點' }).click();
   assert.match(await page.locator('#r-people textarea').inputValue(), /冒昧來信/);
 
-  // Space identity switch + form draft.
+  // Space identity switch + form draft + collapse-all drafts control.
   await page.locator('#r-space').getByRole('button', { name: '社團主辦', exact: true }).click();
   assert.match(await page.locator('#r-space .st').first().innerText(), /可走正式流程/);
   await page.locator('#r-space').getByRole('button', { name: '幫我填借用單' }).click();
   assert.equal(await page.locator('#r-space input').nth(1).inputValue(), '電子研究社');
+  assert.equal(await page.locator('.wb-collapse-all').isVisible(), true);
 
   // Equipment reply paste -> re-plan updates Today card & status.
   await page.locator('#r-equip').getByRole('button', { name: '貼上範例回覆' }).click();

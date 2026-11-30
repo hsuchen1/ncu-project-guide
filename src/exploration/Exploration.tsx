@@ -1,6 +1,7 @@
-﻿import { useId, useState } from 'react';
-import { ListChecks, SlidersHorizontal } from 'lucide-react';
+import { useId, useState } from 'react';
+import { Check, ListChecks, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Page } from '../components/Header';
+import WorkflowStepper from '../components/WorkflowStepper';
 import { answer, requirementChoices, type Field } from '../data/exploration';
 import { useExploration } from '../state/ExplorationContext';
 import { useDemo } from '../state/DemoContext';
@@ -15,6 +16,7 @@ const labels: Record<Field, string> = {
 };
 const goalFields: Field[] = ['goal', 'scene', 'outcome', 'must'];
 const conditionFields: Field[] = ['deadline', 'budget', 'operation', 'venue', 'risk'];
+const allFields: Field[] = [...goalFields, ...conditionFields];
 const customOption = '__other__';
 
 function RequirementField({ label, value, choices, confirmed, onChange }: {
@@ -31,7 +33,7 @@ function RequirementField({ label, value, choices, confirmed, onChange }: {
   ];
 
   return (
-    <div className="requirement-field">
+    <div className={`requirement-field${hasValue ? ' is-filled-field' : ''}`}>
       <div className="requirement-field-heading">
         <span id={id}>{label}</span>
         <span className={`requirement-status${hasValue ? ' is-filled' : ''}`} id={`${id}-status`}>
@@ -69,6 +71,18 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
 
   const choices = requirementChoices(draft);
   const confirmed = state.confirmed;
+  const filledCount = allFields.filter(key => {
+    const val = draft.answers[key] || '';
+    return !!val.trim() && val !== '待確認' && val !== '尚未確定';
+  }).length;
+
+  const toggleResource = (label: string) => {
+    update({
+      ...draft,
+      resources: draft.resources.map(resource => resource.label === label ? { ...resource, active: !resource.active } : resource),
+    });
+  };
+
   const field = (key: Field) => <RequirementField
     key={key} label={labels[key]} value={draft.answers[key] || ''} choices={choices[key]}
     confirmed={confirmed?.input === draft.input && confirmed?.answers[key] === draft.answers[key]}
@@ -85,38 +99,67 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   return (
     <main className="wb-page">
       <div className="wb-container explore">
+        <WorkflowStepper current="explore" onNavigate={onNavigate} />
         <header className="wb-head">
           <div>
+            <p className="wb-eyebrow"><span aria-hidden="true">//</span> NCU / DIRECTION EXPLORATION</p>
             <h1 className="wb-title">先找到方向，<span>再開工</span>。</h1>
-            <p className="wb-sub">構想輸入 → 專案方向探索 → 確認需求 → 實作路徑</p>
+            <p className="wb-sub">勾選已確定的目標與條件，未決定的留在「待確認」，儲存後直接帶入工作台。</p>
           </div>
+          <span className="explore-progress" aria-live="polite">
+            <Sparkles aria-hidden="true" />已決定 <strong>{filledCount} / {allFields.length}</strong> 項
+          </span>
         </header>
 
         <section className="explore-card explore-idea" aria-labelledby="explore-idea-heading">
-          <div><h2 id="explore-idea-heading">你的最初構想</h2><p>{draft.input || '尚未輸入構想'}</p></div>
-          <button className="wb-btn ghost" onClick={() => onNavigate('project-plan')}>返回構想輸入</button>
+          <div className="explore-idea-top">
+            <div><h2 id="explore-idea-heading">你的最初構想</h2><p>{draft.input || '尚未輸入構想'}</p></div>
+            <button className="wb-btn ghost" onClick={() => onNavigate('project-plan')}>返回構想輸入</button>
+          </div>
+          {draft.resources.length > 0 && (
+            <div className="explore-resources">
+              <span className="explore-res-label">已帶入資源與技能（點選可暫時排除）：</span>
+              <div className="explore-res-list">
+                {draft.resources.map(resource => (
+                  <button
+                    key={resource.label}
+                    type="button"
+                    className={`explore-res-chip${resource.active ? ' is-active' : ''}`}
+                    aria-pressed={resource.active}
+                    onClick={() => toggleResource(resource.label)}
+                  >
+                    {resource.active && <Check aria-hidden="true" />}
+                    <span>{resource.label}</span>
+                    <small>{resource.source === '個人檔案帶入' ? '個人檔案' : '輸入'}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
         <p className="explore-instructions">所有欄位皆為選填，未選擇的項目會顯示「待確認」。可以選擇選項或用「其他」自行輸入，也可以直接儲存方向，前往下一步。</p>
         <div className="explore-grid" key={draft.input}>
           <section className="explore-card explore-card--goals" aria-labelledby="explore-goals-heading">
-            <div className="explore-card-heading"><ListChecks aria-hidden="true" /><h2 id="explore-goals-heading">目標與成果</h2></div>
+            <div className="explore-card-heading"><ListChecks aria-hidden="true" /><h2 id="explore-goals-heading">目標與成果</h2><span className="explore-sec-code">01 / GOALS</span></div>
             {goalFields.map(field)}
           </section>
           <section className="explore-card explore-card--conditions" aria-labelledby="explore-conditions-heading">
-            <div className="explore-card-heading"><SlidersHorizontal aria-hidden="true" /><h2 id="explore-conditions-heading">執行條件</h2></div>
+            <div className="explore-card-heading"><SlidersHorizontal aria-hidden="true" /><h2 id="explore-conditions-heading">執行條件</h2><span className="explore-sec-code">02 / CONDITIONS</span></div>
             {conditionFields.map(field)}
           </section>
         </div>
 
-        <div className="explore-actions">
-          <button className="wb-btn primary explore-continue" onClick={saveDirection}>儲存方向</button>
+        <div className="explore-footer-bar">
+          <div className="explore-actions">
+            <button className="wb-btn primary explore-continue" onClick={saveDirection}>儲存方向</button>
+          </div>
+          <button className="wb-btn ghost explore-reset" onClick={() => {
+            if (!window.confirm('重設本次探索？個人檔案、布告欄與其他專案資料會保留。')) return;
+            reset();
+            onNavigate('project-plan');
+          }}><RotateCcw aria-hidden="true" />重設本次探索</button>
         </div>
-        <button className="wb-btn ghost" onClick={() => {
-          if (!window.confirm('重設本次探索？個人檔案、布告欄與其他專案資料會保留。')) return;
-          reset();
-          onNavigate('project-plan');
-        }}>重設本次探索</button>
       </div>
     </main>
   );
