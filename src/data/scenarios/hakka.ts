@@ -86,7 +86,7 @@ export const hakka: Scenario = {
     groupKey: 'space', itemId: 'studio', sentLabel: '11/27 已寄出・客家學院',
     sent: '請問 12 月中旬可否借用客家學院錄音間 2 小時，錄製 10 篇客語短文朗讀？是否需要老師簽名？',
     sample: '同學好，錄音間 12/8（二）14:00–16:00 可借，需指導老師簽名，可另借錄音筆 2 支，免費。',
-    status: ['ok', '12/8 可借'], meta: '客家學院｜12/8（二）14:00–16:00・需老師簽名・可借錄音筆',
+    status: ['ok', '12/8 可借'], meta: '客家學院｜範例回覆（模擬）：12/8（二）14:00–16:00・需老師簽名・可借錄音筆',
     ai: '我從回覆擷取到：**12/8（二）14:00–16:00 可借、需指導老師簽名、可借錄音筆 2 支**。\n已把錄音排進第 2 週，並在待辦加入「請指導老師簽借用單」。',
     pendingFlag: '1 件等回覆',
   },
@@ -183,7 +183,7 @@ export const hakka: Scenario = {
       { id: 'mic', title: '手機錄音＋外接麥克風（自備）', status: ['ok', '今天就能做'], meta: '錄 10 篇短文的最低成本做法', actions: [{ label: '加入待辦', icon: 'plus', kind: 'todo', todo: '用手機在安靜教室試錄 2 篇短文' }] },
     ] },
     { key: 'space', name: '空間場地', countLabel: '3 筆・錄音與測試空間', items: [
-      { id: 'studio', title: '客家學院錄音空間（示範回覆）', status: ['pending', '等待回覆'], meta: '客家學院｜11/27 已寄出借用詢問・有無錄音間以學院回覆為準', actions: [
+      { id: 'studio', title: '客家學院錄音空間', status: ['pending', '等待回覆'], meta: '客家學院｜11/27 已寄出借用詢問・有無錄音間以學院回覆為準', actions: [
         { label: '看已寄出', icon: 'eye', kind: 'draft', draft: 'sent' },
         { label: '貼上回覆，重新規劃', icon: 'reply', kind: 'draft', draft: 'reply', primary: true },
       ] },

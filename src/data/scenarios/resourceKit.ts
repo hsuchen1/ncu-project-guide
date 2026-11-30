@@ -39,7 +39,7 @@ const kitGroups = (handoffTip: { title: string; meta: string; todo: string }): R
     courseItem('design', 'GS4504', 'A', ['wait', '通識選修・下學期再看'], '設計思考與行動 APP：把現場活動延伸成長期服務的方法'),
   ] },
   { key: 'equip', name: '設備與材料', countLabel: '6 筆資源', items: [
-    { id: 'screen', title: '7 吋螢幕＋HDMI 線', status: ['pending', '等待回覆'], meta: '系學會器材室（示範回覆）｜11/27 已寄出詢問・跨系可否借用待確認', actions: [
+    { id: 'screen', title: '7 吋螢幕＋HDMI 線', status: ['pending', '等待回覆'], meta: '系學會器材室｜11/27 已寄出詢問・跨系可否借用待確認', actions: [
       { label: '看已寄出', icon: 'eye', kind: 'draft', draft: 'sent' },
       { label: '貼上回覆，重新規劃', icon: 'reply', kind: 'draft', draft: 'reply', primary: true },
     ] },
@@ -102,7 +102,7 @@ const kitBase = {
     groupKey: 'equip' as const, itemId: 'screen', sentLabel: '11/27 已寄出・系學會器材室',
     sent: '一般學生小組可否在 12/3 前借用 7 吋螢幕和 HDMI 線各 1 組？是否須受訓、可否攜出、需要多少費用或押金？',
     sample: '同學你好，7 吋螢幕和 HDMI 線跨系可借，12/3（四）下午可取件，需押學生證，免費，借期 7 天。',
-    status: ['ok', '12/3 可取件'] as ['ok', string], meta: '系學會器材室｜跨系可借・押學生證・免費・借期 7 天',
+    status: ['ok', '12/3 可取件'] as ['ok', string], meta: '系學會器材室｜範例回覆（模擬）：跨系可借・押學生證・免費・借期 7 天',
     ai: '我從回覆擷取到：**跨系可借、12/3 下午可取件、押學生證、免費、借期 7 天**。\n已把「7 吋螢幕＋HDMI 線」改為可借用，今天的第一步換成「12/3 到器材室取件」。',
     pendingFlag: '1 件等回覆',
     today: { title: '12/3 下午到器材室取螢幕與 HDMI 線', note: '取件後就能在樹莓派上測即時畫面；記得帶學生證押件' },

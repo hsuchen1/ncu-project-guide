@@ -3,7 +3,7 @@ import type { Scenario } from './types';
 
 // Demo script 1: a year-long table-tennis serving machine. Shows the widest range of campus resources,
 // with learning resources ordered by the phase that needs them. Teachers, courses, the club, venues and the
-// grant are real NCU records (../ncu); the advisor who replies and all students are demo personas.
+// grant are real NCU records (../ncu); the advisor is real (iTeacher), only his reply text is a simulated sample; students are demo personas.
 const selfLearnRules = ideaGrant;
 
 export const pingpong: Scenario = {
@@ -75,7 +75,7 @@ export const pingpong: Scenario = {
     { id: 'camp', title: '桌球營隊', note: '2027/10', res: ['space', 'award', 'people'] },
   ],
   today: {
-    key: 'people', title: '確認陳〇〇老師能否擔任指導老師（12/4 前）', note: '有指導老師，115-2 才能申請 ideaNCU 創意社群補助、使用系館實驗室',
+    key: 'people', title: '確認伊泰龍老師能否擔任指導老師（12/4 前）', note: '有指導老師，115-2 才能申請 ideaNCU 創意社群補助、使用系館實驗室',
     actions: [
       { kind: 'info', label: '看補助規定', info: selfLearnRules },
       { kind: 'reply', label: '貼上回覆', doneLabel: '看老師回覆' },
@@ -83,13 +83,13 @@ export const pingpong: Scenario = {
     ],
   },
   reply: {
-    groupKey: 'people', itemId: 'advisor', sentLabel: '11/27 已寄出・陳〇〇 老師（機械系）',
-    sent: '老師您好，我們想在一年內做一台可以操作的桌球發球機，並在 2027 年 10 月辦桌球營隊。我們對機構、電路和控制都還不熟，想請問老師是否願意擔任自主學習計畫的指導老師？若方便，希望每月約 30 分鐘討論進度。',
+    groupKey: 'people', itemId: 'advisor', sentLabel: '11/27 已寄出・伊泰龍 老師（機械系）',
+    sent: '伊老師您好，我們想在一年內做一台可以操作的桌球發球機，並在 2027 年 10 月辦桌球營隊。看到老師在 iTeacher 的專長有平行機構，也開設機構學與機器人學。我們對機構、電路和控制都還不熟，想請問老師是否願意擔任 ideaNCU 創意社群的指導老師？若方便，希望每月約 30 分鐘討論進度。',
     sample: '同學好，我可以擔任指導老師。週四（12/3）15:00 到工程二館研究室談 20 分鐘，建議先看兩輪式發球機構，並帶一份預算表來。下學期 ideaNCU 創意社群申請書我可以簽名。',
-    status: ['ok', '願意指導'], meta: '機械系（示範人物）｜12/3（四）15:00 工程二館・可簽 ideaNCU 申請',
-    ai: '我從回覆擷取到：**陳老師願意指導、12/3（四）15:00 工程二館面談、可簽 ideaNCU 創意社群申請**。\n已把「陳〇〇 老師」改為願意指導，今天的第一步換成「12/3 帶預算表找老師」，補助申請排進 115-2 學期初。',
+    status: ['ok', '願意指導'], meta: '機械系｜範例回覆（模擬）：12/3（四）15:00 工程二館・可簽 ideaNCU 申請',
+    ai: '我從回覆擷取到：**伊老師願意指導、12/3（四）15:00 工程二館面談、可簽 ideaNCU 創意社群申請**。\n已把「伊泰龍 老師」改為願意指導，今天的第一步換成「12/3 帶預算表找老師」，補助申請排進 115-2 學期初。',
     pendingFlag: '1 件等回覆',
-    today: { title: '12/3（四）15:00 帶預算表到工程二館找陳老師', note: '面談後就能準備 115-2 ideaNCU 申請；先看兩輪式發球機構再去' },
+    today: { title: '12/3（四）15:00 帶預算表到工程二館找伊老師', note: '面談後就能準備 115-2 ideaNCU 申請；先看兩輪式發球機構再去' },
   },
   identities: {
     group: { label: '一般學生小組', status: ['wait', '申請身分待確認'], next: '下一步：用體育室「運動場地借用申請單」詢問一般學生小組能否借桌球室，或請社團主辦營隊。', org: '〔待確認：合作社團〕' },
@@ -121,7 +121,7 @@ export const pingpong: Scenario = {
     quote: { subject: '詢問直流馬達與驅動板報價', body: '您好，想詢問 12V 直流馬達（約 3000 RPM）×2 與雙路馬達驅動板 ×1 是否有現貨？請問建議型號、含稅總價與最快取貨方式？謝謝！\n〔林小安〕' },
   },
   notifications: [
-    { id: 'pp1', category: 'people', title: '陳〇〇老師回覆了你的指導詢問', meta: '桌球發球機・10 分鐘前', page: 'workbench', target: { key: 'people', draft: 'reply' } },
+    { id: 'pp1', category: 'people', title: '伊泰龍老師回覆了你的指導詢問', meta: '桌球發球機・模擬通知・10 分鐘前', page: 'workbench', target: { key: 'people', draft: 'reply' } },
     { id: 'pp2', category: 'learn', title: '找到 115-1「機構學」「自動控制 I」的課綱', meta: '課程查詢系統・1 小時前', page: 'workbench', target: { key: 'learn' } },
     { id: 'pp3', category: 'award', title: 'ideaNCU 創意社群 115-2 收件前，先找好指導老師', meta: '115-1 核定 NT$6,000–10,000・今天', page: 'workbench', target: { key: 'award' } },
     { id: 'pp4', category: 'space', title: '體育室「運動場地借用申請單」為 115/6/17 新版', meta: '你的專案正在用這筆資源・昨天', page: 'workbench', target: { key: 'space', draft: 'form' } },
@@ -140,16 +140,15 @@ export const pingpong: Scenario = {
     resourceCounts: { people: 6, learn: 7, equip: 5, space: 4, award: 4, exp: 3 },
   },
   seedTodos: [
-    { id: 'seed-advisor', text: '確認陳〇〇老師能否擔任指導老師', source: '今天先做' },
+    { id: 'seed-advisor', text: '確認伊泰龍老師能否擔任指導老師', source: '今天先做' },
     { id: 'seed-mech', text: '讀機構入門：齒輪、皮帶與馬達選型（約 6 小時）', source: '學習與指導' },
   ],
   resourceGroups: [
     { key: 'people', name: '人才與合作', countLabel: '6 筆・iTeacher 教師、社團、同學', items: [
-      { id: 'advisor', title: '陳〇〇 老師（機械系・示範人物）', status: ['pending', '等待回覆'], meta: '模擬指導老師回覆流程｜11/27 已寄出指導詢問', actions: [
+      { ...teacherItem('advisor', '伊泰龍', '發球機構選型、平行機構、能否擔任 ideaNCU 指導老師', [
         { label: '看已寄出', icon: 'eye', kind: 'draft', draft: 'sent' },
         { label: '貼上回覆，重新規劃', icon: 'reply', kind: 'draft', draft: 'reply', primary: true },
-        { label: '真實人選', icon: 'eye', kind: 'info', info: { eyebrow: 'DEMO PERSONA', title: '陳〇〇 老師｜示範人物', lines: ['這張卡用來示範「寄信 → 貼上回覆 → 重新規劃」，人物與回覆都是虛構的。', '依 iTeacher 公開專長，真實可請教的人選：張賢廷老師（機電整合、類人型 7 軸機械手臂）、伊泰龍老師（parallel mechanism、機器人學）。', '先看兩張教師卡的公開專長，再決定寄給誰。'] } },
-      ] },
+      ]), status: ['pending', '等待回覆'], meta: '副教授・parallel mechanism、motion capture｜11/27 已寄出指導詢問' },
       teacherItem('ctrl', '張賢廷', '發球輪馬達穩速、PWM 與 PID 入門、感測回授', [{ label: '寫詢問信', icon: 'mail', kind: 'draft', draft: 'mail', primary: true }]),
       { id: 'robotclub', title: '機器人研究社', status: ['wait', '合作意願待確認'], meta: '課外組 115 名冊・學術性社團｜社課教焊接、機構設計、3D 列印', actions: [
         { label: '寫社團詢問', icon: 'mail', kind: 'draft', draft: 'club', primary: true },
@@ -160,7 +159,7 @@ export const pingpong: Scenario = {
         { label: '看推薦人選 (3)', icon: 'users', kind: 'info', info: { eyebrow: 'MATCHING / 3 CANDIDATES', title: '推薦人選｜長期夥伴', lines: ['許〇〇（機械二）・會 SolidWorks・每週 5 小時・自填想學控制', '鄭〇〇（電機二）・機器人研究社社員・每週 4 小時', '高〇〇（體育系三）・打桌球多年・可協助試打與營隊教案', '同學資料為 Demo 示範；雙方接受後才交換聯絡方式。'] } },
       ] },
     ], more: [
-      teacherItem('ita', '伊泰龍', '發球機構選型、平行機構與運動擷取量測'),
+      teacherItem('gear', '蔡錫錚', '發球輪的齒輪、皮帶與傳動選型'),
       { id: 'pe', title: '體育室（桌球室管理）', status: ['ok', '有公開聯絡'], meta: '分機 57251・ncu7250@cc.ncu.edu.tw｜營隊場地、桌球器材借用', actions: [
         { label: '看官方資料', icon: 'file', kind: 'info', info: sportsVenue },
         { label: '加入待辦', icon: 'plus', kind: 'todo', todo: '寫信問體育室：一般學生小組能否以營隊名義借桌球室' },
