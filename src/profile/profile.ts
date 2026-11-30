@@ -22,7 +22,7 @@ export function validateProfile(profile: Profile): Record<string, string> {
   const errors: Record<string, string> = {};
   if (!profile.name.trim()) errors.name = '請填寫姓名／暱稱';
   if (!profile.department.trim()) errors.department = '請填寫系所';
-  if (!isEmail(profile.email.trim())) errors.email = '請填寫有效的電子郵件格式（僅使用虛擬資料）';
+  if (!isEmail(profile.email.trim())) errors.email = '請填寫有效的電子郵件格式';
   if (!['open', 'closed'].includes(profile.availability)) errors.availability = '請選擇是否開放合作';
   if (profile.startDate && !isDate(profile.startDate)) errors.startDate = '請填寫有效的起始日期';
   if (profile.endDate && !isDate(profile.endDate)) errors.endDate = '請填寫有效的結束日期';
@@ -40,7 +40,7 @@ export function profileCompletion(profile: Profile) {
   const checks = [
     { filled: !!profile.name.trim(), hint: '填寫姓名／暱稱。' },
     { filled: !!profile.department.trim(), hint: '填寫你的系所。' },
-    { filled: isEmail(profile.email.trim()), hint: '填寫有效格式的 Demo 電子郵件。' },
+    { filled: isEmail(profile.email.trim()), hint: '填寫有效格式的電子郵件。' },
     { filled: ['open', 'closed'].includes(profile.availability), hint: '選擇是否開放合作。' },
     { filled: profile.skills.length > 0, hint: '新增你的技能，讓 AI 更了解你能完成哪些任務。' },
     { filled: profile.interests.length > 0, hint: '新增感興趣的領域，讓未來的專案建議更貼近你的目標。' },

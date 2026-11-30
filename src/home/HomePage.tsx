@@ -12,6 +12,19 @@ import './home.css';
 
 type Mode = 'idea' | 'res';
 
+const homeSteps: Record<Mode, { title: string; text: string }[]> = {
+  idea: [
+    { title: '說出構想', text: '一句話寫下想做什麼、期限和預算' },
+    { title: '確認方向', text: 'AI 補問會影響結果的條件' },
+    { title: '開工', text: '拿到任務、校內資源與今天的第一步' },
+  ],
+  res: [
+    { title: '列出手上的資源', text: '器材、技能、時間和預算' },
+    { title: '比較題目', text: 'AI 反推做得完的題目，挑一個' },
+    { title: '確認方向後開工', text: '帶入同一份任務計畫與校內資源' },
+  ],
+};
+
 export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const { signedIn, openLogin, profile } = useAuth();
   const { startPlan, projectTitle, plan } = useDemo();
@@ -78,7 +91,7 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
       <div className="home-extras">
         {gate && <div ref={gateRef} className="home-gate" role="alert">
           <LockKeyhole aria-hidden="true" />
-          <p><strong>登入後才能使用 AI 拆解計畫。</strong><span>AI 會依你的身分（一般學生／社團）判斷能借的資源（Demo 帳號 <code>test</code>）。</span></p>
+          <p><strong>登入後才能使用 AI 拆解計畫。</strong><span>AI 會依你的身分（一般學生／社團）判斷能借的資源。</span></p>
           <button className="member-button primary" type="button" onClick={openLogin}>登入帳號</button>
         </div>}
         {signedIn && (exploreState.draft || exploreState.confirmed || plan.version > 0) && (
@@ -103,6 +116,11 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
             </span>
           ))}
         </div>
+        <ol className="home-steps" aria-label="使用流程">
+          {homeSteps[mode].map((step, index) => (
+            <li key={step.title}><b aria-hidden="true">0{index + 1}</b><p><strong>{step.title}</strong><span>{step.text}</span></p></li>
+          ))}
+        </ol>
       </div>
       <i className="crosshair left-cross" aria-hidden="true" />
       <footer className="blueprint-footer" aria-label="NCU Innovation Hub">

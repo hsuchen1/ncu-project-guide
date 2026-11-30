@@ -11,7 +11,7 @@ import './workbench.css';
 
 export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const { signedIn, notify, profile } = useAuth();
-  const { setProjectTitle, plan, askAi } = useDemo();
+  const { setScenario, plan, askAi } = useDemo();
   const { update } = useExploration();
   const choose = (title: string) => {
     update(createRequirement(plan.prompt, profile, title));
@@ -27,7 +27,7 @@ export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNa
             <div>
               <p className="wb-eyebrow"><span aria-hidden="true">//</span> NCU / IDEA PICKER</p>
               <h1 id="pick-title" className="wb-title">用你手上的東西，<span>可以做這些</span></h1>
-              <p className="wb-sub">AI 依你的材料、技能和兩週時間提出 3 個題目。選一題，就能進一步探索與確認需求。</p>
+              <p className="wb-sub">AI 依你的器材、技能、兩週時間和 NT$1,500 預算提出 3 個題目。選一題，就能進一步確認需求。</p>
               {plan.prompt && <p className="pick-prompt"><span>你的輸入</span>{plan.prompt}</p>}
               <div className="wb-chips">
                 {haveChips.map(chip => <span className="wb-chip" key={chip}>{chip}</span>)}
@@ -62,7 +62,7 @@ export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNa
                 </div>
                 <div className="idea-acts">
                   <button type="button" className="wb-btn accent" onClick={() => choose(idea.title)}>選這題・確認方向<ArrowRight aria-hidden="true" /></button>
-                  <button type="button" className="wb-btn" onClick={() => { setProjectTitle(idea.title); askAi(`想先聊聊「${idea.title}」嗎？我可以說明最小成果怎麼驗收、還缺的「${idea.gap.text}」要先找誰確認。`); onNavigate('workbench'); }}><MessageSquare aria-hidden="true" />問 AI</button>
+                  <button type="button" className="wb-btn" onClick={() => { setScenario(idea.scenario, idea.title); askAi(`想先聊聊「${idea.title}」嗎？我可以說明最小成果怎麼驗收、還缺的「${idea.gap.text}」要先找誰確認。`); onNavigate('workbench'); }}><MessageSquare aria-hidden="true" />問 AI</button>
                 </div>
               </div>
             </article>)}

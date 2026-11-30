@@ -204,3 +204,60 @@
   .requirement-choice span { min-height: 42px; }
   .explore-footer-bar, .explore-actions, .explore-continue { width: 100%; }
 }
+
+/* Show-all toggle for carried-over resources */
+.explore-res-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px dashed var(--line);
+  border-radius: 3px;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.explore-res-more svg { width: 13px; height: 13px; }
+.explore-res-more:hover { background: #eee5d8; filter: none; }
+
+/* Sticky save bar: progress and the save action stay together at the bottom of the screen. */
+.explore-footer-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  justify-content: flex-start;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: inset 3px 0 0 var(--orange), 3px 3px 0 #25252514;
+}
+.explore-footer-bar .explore-progress { border: 0; padding: 0 0 0 6px; background: transparent; }
+.explore-progress-bar { display: block; width: 140px; height: 7px; margin-left: 4px; background: #e8e1d5; border-radius: 2px; overflow: hidden; }
+.explore-progress-bar i { display: block; height: 100%; background: var(--ink); transition: width .2s ease; }
+.explore-footer-bar .explore-reset { margin-left: auto; }
+@media (max-width: 740px) {
+  .explore-footer-bar { bottom: 8px; }
+  .explore-progress-bar { width: 80px; }
+}
+
+/* Same palette as the project workbench (page-style-refinements):
+   warm grey grid backdrop, white cards with a soft lift. */
+.wb-page--explore {
+  --card: #fff;
+  background-color: #eae4db;
+  background-image:
+    linear-gradient(#555b6010 1px, transparent 1px),
+    linear-gradient(90deg, #555b6010 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.wb-page--explore .explore-card { box-shadow: 0 2px 6px #30271d18; }
+.wb-page--explore .explore-idea { box-shadow: inset 3px 0 0 var(--orange), 0 2px 6px #30271d18; }
+.wb-page--explore .explore-card-heading { --explore-tint: #f5f5f5; }
+.wb-page--explore .requirement-field.is-filled-field { background: #fafafa; }
+.wb-page--explore .requirement-choice span { background: #fff; }
+.wb-page--explore .explore-res-chip { background: #f5f5f5; }
+.wb-page--explore .explore-res-chip.is-active { background: #fff8f0; }
+.wb-page--explore .explore-progress { background: #fff; }
+.wb-page--explore .explore-footer-bar { box-shadow: inset 3px 0 0 var(--orange), 0 4px 14px #30271d26; }

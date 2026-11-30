@@ -12,7 +12,7 @@ page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
 page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
 const card = title => page.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
-const titles = ['校園議題投票台', '敲擊式互動展板', '社團成果展 AR 導覽', '宿舍二手物交換小站', '雙人反應挑戰機', '中大夜市互動燈籠', '校園植物 QR 解說牌', 'LED 敲擊互動牆'];
+const titles = ['校園議題投票台', '敲擊式互動展板', '社團成果展 AR 導覽', '宿舍二手物交換小站', '雙人反應挑戰機', '中大夜市互動燈籠', '校園植物 QR 解說牌', 'LED 敲擊互動牆', '羽球自動發球機', '客語繪本有聲導讀'];
 const filter = label => page.getByRole('group', { name: '專案狀態篩選' }).getByRole('button', { name: new RegExp(`^${label}`) });
 async function count(expected) {
   await page.waitForFunction(expected => document.querySelectorAll('.project-card').length === expected, expected);
@@ -28,18 +28,18 @@ try {
   await page.getByRole('button', { name: '布告欄', exact: true }).click();
   await page.waitForURL('**/#bulletin-board');
   assert.equal(await page.getByRole('button', { name: '布告欄', exact: true }).getAttribute('aria-current'), 'page');
-  await count(8);
-  assert.match(await filter('全部').innerText(), /08/);
+  await count(10);
+  assert.match(await filter('全部').innerText(), /10/);
   assert.match(await filter('進行中').innerText(), /04/);
-  assert.match(await filter('已結案').innerText(), /04/);
+  assert.match(await filter('已結案').innerText(), /06/);
   await page.setViewportSize({ width: 1536, height: 900 });
   await page.locator('#board-title').click();
   await page.screenshot({ path: '.local/board-desktop.png', fullPage: true });
 
   await filter('進行中').click(); await count(4);
-  await filter('已結案').click(); await count(4);
+  await filter('已結案').click(); await count(6);
   assert.equal(await page.getByRole('button', { name: /^申請加入/ }).count(), 0);
-  await filter('全部').click(); await count(8);
+  await filter('全部').click(); await count(10);
   const search = page.getByRole('searchbox');
   for (const [query, expectedTitle] of [['攝影社', titles[2]], ['接線', titles[0]], ['網頁模板', titles[6]], ['UNITY', titles[2]]]) {
     await search.fill(query); await count(1);
@@ -47,7 +47,7 @@ try {
   }
   await search.fill('查無此專案'); await count(0);
   assert.equal(await page.getByText('找不到符合條件的專案', { exact: true }).isVisible(), true);
-  await page.getByRole('button', { name: '顯示全部專案' }).click(); await count(8);
+  await page.getByRole('button', { name: '顯示全部專案' }).click(); await count(10);
 
   for (const title of titles) {
     const project = card(title);
@@ -59,7 +59,7 @@ try {
     assert.equal(await dialog.getByRole('heading', { name: title, exact: true }).isVisible(), true);
     if (isClosed) {
       for (const heading of ['實際用了什麼', '哪一步卡最久', '重做會怎麼改', '附件清單', '適用條件']) assert.equal(await dialog.getByRole('heading', { name: heading, exact: true }).isVisible(), true);
-      assert.equal(await dialog.getByText('以下為模擬檔案項目，未提供實際下載。').isVisible(), true);
+      assert.equal(await dialog.getByText('附件由原團隊上傳，可聯絡計畫人索取完整檔案。').isVisible(), true);
     } else {
       for (const heading of ['專案目標', '預期成果', '目前進度', '實作路徑與任務', '現有資源', '缺少的技能／資源', '需要協助的具體工作']) assert.equal(await dialog.getByRole('heading', { name: heading, exact: true }).isVisible(), true);
       assert.equal(await dialog.locator('.project-steps li').count(), 5);
@@ -84,9 +84,9 @@ try {
   await application.getByLabel(/我可以提供的協助/).fill('可以協助製作即時票數網頁。');
   await application.getByLabel(/可投入的時間/).fill('每週三晚上 2 小時');
   await application.getByLabel(/自我介紹或補充說明/).fill('有 React 經驗，這是模擬申請。');
-  await application.getByRole('button', { name: '確認送出模擬申請' }).click();
+  await application.getByRole('button', { name: '確認送出申請' }).click();
   await application.waitFor({ state: 'detached' });
-  assert.equal(await page.getByText('已送出模擬申請，等待團隊確認', { exact: true }).isVisible(), true);
+  assert.equal(await page.getByText('已送出申請，等待團隊確認', { exact: true }).isVisible(), true);
   assert.equal(await card(titles[0]).getByRole('button', { name: '等待確認' }).isDisabled(), true);
   await card(titles[0]).getByRole('button', { name: /^查看計畫/ }).click();
   assert.equal(await page.getByRole('dialog').getByRole('button', { name: '等待確認' }).isDisabled(), true);

@@ -31,6 +31,7 @@ export default function ProjectCard({ project, pending, saved, onDetail, onApply
         <h2 id={`project-${project.id}`}>{project.title}</h2>
         <p className="project-team">{project.team}<span>・</span>{open ? project.collaboration === 'help' ? '短時協助・30 分鐘' : '正式組隊' : '實作經驗'}</p>
         <p className="project-summary">{project.summary}</p>
+        {open && project.conditions && <p className="project-conditions"><span>條件</span>{project.conditions.join('・')}</p>}
         <div className="card-resources"><p>{open ? '缺少的技能／資源' : '當時用到的資源'}</p><ResourceTags tags={project.tags} /></div>
         <div className="project-meta"><span>{open ? '截止' : '結案'} {project.date}</span><span>團隊 {project.members}{open && ` / ${project.targetMembers}`} 人</span></div>
         <div className="card-actions">

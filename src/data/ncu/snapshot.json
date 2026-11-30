@@ -1,0 +1,2850 @@
+{
+ "fetchedAt": "2026-11-30",
+ "semester": "115-1",
+ "sources": {
+  "teachers": "https://cis.ncu.edu.tw/iTeacher/",
+  "courses": "https://cis.ncu.edu.tw/Course/main/query/byKeywords"
+ },
+ "teachers": {
+  "byQuery": {
+   "機構": {
+    "group": "pingpong",
+    "total": 2,
+    "ids": [
+     "0x640b3a89003d20285e24cc0220485364",
+     "0x7dc508da7b54ab7976c304000933dd40"
+    ]
+   },
+   "馬達控制": {
+    "group": "pingpong",
+    "total": 1,
+    "ids": [
+     "0xe9a947266eac1f8566e595e137e7de3b"
+    ]
+   },
+   "機器人": {
+    "group": "pingpong",
+    "total": 11,
+    "ids": [
+     "0xebe2802d18c74b1a8cb5840b556fdfbf",
+     "0x640b3a89003d20285e24cc0220485364",
+     "0x0edc459c06eb1bd4b82c6238c041c231",
+     "0xb6e0ed7614a93b85e6656d2bb0bb1f1f",
+     "0xc60b3899af32834aa55d7480f077edd2",
+     "0xe1b5fc098fd9b1e9bcf3f7b0ac0a52f7",
+     "0xb3be099bc4d50d740eca0403384e816b",
+     "0x72c3336d826f4b7fa4d08d5a5b720f5e"
+    ]
+   },
+   "機電整合": {
+    "group": "pingpong",
+    "total": 3,
+    "ids": [
+     "0xc60b3899af32834aa55d7480f077edd2",
+     "0x0b5c895cf22cd949d89049e81551060f",
+     "0xe01c434be3150f0d373fac4933403310"
+    ]
+   },
+   "運動科學": {
+    "group": "pingpong",
+    "total": 0,
+    "ids": []
+   },
+   "客語": {
+    "group": "hakka",
+    "total": 9,
+    "ids": [
+     "0x220678c5f449e1e2d26284f0d2cf378e",
+     "0x67c4b0a9b676f120e1037f133800979d",
+     "0x469f02fa583cbf9805548fcc375cd2a1",
+     "0x3a69592af919853d0744da5aaec3bea1",
+     "0xbed9cf05314c75d967834ee8cb2b9884",
+     "0xc7d9f746ff3de1b5e711cd3d2efe1999",
+     "0x63bfb2e17c208b2fdd622882d71245da",
+     "0xaef421db68dfd767015ea35e1047af01"
+    ]
+   },
+   "客家文化": {
+    "group": "hakka",
+    "total": 5,
+    "ids": [
+     "0x680f1a4f98f55e66bbf0971642b231bd",
+     "0xee3e67f99b936a153f5260b10ad1b06f",
+     "0xa6d5239c25fa297a5f2eeb073649c73b",
+     "0x63d24f5dbb3d15abaf5d460695efe74e",
+     "0x916dc3944cc3e6f1ca6add7ba1b8f7b7"
+    ]
+   },
+   "語音辨識": {
+    "group": "hakka",
+    "total": 1,
+    "ids": [
+     "0xa0d07fa50bcd35a1f3a963bbce3b5a55"
+    ]
+   },
+   "自然語言處理": {
+    "group": "hakka",
+    "total": 5,
+    "ids": [
+     "0x0d0d2fa26f1c03701341e171e7d92efb",
+     "0x89cd8b9ff801e340ba275d08da458ee8",
+     "0xac57a1004676de65d61811d9e8775cd3",
+     "0x413626d9c3ce2a376cccaa8bf44ec500",
+     "0xf91f62aecb314932c2593a99c0edf493"
+    ]
+   },
+   "物聯網": {
+    "group": "kit",
+    "total": 12,
+    "ids": [
+     "0x0edc459c06eb1bd4b82c6238c041c231",
+     "0x548fc79e95899388ef6675c6d14ffaac",
+     "0x13300a1dce027fb67534d986a1590a52",
+     "0x967d2135d295a59b163f804e5fe3deaf",
+     "0xab00416ac5d626d962e365ec3810f731",
+     "0xf5c8372c446e24011727532537a8fe5c",
+     "0xd3640cedc01c2ab6e191d62bfec07189",
+     "0x6a4537911f95905e251a46c86666928f"
+    ]
+   },
+   "人機互動": {
+    "group": "kit",
+    "total": 4,
+    "ids": [
+     "0x13300a1dce027fb67534d986a1590a52",
+     "0xc60b3899af32834aa55d7480f077edd2",
+     "0x1b3ff38f73a45ebc184051fad8fdb17c",
+     "0x7f21b77b84fe9045505671c2b66e70be"
+    ]
+   },
+   "嵌入式系統": {
+    "group": "kit",
+    "total": 3,
+    "ids": [
+     "0x0edc459c06eb1bd4b82c6238c041c231",
+     "0x740260c0310c4a45a03e04a95038fcc3",
+     "0x3f34982315786c7edf0e49a3edfdfa2c"
+    ]
+   }
+  },
+  "people": {
+   "0x640b3a89003d20285e24cc0220485364": {
+    "id": "0x640b3a89003d20285e24cc0220485364",
+    "name": "伊泰龍",
+    "dept": "工學院機械工程學系",
+    "title": "副教授",
+    "keywords": [
+     "Optimization",
+     "parallel mechanism",
+     "motion capture"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x640b3a89003d20285e24cc0220485364",
+    "email": "tessomba@cc.ncu.edu.tw"
+   },
+   "0x7dc508da7b54ab7976c304000933dd40": {
+    "id": "0x7dc508da7b54ab7976c304000933dd40",
+    "name": "蔡錫錚",
+    "dept": "工學院機械工程學系",
+    "title": "副教授",
+    "keywords": [
+     "Loaded tooth contact analysis",
+     "齒面修整",
+     "flank modification"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x7dc508da7b54ab7976c304000933dd40",
+    "email": "sjtsai@cc.ncu.edu.tw"
+   },
+   "0xe9a947266eac1f8566e595e137e7de3b": {
+    "id": "0xe9a947266eac1f8566e595e137e7de3b",
+    "name": "徐國鎧",
+    "dept": "資訊電機學院電機工程學系",
+    "title": "教授",
+    "keywords": [
+     "Image segmentation",
+     "Level set method",
+     "Brain computer interface"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xe9a947266eac1f8566e595e137e7de3b",
+    "email": "kkshyu@ee.ncu.edu.tw"
+   },
+   "0xebe2802d18c74b1a8cb5840b556fdfbf": {
+    "id": "0xebe2802d18c74b1a8cb5840b556fdfbf",
+    "name": "王文俊",
+    "dept": "資訊電機學院電機工程學系",
+    "title": "教授",
+    "keywords": [
+     "Fuzzy control",
+     "Fuzzy logic",
+     "deep learning"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xebe2802d18c74b1a8cb5840b556fdfbf",
+    "email": "wjwang@cc.ncu.edu.tw"
+   },
+   "0x0edc459c06eb1bd4b82c6238c041c231": {
+    "id": "0x0edc459c06eb1bd4b82c6238c041c231",
+    "name": "林子軒",
+    "dept": "工學院土木工程學系",
+    "title": "教授",
+    "keywords": [
+     "Structural health monitoring",
+     "Tiny Machine Learning",
+     "Polypyrrole"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x0edc459c06eb1bd4b82c6238c041c231",
+    "email": "cornetlin@gmail.com"
+   },
+   "0xb6e0ed7614a93b85e6656d2bb0bb1f1f": {
+    "id": "0xb6e0ed7614a93b85e6656d2bb0bb1f1f",
+    "name": "施如齡",
+    "dept": "資訊電機學院網路學習科技研究所",
+    "title": "教授",
+    "keywords": [
+     "Mobile Learning",
+     "Game-based Learning",
+     "Digital Game-Based Learning"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xb6e0ed7614a93b85e6656d2bb0bb1f1f"
+   },
+   "0xc60b3899af32834aa55d7480f077edd2": {
+    "id": "0xc60b3899af32834aa55d7480f077edd2",
+    "name": "張賢廷",
+    "dept": "工學院機械工程學系",
+    "title": "助理教授",
+    "keywords": [
+     "sensor fusion",
+     "機電整合",
+     "類人型7軸機械手臂"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xc60b3899af32834aa55d7480f077edd2",
+    "email": "htchang@ncu.edu.tw"
+   },
+   "0xe1b5fc098fd9b1e9bcf3f7b0ac0a52f7": {
+    "id": "0xe1b5fc098fd9b1e9bcf3f7b0ac0a52f7",
+    "name": "陳怡呈",
+    "dept": "工學院機械工程學系",
+    "title": "教授",
+    "keywords": [
+     "finite element analysis",
+     "transmission error",
+     "Contact stress"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xe1b5fc098fd9b1e9bcf3f7b0ac0a52f7"
+   },
+   "0xb3be099bc4d50d740eca0403384e816b": {
+    "id": "0xb3be099bc4d50d740eca0403384e816b",
+    "name": "陳翔傑",
+    "dept": "工學院機械工程學系",
+    "title": "助理教授",
+    "keywords": [
+     "deep learning",
+     "computer vision",
+     "電腦視覺"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xb3be099bc4d50d740eca0403384e816b"
+   },
+   "0x72c3336d826f4b7fa4d08d5a5b720f5e": {
+    "id": "0x72c3336d826f4b7fa4d08d5a5b720f5e",
+    "name": "曾國師",
+    "dept": "理學院數學系",
+    "title": "教授",
+    "keywords": [
+     "submodularity",
+     "compressed sensing",
+     "強化學習"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x72c3336d826f4b7fa4d08d5a5b720f5e"
+   },
+   "0x0b5c895cf22cd949d89049e81551060f": {
+    "id": "0x0b5c895cf22cd949d89049e81551060f",
+    "name": "陳世叡",
+    "dept": "工學院機械工程學系",
+    "title": "副教授",
+    "keywords": [
+     "微機電系統",
+     "MEMS",
+     "Fresnel lens"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x0b5c895cf22cd949d89049e81551060f",
+    "email": "raychen@ncu.edu.tw"
+   },
+   "0xe01c434be3150f0d373fac4933403310": {
+    "id": "0xe01c434be3150f0d373fac4933403310",
+    "name": "董必正",
+    "dept": "工學院機械工程學系",
+    "title": "研究員",
+    "keywords": [
+     "Shielded metal arc welding",
+     "Selective laser melting",
+     "Bifurcation"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xe01c434be3150f0d373fac4933403310",
+    "email": "t331166@ncu.edu.tw"
+   },
+   "0x220678c5f449e1e2d26284f0d2cf378e": {
+    "id": "0x220678c5f449e1e2d26284f0d2cf378e",
+    "name": "江敏華",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "教授(合聘)",
+    "keywords": [
+     "客語音韻及語法研究",
+     "漢語方言學",
+     "漢語音韻學"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x220678c5f449e1e2d26284f0d2cf378e",
+    "email": "mhchiang2012@gmail.com"
+   },
+   "0x67c4b0a9b676f120e1037f133800979d": {
+    "id": "0x67c4b0a9b676f120e1037f133800979d",
+    "name": "陳秀琪",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "教授",
+    "keywords": [
+     "客語",
+     "客家",
+     "客語復振"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x67c4b0a9b676f120e1037f133800979d",
+    "email": "a0922492897@gmail.com"
+   },
+   "0x469f02fa583cbf9805548fcc375cd2a1": {
+    "id": "0x469f02fa583cbf9805548fcc375cd2a1",
+    "name": "黃菊芳",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "教授",
+    "keywords": [
+     "客家文學",
+     "客語",
+     "語音變異"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x469f02fa583cbf9805548fcc375cd2a1",
+    "email": "chufang@g.ncu.edu.tw"
+   },
+   "0x3a69592af919853d0744da5aaec3bea1": {
+    "id": "0x3a69592af919853d0744da5aaec3bea1",
+    "name": "黃雯君",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "助理教授",
+    "keywords": [
+     "客語教學",
+     "客語語法",
+     "歷史語言學"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x3a69592af919853d0744da5aaec3bea1"
+   },
+   "0xbed9cf05314c75d967834ee8cb2b9884": {
+    "id": "0xbed9cf05314c75d967834ee8cb2b9884",
+    "name": "廖長彥",
+    "dept": "資訊電機學院網路學習科技研究所",
+    "title": "副教授",
+    "keywords": [
+     "Game-based learning",
+     "Generative AI",
+     "AI Learning Companions"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xbed9cf05314c75d967834ee8cb2b9884"
+   },
+   "0xc7d9f746ff3de1b5e711cd3d2efe1999": {
+    "id": "0xc7d9f746ff3de1b5e711cd3d2efe1999",
+    "name": "賴文英",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "副教授(兼任)",
+    "keywords": [
+     "漢語方言",
+     "客語語法與音韻",
+     "音韻學"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xc7d9f746ff3de1b5e711cd3d2efe1999"
+   },
+   "0x63bfb2e17c208b2fdd622882d71245da": {
+    "id": "0x63bfb2e17c208b2fdd622882d71245da",
+    "name": "賴維凱",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "助理教授",
+    "keywords": [
+     "Hakka language teaching",
+     "客家方言比較",
+     "客語文教學"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x63bfb2e17c208b2fdd622882d71245da"
+   },
+   "0xaef421db68dfd767015ea35e1047af01": {
+    "id": "0xaef421db68dfd767015ea35e1047af01",
+    "name": "薛鎵鋐",
+    "dept": "文學院法國語文學系",
+    "title": "副教授",
+    "keywords": [
+     "客語研究",
+     "詞彙學",
+     "漢語方言調查"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xaef421db68dfd767015ea35e1047af01"
+   },
+   "0x680f1a4f98f55e66bbf0971642b231bd": {
+    "id": "0x680f1a4f98f55e66bbf0971642b231bd",
+    "name": "王保鍵",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "教授",
+    "keywords": [
+     "客家文化重點發展區",
+     "major Hakka cultural areas",
+     "客家政策"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x680f1a4f98f55e66bbf0971642b231bd",
+    "email": "paochien@cc.ncu.edu.tw"
+   },
+   "0xee3e67f99b936a153f5260b10ad1b06f": {
+    "id": "0xee3e67f99b936a153f5260b10ad1b06f",
+    "name": "石慧瑩",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "教授",
+    "keywords": [
+     "生態旅遊",
+     "動物權利",
+     "環境正義"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xee3e67f99b936a153f5260b10ad1b06f",
+    "email": "hys@cc.ncu.edu.tw"
+   },
+   "0xa6d5239c25fa297a5f2eeb073649c73b": {
+    "id": "0xa6d5239c25fa297a5f2eeb073649c73b",
+    "name": "張翰璧",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "教授",
+    "keywords": [
+     "客家",
+     "Hakka",
+     "族群關係"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xa6d5239c25fa297a5f2eeb073649c73b",
+    "email": "hanbi@cc.ncu.edu.tw"
+   },
+   "0x63d24f5dbb3d15abaf5d460695efe74e": {
+    "id": "0x63d24f5dbb3d15abaf5d460695efe74e",
+    "name": "陳彥蓉",
+    "dept": "總教學中心通識教育中心",
+    "title": "助理教授(兼任)",
+    "keywords": [
+     "社會企業",
+     "非營利組織",
+     "客家代表性行政機關"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x63d24f5dbb3d15abaf5d460695efe74e"
+   },
+   "0x916dc3944cc3e6f1ca6add7ba1b8f7b7": {
+    "id": "0x916dc3944cc3e6f1ca6add7ba1b8f7b7",
+    "name": "羅肇錦",
+    "dept": "客家學院客家語文暨社會科學學系",
+    "title": "教授(兼任)",
+    "keywords": [
+     "漢語語言學",
+     "客語歷史音韻",
+     "漢語音韻"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x916dc3944cc3e6f1ca6add7ba1b8f7b7"
+   },
+   "0xa0d07fa50bcd35a1f3a963bbce3b5a55": {
+    "id": "0xa0d07fa50bcd35a1f3a963bbce3b5a55",
+    "name": "王家慶",
+    "dept": "資訊電機學院資訊工程學系",
+    "title": "教授",
+    "keywords": [
+     "Deep Learning",
+     "Speech Recognition",
+     "VLSI"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xa0d07fa50bcd35a1f3a963bbce3b5a55",
+    "email": "jiacwang@gmail.com"
+   },
+   "0x0d0d2fa26f1c03701341e171e7d92efb": {
+    "id": "0x0d0d2fa26f1c03701341e171e7d92efb",
+    "name": "李龍豪",
+    "dept": "資訊電機學院電機工程學系",
+    "title": "副教授(兼任)",
+    "keywords": [
+     "Natural language processing",
+     "人工智慧技術",
+     "生醫健康資訊學"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x0d0d2fa26f1c03701341e171e7d92efb",
+    "email": "lhlee@ee.ncu.edu.tw"
+   },
+   "0x89cd8b9ff801e340ba275d08da458ee8": {
+    "id": "0x89cd8b9ff801e340ba275d08da458ee8",
+    "name": "柯士文",
+    "dept": "管理學院資訊管理學系",
+    "title": "助理教授(兼任)",
+    "keywords": [
+     "data mining",
+     "Instance selection",
+     "machine learning"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x89cd8b9ff801e340ba275d08da458ee8",
+    "email": "swgke@ncu.edu.tw"
+   },
+   "0xac57a1004676de65d61811d9e8775cd3": {
+    "id": "0xac57a1004676de65d61811d9e8775cd3",
+    "name": "張嘉惠",
+    "dept": "資訊電機學院資訊工程學系",
+    "title": "教授",
+    "keywords": [
+     "information extraction",
+     "Data mining",
+     "Machine learning"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xac57a1004676de65d61811d9e8775cd3",
+    "email": "chiahui@g.ncu.edu.tw"
+   },
+   "0x413626d9c3ce2a376cccaa8bf44ec500": {
+    "id": "0x413626d9c3ce2a376cccaa8bf44ec500",
+    "name": "黃輝揚",
+    "dept": "生醫理工學院生醫科學與工程學系",
+    "title": "副教授",
+    "keywords": [
+     "deep learning",
+     "深度學習",
+     "醫學影像處理"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x413626d9c3ce2a376cccaa8bf44ec500"
+   },
+   "0xf91f62aecb314932c2593a99c0edf493": {
+    "id": "0xf91f62aecb314932c2593a99c0edf493",
+    "name": "蔡宗翰",
+    "dept": "資訊電機學院資訊工程學系",
+    "title": "教授",
+    "keywords": [
+     "natural language processing",
+     "sentiment analysis",
+     "Text mining"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xf91f62aecb314932c2593a99c0edf493"
+   },
+   "0x548fc79e95899388ef6675c6d14ffaac": {
+    "id": "0x548fc79e95899388ef6675c6d14ffaac",
+    "name": "林錦德",
+    "dept": "工學院機械工程學系",
+    "title": "副教授",
+    "keywords": [
+     "Industry 4.0",
+     "finite element analysis",
+     "smart contract"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x548fc79e95899388ef6675c6d14ffaac",
+    "email": "chintelin@ncu.edu.tw"
+   },
+   "0x13300a1dce027fb67534d986a1590a52": {
+    "id": "0x13300a1dce027fb67534d986a1590a52",
+    "name": "施皇嘉",
+    "dept": "管理學院資訊管理學系",
+    "title": "副教授",
+    "keywords": [
+     "Deep learning",
+     "template matching",
+     "Human-computer interaction"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x13300a1dce027fb67534d986a1590a52",
+    "email": "shih@ncu.edu.tw"
+   },
+   "0x967d2135d295a59b163f804e5fe3deaf": {
+    "id": "0x967d2135d295a59b163f804e5fe3deaf",
+    "name": "胡誌麟",
+    "dept": "資訊電機學院通訊工程學系",
+    "title": "教授",
+    "keywords": [
+     "data dissemination",
+     "Internet of Things",
+     "物聯網"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x967d2135d295a59b163f804e5fe3deaf"
+   },
+   "0xab00416ac5d626d962e365ec3810f731": {
+    "id": "0xab00416ac5d626d962e365ec3810f731",
+    "name": "孫敏德",
+    "dept": "資訊電機學院資訊工程學系",
+    "title": "教授",
+    "keywords": [
+     "privacy",
+     "Deep Learning",
+     "Wireless Networks"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xab00416ac5d626d962e365ec3810f731"
+   },
+   "0xf5c8372c446e24011727532537a8fe5c": {
+    "id": "0xf5c8372c446e24011727532537a8fe5c",
+    "name": "張貴雲",
+    "dept": "資訊電機學院資訊工程學系",
+    "title": "教授",
+    "keywords": [
+     "Multiprocessor system",
+     "PMC model",
+     "Sequential diagnosis"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xf5c8372c446e24011727532537a8fe5c"
+   },
+   "0xd3640cedc01c2ab6e191d62bfec07189": {
+    "id": "0xd3640cedc01c2ab6e191d62bfec07189",
+    "name": "張榮森",
+    "dept": "理學院光電科學與工程學系",
+    "title": "研究員",
+    "keywords": [
+     "LED",
+     "Pulse",
+     "Centroid method"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0xd3640cedc01c2ab6e191d62bfec07189"
+   },
+   "0x6a4537911f95905e251a46c86666928f": {
+    "id": "0x6a4537911f95905e251a46c86666928f",
+    "name": "陳介豪",
+    "dept": "工學院土木工程學系",
+    "title": "教授",
+    "keywords": [
+     "Construction Management",
+     "Optimization",
+     "Fuzzy"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x6a4537911f95905e251a46c86666928f"
+   },
+   "0x1b3ff38f73a45ebc184051fad8fdb17c": {
+    "id": "0x1b3ff38f73a45ebc184051fad8fdb17c",
+    "name": "許文錦",
+    "dept": "管理學院資訊管理學系",
+    "title": "教授",
+    "keywords": [
+     "Health education",
+     "Technology Acceptance Model",
+     "智慧型服務"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x1b3ff38f73a45ebc184051fad8fdb17c",
+    "email": "hsuwc@ncu.edu.tw"
+   },
+   "0x7f21b77b84fe9045505671c2b66e70be": {
+    "id": "0x7f21b77b84fe9045505671c2b66e70be",
+    "name": "黃子菱",
+    "dept": "管理學院資訊管理學系",
+    "title": "副教授",
+    "keywords": [
+     "survey",
+     "Online game",
+     "Structural equation modeling"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x7f21b77b84fe9045505671c2b66e70be"
+   },
+   "0x740260c0310c4a45a03e04a95038fcc3": {
+    "id": "0x740260c0310c4a45a03e04a95038fcc3",
+    "name": "夏勤",
+    "dept": "資訊電機學院電機工程學系",
+    "title": "助理教授(兼任)",
+    "keywords": [
+     "Envelope Tracking",
+     "Envelope tracking (ET)",
+     "efficiency"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x740260c0310c4a45a03e04a95038fcc3",
+    "email": "chinhsia@ee.ncu.edu.tw"
+   },
+   "0x3f34982315786c7edf0e49a3edfdfa2c": {
+    "id": "0x3f34982315786c7edf0e49a3edfdfa2c",
+    "name": "陳慶瀚",
+    "dept": "資訊電機學院資訊工程學系",
+    "title": "教授",
+    "keywords": [
+     "Particle swarm optimization",
+     "深度學習",
+     "Grafcet"
+    ],
+    "profile": "https://cis.ncu.edu.tw/iTeacher/home/0x3f34982315786c7edf0e49a3edfdfa2c",
+    "email": "pierre@g.ncu.edu.tw"
+   }
+  }
+ },
+ "courses": {
+  "機器人": {
+   "group": "pingpong",
+   "courses": [
+    {
+     "serial": "21051",
+     "code": "MA5047",
+     "cls": "*",
+     "name": "機器人特論",
+     "notice": "",
+     "teachers": [
+      "曾國師"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "四",
+       "start": "10:00",
+       "end": "11:50",
+       "room": "M-412-1",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "6",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=21051&outline=21051&semester=1151"
+    },
+    {
+     "serial": "33058",
+     "code": "ME6061",
+     "cls": "*",
+     "name": "機器人學",
+     "notice": "",
+     "teachers": [
+      "伊泰龍"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E2-221",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "70",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33058&outline=33058&semester=1151"
+    },
+    {
+     "serial": "33070",
+     "code": "ME8002",
+     "cls": "*",
+     "name": "移動式機器人",
+     "notice": "請先修自動控制Ⅱ(ME4062)或線性系統(ME7056)",
+     "teachers": [
+      "張賢廷"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "五",
+       "start": "10:00",
+       "end": "12:50",
+       "room": "E2-411",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "30",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33070&outline=33070&semester=1151"
+    },
+    {
+     "serial": "52050",
+     "code": "CE6149",
+     "cls": "*",
+     "name": "物聯網與社交機器人程式專題",
+     "notice": "歡迎大二學生選修增進程式開發、人機互動觀念，大四同學若有興趣選修，歡迎找老師索取密碼卡",
+     "teachers": [
+      "陳國棟"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E6-A206",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "20",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=52050&outline=52050&semester=1151"
+    }
+   ]
+  },
+  "機構": {
+   "group": "pingpong",
+   "courses": [
+    {
+     "serial": "33010",
+     "code": "ME2035",
+     "cls": "A",
+     "name": "機構學",
+     "notice": "",
+     "teachers": [
+      "吳育仁"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "13:00",
+       "end": "14:50",
+       "room": "E2-503",
+       "roomName": ""
+      },
+      {
+       "day": "五",
+       "start": "09:00",
+       "end": "09:50",
+       "room": "E2-503",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "90",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33010&outline=33010&semester=1151"
+    },
+    {
+     "serial": "33011",
+     "code": "ME2035",
+     "cls": "B",
+     "name": "機構學",
+     "notice": "",
+     "teachers": [
+      "伊泰龍"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "13:00",
+       "end": "14:50",
+       "room": "E2-101",
+       "roomName": ""
+      },
+      {
+       "day": "五",
+       "start": "09:00",
+       "end": "09:50",
+       "room": "E2-101",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "90",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33011&outline=33011&semester=1151"
+    },
+    {
+     "serial": "33081",
+     "code": "MEA048",
+     "cls": "*",
+     "name": "光學機構設計實務\n[已停開]",
+     "notice": "[已停開]",
+     "teachers": [
+      "陳怡呈"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "E4-452",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33081&outline=33081&semester=1151"
+    },
+    {
+     "serial": "48009",
+     "code": "FM3036",
+     "cls": "*",
+     "name": "金融機構與市場",
+     "notice": "密碼卡僅於第一週上課發放。若輔系/雙主修學生有抵免課程疑問，請寄信跟授課老師詢問。",
+     "teachers": [
+      "李韋憲"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "14:00",
+       "end": "16:50",
+       "room": "I1-004",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "85",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=48009&outline=48009&semester=1151"
+    }
+   ]
+  },
+  "自動控制": {
+   "group": "pingpong",
+   "courses": [
+    {
+     "serial": "33032",
+     "code": "ME4061",
+     "cls": "A",
+     "name": "自動控制 I",
+     "notice": "",
+     "teachers": [
+      "張賢廷"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "15:00",
+       "end": "16:50",
+       "room": "E2-503",
+       "roomName": ""
+      },
+      {
+       "day": "四",
+       "start": "09:00",
+       "end": "09:50",
+       "room": "E2-503",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "100",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33032&outline=33032&semester=1151"
+    },
+    {
+     "serial": "33033",
+     "code": "ME4061",
+     "cls": "B",
+     "name": "自動控制 I",
+     "notice": "自動控制I搭配的實驗課，時間：四/ABC、教室：E2-308 、 E2-309。",
+     "teachers": [
+      "林立岡"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "15:00",
+       "end": "16:50",
+       "room": "E4-153",
+       "roomName": ""
+      },
+      {
+       "day": "四",
+       "start": "09:00",
+       "end": "09:50",
+       "room": "E4-153",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "75",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33033&outline=33033&semester=1151"
+    }
+   ]
+  },
+  "機械設計": {
+   "group": "pingpong",
+   "courses": [
+    {
+     "serial": "33019",
+     "code": "ME3043",
+     "cls": "A",
+     "name": "精密機械設計(I)",
+     "notice": "",
+     "teachers": [
+      "吳育仁"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "13:00",
+       "end": "14:50",
+       "room": "E2-503",
+       "roomName": ""
+      },
+      {
+       "day": "五",
+       "start": "15:00",
+       "end": "16:50",
+       "room": "E2-503",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "100",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33019&outline=33019&semester=1151"
+    },
+    {
+     "serial": "33020",
+     "code": "ME3043",
+     "cls": "B",
+     "name": "精密機械設計(I)",
+     "notice": "",
+     "teachers": [
+      "蔡錫錚"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "13:00",
+       "end": "14:50",
+       "room": "E4-153",
+       "roomName": ""
+      },
+      {
+       "day": "五",
+       "start": "15:00",
+       "end": "16:50",
+       "room": "E4-153",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "100",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33020&outline=33020&semester=1151"
+    }
+   ]
+  },
+  "電子學": {
+   "group": "pingpong",
+   "courses": [
+    {
+     "serial": "22044",
+     "code": "PH3063",
+     "cls": "*",
+     "name": "電子學(含實驗)I",
+     "notice": "第一堂課務必出席，上講授課在S4-205，上實驗課在S4-304",
+     "teachers": [
+      "田溶根"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "五",
+       "start": "14:00",
+       "end": "18:50",
+       "room": "S4-205",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "20",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=22044&outline=22044&semester=1151"
+    },
+    {
+     "serial": "26039",
+     "code": "OSA022",
+     "cls": "*",
+     "name": "電子學",
+     "notice": "",
+     "teachers": [
+      "楊宗勳"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "IL-203",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=26039&outline=26039&semester=1151"
+    },
+    {
+     "serial": "33092",
+     "code": "OM5010",
+     "cls": "*",
+     "name": "應用電子學",
+     "notice": "",
+     "teachers": [
+      "陳世叡"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E2-129",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33092&outline=33092&semester=1151"
+    },
+    {
+     "serial": "51006",
+     "code": "EE2001",
+     "cls": "A",
+     "name": "電子學 Ｉ",
+     "notice": "",
+     "teachers": [
+      "許鈞瓏"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "15:00",
+       "end": "16:50",
+       "room": "E1-121",
+       "roomName": ""
+      },
+      {
+       "day": "四",
+       "start": "13:00",
+       "end": "13:50",
+       "room": "E1-121",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "100",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=51006&outline=51006&semester=1151"
+    },
+    {
+     "serial": "51007",
+     "code": "EE2001",
+     "cls": "B",
+     "name": "電子學 Ｉ",
+     "notice": "",
+     "teachers": [
+      "鄭國興"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "09:00",
+       "end": "09:50",
+       "room": "E1-124",
+       "roomName": ""
+      },
+      {
+       "day": "五",
+       "start": "10:00",
+       "end": "11:50",
+       "room": "E1-124",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "80",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=51007&outline=51007&semester=1151"
+    },
+    {
+     "serial": "51018",
+     "code": "EE3001",
+     "cls": "*",
+     "name": "電子學 Ⅲ",
+     "notice": "",
+     "teachers": [
+      "邱煥凱"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E1-124",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "120",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=51018&outline=51018&semester=1151"
+    },
+    {
+     "serial": "53006",
+     "code": "CO2005",
+     "cls": "*",
+     "name": "電子學I",
+     "notice": "",
+     "teachers": [
+      "古孟霖"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "10:00",
+       "end": "11:50",
+       "room": "E1-109",
+       "roomName": ""
+      },
+      {
+       "day": "二",
+       "start": "09:00",
+       "end": "09:50",
+       "room": "E1-109",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "70",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=53006&outline=53006&semester=1151"
+    }
+   ]
+  },
+  "Arduino": {
+   "group": "pingpong",
+   "courses": []
+  },
+  "實作": {
+   "group": "pingpong",
+   "courses": [
+    {
+     "serial": "06015",
+     "code": "EP3042",
+     "cls": "*",
+     "name": "自然領域探究與實作",
+     "notice": "",
+     "teachers": [
+      "張立杰"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "五",
+       "start": "13:00",
+       "end": "14:50",
+       "room": "LS-519",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=06015&outline=6015&semester=1151"
+    },
+    {
+     "serial": "15014",
+     "code": "HIA040",
+     "cls": "*",
+     "name": "大眾史學的理論與實作",
+     "notice": "",
+     "teachers": [
+      "蔣竹山"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "LS-321",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "20",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=15014&outline=15014&semester=1151"
+    },
+    {
+     "serial": "32050",
+     "code": "CI5043",
+     "cls": "*",
+     "name": "智慧節能實作",
+     "notice": "「智慧永續生活」微學程之課程",
+     "teachers": [
+      "林子軒"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "14:00",
+       "end": "16:50",
+       "room": "E-117",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "40",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=32050&outline=32050&semester=1151"
+    },
+    {
+     "serial": "33051",
+     "code": "ME5205",
+     "cls": "*",
+     "name": "智慧製造實作與專題(I)",
+     "notice": "與SA5022合班授課",
+     "teachers": [
+      "林錦德"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E2-308",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "24",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33051&outline=33051&semester=1151"
+    },
+    {
+     "serial": "38003",
+     "code": "ER5050",
+     "cls": "*",
+     "name": "能源技術創意實作Ⅰ",
+     "notice": "",
+     "teachers": [
+      "陳震宇"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "12:00",
+       "end": "14:50",
+       "room": "E2-305",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "25",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=38003&outline=38003&semester=1151"
+    },
+    {
+     "serial": "41020",
+     "code": "BA5077",
+     "cls": "*",
+     "name": "AIoT產品發展實作",
+     "notice": "",
+     "teachers": [
+      "劉書銘",
+      "陳炫碩"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "I1-018",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "65",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=41020&outline=41020&semester=1151"
+    },
+    {
+     "serial": "51025",
+     "code": "EE3045",
+     "cls": "*",
+     "name": "專題實作III\n[已停開]",
+     "notice": "[已停開]",
+     "teachers": [],
+     "credits": 3,
+     "times": [
+      {
+       "day": "六",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E1-019",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=51025&outline=51025&semester=1151"
+    },
+    {
+     "serial": "51026",
+     "code": "EE3046",
+     "cls": "*",
+     "name": "微算機原理與實作",
+     "notice": "資訊電機學院大學部二、三、四年級可選修",
+     "teachers": [
+      "徐國鎧"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "五",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E1-223",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "80",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=51026&outline=51026&semester=1151"
+    },
+    {
+     "serial": "51030",
+     "code": "EE4004",
+     "cls": "*",
+     "name": "專題實作",
+     "notice": "電機系三四年級可修。選修此門課同學請務必填寫「專題指導教師同意書」並於加退選期間交回系辦領取密碼卡",
+     "teachers": [
+      "李柏磊",
+      "傅家相",
+      "辛裕明",
+      "龔存雄",
+      "姚毓峰",
+      "黃郁惠",
+      "許鈞瓏",
+      "辛正倫",
+      "周求致",
+      "陳正一",
+      "薛木添",
+      "鄭國興",
+      "廖益弘",
+      "唐英瓚",
+      "張鴻埜",
+      "綦振瀛"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "六",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "E1-120",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=51030&outline=51030&semester=1151"
+    },
+    {
+     "serial": "51031",
+     "code": "EE4023",
+     "cls": "*",
+     "name": "專題實作II",
+     "notice": "電機系三四年級可修。選修此門課同學請務必填寫「專題指導教師同意書」並於加退選期間交回系辦領取密碼卡",
+     "teachers": [
+      "辛裕明",
+      "黃郁惠",
+      "唐英瓚"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "六",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "E1-124",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=51031&outline=51031&semester=1151"
+    },
+    {
+     "serial": "52029",
+     "code": "CE5080",
+     "cls": "*",
+     "name": "視覺化分析系統分析與實作",
+     "notice": "",
+     "teachers": [
+      "洪暉鈞"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E6-A406",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "35",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=52029&outline=52029&semester=1151"
+    },
+    {
+     "serial": "53012",
+     "code": "CO3025",
+     "cls": "*",
+     "name": "專題實作I",
+     "notice": "1.欲修課程學生請先確定專題教師。 \n2.111學年度起入學生需修畢學術倫理教育課程，並通過測驗取得修課證明，方能修習『專題實作(I/ II)』課程。",
+     "teachers": [
+      "黃志煒"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "六",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "E1-107",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "60",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=53012&outline=53012&semester=1151"
+    }
+   ]
+  },
+  "客語": {
+   "group": "hakka",
+   "courses": [
+    {
+     "serial": "06016",
+     "code": "EP3051",
+     "cls": "*",
+     "name": "客語文教材教法",
+     "notice": "",
+     "teachers": [
+      "賴維凱"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "HK-303",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=06016&outline=6016&semester=1151"
+    },
+    {
+     "serial": "72001",
+     "code": "HL5005",
+     "cls": "*",
+     "name": "客語音韻研究",
+     "notice": "",
+     "teachers": [
+      "陳秀琪"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "HK-502",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=72001&outline=72001&semester=1151"
+    },
+    {
+     "serial": "72004",
+     "code": "HL5026",
+     "cls": "*",
+     "name": "客語詞彙研究",
+     "notice": "",
+     "teachers": [
+      "黃雯君"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "14:00",
+       "end": "16:50",
+       "room": "HK-303",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=72004&outline=72004&semester=1151"
+    },
+    {
+     "serial": "72005",
+     "code": "HL5029",
+     "cls": "*",
+     "name": "客語記音與分析",
+     "notice": "",
+     "teachers": [
+      "陳秀琪"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "HK-502",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=72005&outline=72005&semester=1151"
+    },
+    {
+     "serial": "77001",
+     "code": "HK1001",
+     "cls": "A",
+     "name": "基礎客語Ⅰ",
+     "notice": "1.第一次上課未出席，務必向授課教師請假，否則扣學期總成績。 2.前兩週未出席者，授課教師有權退選該生。3.另有課後練習須與老師約定時間參與",
+     "teachers": [
+      "賴維凱"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "三",
+       "start": "15:00",
+       "end": "16:50",
+       "room": "HK-216",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "全",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=77001&outline=77001&semester=1151"
+    },
+    {
+     "serial": "77002",
+     "code": "HK1001",
+     "cls": "B",
+     "name": "基礎客語Ⅰ",
+     "notice": "",
+     "teachers": [
+      "黃雯君"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "三",
+       "start": "15:00",
+       "end": "16:50",
+       "room": "HK-116",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "全",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=77002&outline=77002&semester=1151"
+    },
+    {
+     "serial": "77005",
+     "code": "HK2001",
+     "cls": "A",
+     "name": "進階客語Ⅰ",
+     "notice": "1.第一次上課未出席，務必向授課教師請假，否則扣學期總成績。 2.前兩週未出席者，授課教師有權退選該生。3.另有課後練習須與老師約定時間參與",
+     "teachers": [
+      "賴維凱"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "二",
+       "start": "13:00",
+       "end": "14:50",
+       "room": "HK-216",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "全",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=77005&outline=77005&semester=1151"
+    },
+    {
+     "serial": "77006",
+     "code": "HK2001",
+     "cls": "B",
+     "name": "進階客語Ⅰ",
+     "notice": "",
+     "teachers": [
+      "黃雯君"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "四",
+       "start": "13:00",
+       "end": "14:50",
+       "room": "HK-104",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "全",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=77006&outline=77006&semester=1151"
+    },
+    {
+     "serial": "77009",
+     "code": "HK2027",
+     "cls": "*",
+     "name": "客語概論",
+     "notice": "",
+     "teachers": [
+      "黃雯君"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "HK-104",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=77009&outline=77009&semester=1151"
+    },
+    {
+     "serial": "79003",
+     "code": "DH7024",
+     "cls": "*",
+     "name": "客語語法專題",
+     "notice": "",
+     "teachers": [
+      "江敏華"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "14:00",
+       "end": "16:50",
+       "room": "HK-303",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=79003&outline=79003&semester=1151"
+    }
+   ]
+  },
+  "客家": {
+   "group": "hakka",
+   "courses": [
+    {
+     "serial": "09008",
+     "code": "GS2456",
+     "cls": "*",
+     "name": "體驗客家",
+     "notice": "",
+     "teachers": [
+      "陳彥蓉"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "一",
+       "start": "10:00",
+       "end": "11:50",
+       "room": "A-106",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=09008&outline=9008&semester=1151"
+    },
+    {
+     "serial": "75001",
+     "code": "HH5042",
+     "cls": "*",
+     "name": "客家政治與經濟",
+     "notice": "",
+     "teachers": [
+      "周錦宏"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "HK-302",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=75001&outline=75001&semester=1151"
+    },
+    {
+     "serial": "75005",
+     "code": "HH6043",
+     "cls": "*",
+     "name": "客家文化專題研究",
+     "notice": "",
+     "teachers": [
+      "鄭曉峯",
+      "張翰璧",
+      "王保鍵"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "HK-502",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=75005&outline=75005&semester=1151"
+    },
+    {
+     "serial": "76001",
+     "code": "EHA003",
+     "cls": "*",
+     "name": "客家文化專題",
+     "notice": "",
+     "teachers": [
+      "羅肇錦",
+      "陳秀琪"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "五",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "HK-315",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=76001&outline=76001&semester=1151"
+    },
+    {
+     "serial": "76002",
+     "code": "EHA008",
+     "cls": "*",
+     "name": "台灣客家移墾史專題",
+     "notice": "",
+     "teachers": [
+      "吳學明"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "HK-315",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "20",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=76002&outline=76002&semester=1151"
+    },
+    {
+     "serial": "76006",
+     "code": "EHA049",
+     "cls": "*",
+     "name": "客家政治與經濟專題討論\n[已停開]",
+     "notice": "[已停開]",
+     "teachers": [
+      "周錦宏"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "HK-315",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "20",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=76006&outline=76006&semester=1151"
+    },
+    {
+     "serial": "76007",
+     "code": "EHA051",
+     "cls": "*",
+     "name": "客家文學專題",
+     "notice": "",
+     "teachers": [
+      "黃菊芳"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "五",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "HK-418",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "20",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=76007&outline=76007&semester=1151"
+    },
+    {
+     "serial": "77004",
+     "code": "HK1009",
+     "cls": "*",
+     "name": "客家文化概論",
+     "notice": "",
+     "teachers": [
+      "周錦宏"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "一",
+       "start": "14:00",
+       "end": "15:50",
+       "room": "HK-115",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "全",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=77004&outline=77004&semester=1151"
+    },
+    {
+     "serial": "77010",
+     "code": "HK2029",
+     "cls": "*",
+     "name": "文學概論與客家文學",
+     "notice": "",
+     "teachers": [
+      "黃菊芳"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "HK-115",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=77010&outline=77010&semester=1151"
+    },
+    {
+     "serial": "77014",
+     "code": "HK2043",
+     "cls": "*",
+     "name": "客家語文創作",
+     "notice": "1.第一次上課未出席，務必向授課教師請假，否則扣學期總成績。 2.前兩週未出席者，授課教師有權退選該生。",
+     "teachers": [
+      "賴維凱"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "二",
+       "start": "15:00",
+       "end": "16:50",
+       "room": "HK-216",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=77014&outline=77014&semester=1151"
+    },
+    {
+     "serial": "77025",
+     "code": "HK4048",
+     "cls": "*",
+     "name": "客家民間文學與田野調查",
+     "notice": "",
+     "teachers": [
+      "賴文英"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "HK-104",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=77025&outline=77025&semester=1151"
+    },
+    {
+     "serial": "79001",
+     "code": "DH7010",
+     "cls": "*",
+     "name": "客家社會文化進階(含方法論)專題",
+     "notice": "",
+     "teachers": [
+      "張翰璧"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "HK-502",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=79001&outline=79001&semester=1151"
+    }
+   ]
+  },
+  "語音": {
+   "group": "hakka",
+   "courses": [
+    {
+     "serial": "11047",
+     "code": "CL1080",
+     "cls": "*",
+     "name": "國語語音學",
+     "notice": "",
+     "teachers": [
+      "廖湘美"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "C2-107",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=11047&outline=11047&semester=1151"
+    },
+    {
+     "serial": "72001",
+     "code": "HL5005",
+     "cls": "*",
+     "name": "客語音韻研究",
+     "notice": "",
+     "teachers": [
+      "陳秀琪"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "HK-502",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=72001&outline=72001&semester=1151"
+    },
+    {
+     "serial": "72002",
+     "code": "HL5007",
+     "cls": "*",
+     "name": "漢語音韻史",
+     "notice": "",
+     "teachers": [
+      "鄭曉峯"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "HK-302",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=72002&outline=72002&semester=1151"
+    }
+   ]
+  },
+  "自然語言": {
+   "group": "hakka",
+   "courses": [
+    {
+     "serial": "09052",
+     "code": "GS4518",
+     "cls": "*",
+     "name": "自然語言處理",
+     "notice": "",
+     "teachers": [
+      "鐘祥仁"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "I-202",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=09052&outline=9052&semester=1151"
+    },
+    {
+     "serial": "10007",
+     "code": "TC5004",
+     "cls": "*",
+     "name": "自然語言處理",
+     "notice": "清華大學，授課教師：高宏宇，上課時間：星期四09:00-12:00，https://sites.google.com/view/taica-ncu/",
+     "teachers": [
+      "高宏宇"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "*-***",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "35",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=10007&outline=10007&semester=1151"
+    },
+    {
+     "serial": "51069",
+     "code": "EE8084",
+     "cls": "*",
+     "name": "自然語言處理",
+     "notice": "須具備 Python與訊號處理之程式設計能力。",
+     "teachers": [
+      "龔存雄"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "E1-123",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=51069&outline=51069&semester=1151"
+    },
+    {
+     "serial": "52056",
+     "code": "CE7024",
+     "cls": "*",
+     "name": "自然語言處理",
+     "notice": "",
+     "teachers": [
+      "蔡宗翰"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "E6-A203",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "40",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=52056&outline=52056&semester=1151"
+    }
+   ]
+  },
+  "Python": {
+   "group": "hakka",
+   "courses": [
+    {
+     "serial": "09059",
+     "code": "GS4719",
+     "cls": "A",
+     "name": "程式設計-Python",
+     "notice": "「智慧永續生活」及「智慧數據分析與應用」微學程之課程",
+     "teachers": [
+      "黃鈺晴"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "I-002",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=09059&outline=9059&semester=1151"
+    },
+    {
+     "serial": "09060",
+     "code": "GS4719",
+     "cls": "B",
+     "name": "程式設計-Python",
+     "notice": "本課程為全英語授課。「智慧永續生活」及「智慧數據分析與應用」微學程之課程",
+     "teachers": [
+      "張家凱"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "I-202",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=09060&outline=9060&semester=1151"
+    },
+    {
+     "serial": "33041",
+     "code": "ME4301",
+     "cls": "*",
+     "name": "Python程式設計",
+     "notice": "",
+     "teachers": [
+      "鍾禎元"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "12:00",
+       "end": "14:50",
+       "room": "E2-308",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "48",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33041&outline=33041&semester=1151"
+    },
+    {
+     "serial": "33064",
+     "code": "ME6104",
+     "cls": "*",
+     "name": "Python與機器學習",
+     "notice": "先修EG1001工程程式設計",
+     "teachers": [
+      "鍾禎元"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "E2-308",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "48",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=33064&outline=33064&semester=1151"
+    },
+    {
+     "serial": "43008",
+     "code": "IM2038",
+     "cls": "*",
+     "name": "Python",
+     "notice": "",
+     "teachers": [
+      "邱信瑜"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "I1-405-1",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=43008&outline=43008&semester=1151"
+    },
+    {
+     "serial": "94012",
+     "code": "MT1051",
+     "cls": "A",
+     "name": "程式設計：Python",
+     "notice": "教室I1-405-1及I1-405-3",
+     "teachers": [
+      "呂俊德"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "I1-405-1",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=94012&outline=94012&semester=1151"
+    },
+    {
+     "serial": "94013",
+     "code": "MT1051",
+     "cls": "F",
+     "name": "程式設計：Python",
+     "notice": "因需上機實作，教室座位有限，不在分發優先順序內或名額外學生，老師將視情況發給密碼卡。新聘駱建陵老師授課",
+     "teachers": [
+      "駱建陵"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "五",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "I1-405-1",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "71",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=94013&outline=94013&semester=1151"
+    },
+    {
+     "serial": "94014",
+     "code": "MT1051",
+     "cls": "G",
+     "name": "程式設計：Python",
+     "notice": "因需上機實作，教室座位有限，不在分發優先順序內或名額外學生，老師將視情況發給密碼卡。",
+     "teachers": [
+      "邱信瑜"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "I1-405-1",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "70",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=94014&outline=94014&semester=1151"
+    }
+   ]
+  },
+  "物聯網": {
+   "group": "kit",
+   "courses": [
+    {
+     "serial": "43028",
+     "code": "IM5032",
+     "cls": "*",
+     "name": "物聯網實務應用",
+     "notice": "",
+     "teachers": [
+      "施皇嘉"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "I1-405-1",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "30",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=43028&outline=43028&semester=1151"
+    },
+    {
+     "serial": "43052",
+     "code": "IMA023",
+     "cls": "*",
+     "name": "物聯網與大數據",
+     "notice": "",
+     "teachers": [
+      "施皇嘉"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "六",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "I1-405-1",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "30",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=43052&outline=43052&semester=1151"
+    },
+    {
+     "serial": "52050",
+     "code": "CE6149",
+     "cls": "*",
+     "name": "物聯網與社交機器人程式專題",
+     "notice": "歡迎大二學生選修增進程式開發、人機互動觀念，大四同學若有興趣選修，歡迎找老師索取密碼卡",
+     "teachers": [
+      "陳國棟"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E6-A206",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "20",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=52050&outline=52050&semester=1151"
+    },
+    {
+     "serial": "53021",
+     "code": "CO6060",
+     "cls": "*",
+     "name": "物聯網技術",
+     "notice": "與SG5007合班授課。",
+     "teachers": [
+      "胡誌麟"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "E1-219",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "25",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=53021&outline=53021&semester=1151"
+    },
+    {
+     "serial": "87006",
+     "code": "SG5007",
+     "cls": "*",
+     "name": "物聯網技術",
+     "notice": "與CO6060合班授課",
+     "teachers": [
+      "胡誌麟"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "一",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "E1-219",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "15",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=87006&outline=87006&semester=1151"
+    },
+    {
+     "serial": "93017",
+     "code": "EG5011",
+     "cls": "*",
+     "name": "設計思考與智慧物聯網應用",
+     "notice": "上課日期為10/3、10/17、10/31、11/7、11/15、12/19，請報名課程說明會：https://myppt.cc/JEzkID",
+     "teachers": [
+      "林子軒",
+      "林錦德"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "日",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "*-***",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "40",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=93017&outline=93017&semester=1151"
+    }
+   ]
+  },
+  "嵌入式": {
+   "group": "kit",
+   "courses": [
+    {
+     "serial": "52027",
+     "code": "CE5045",
+     "cls": "*",
+     "name": "嵌入式系統設計",
+     "notice": "",
+     "teachers": [
+      "陳慶瀚"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "E6-A208",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "40",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=52027&outline=52027&semester=1151"
+    },
+    {
+     "serial": "85025",
+     "code": "BM3028",
+     "cls": "*",
+     "name": "微處理器與嵌入式系統",
+     "notice": "醫學工程與資訊科學組",
+     "teachers": [
+      "黃貞翰"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "R3-106",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "30",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=85025&outline=85025&semester=1151"
+    },
+    {
+     "serial": "85032",
+     "code": "BMA003",
+     "cls": "*",
+     "name": "嵌入式系統",
+     "notice": "",
+     "teachers": [
+      "黃貞翰"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "R3-106",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=85032&outline=85032&semester=1151"
+    }
+   ]
+  },
+  "網路程式": {
+   "group": "kit",
+   "courses": []
+  },
+  "互動": {
+   "group": "kit",
+   "courses": [
+    {
+     "serial": "10009",
+     "code": "TC5009",
+     "cls": "*",
+     "name": "智慧人機互動",
+     "notice": "臺北科技大學，授課教師：韓秉軒，上課時間：星期四13:10-16:00，https://sites.google.com/view/taica-ncu/",
+     "teachers": [
+      "韓秉軒"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "四",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "*-***",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "35",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=10009&outline=10009&semester=1151"
+    },
+    {
+     "serial": "54005",
+     "code": "NL6048",
+     "cls": "*",
+     "name": "高互動多媒體之研究",
+     "notice": "",
+     "teachers": [
+      "黃武元"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "二",
+       "start": "09:00",
+       "end": "11:50",
+       "room": "E6-A408",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "30",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=54005&outline=54005&semester=1151"
+    },
+    {
+     "serial": "54013",
+     "code": "NLA005",
+     "cls": "*",
+     "name": "互動設計\n[已停開]",
+     "notice": "[已停開]",
+     "teachers": [
+      "陳攸華"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "三",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "E6-A406",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "無",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=54013&outline=54013&semester=1151"
+    }
+   ]
+  },
+  "設計思考": {
+   "group": "kit",
+   "courses": [
+    {
+     "serial": "09048",
+     "code": "GS4504",
+     "cls": "A",
+     "name": "設計思考與行動APP程式設計應用",
+     "notice": "以非理工學院同學優先修習，建議已修習過程式相關課程者勿選本門課程",
+     "teachers": [
+      "葉俞佛"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "五",
+       "start": "08:00",
+       "end": "09:50",
+       "room": "I-002",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=09048&outline=9048&semester=1151"
+    },
+    {
+     "serial": "09049",
+     "code": "GS4504",
+     "cls": "B",
+     "name": "設計思考與行動APP程式設計應用",
+     "notice": "以非理工學院同學優先修習，建議已修習過程式相關課程者勿選本門課程",
+     "teachers": [
+      "葉俞佛"
+     ],
+     "credits": 2,
+     "times": [
+      {
+       "day": "五",
+       "start": "10:00",
+       "end": "11:50",
+       "room": "I-002",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "50",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=09049&outline=9049&semester=1151"
+    },
+    {
+     "serial": "93017",
+     "code": "EG5011",
+     "cls": "*",
+     "name": "設計思考與智慧物聯網應用",
+     "notice": "上課日期為10/3、10/17、10/31、11/7、11/15、12/19，請報名課程說明會：https://myppt.cc/JEzkID",
+     "teachers": [
+      "林子軒",
+      "林錦德"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "日",
+       "start": "18:00",
+       "end": "20:50",
+       "room": "*-***",
+       "roomName": ""
+      }
+     ],
+     "type": "選修",
+     "length": "半",
+     "limit": "40",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=93017&outline=93017&semester=1151"
+    }
+   ]
+  },
+  "系統分析與設計": {
+   "group": "kit",
+   "courses": [
+    {
+     "serial": "43012",
+     "code": "IM3069",
+     "cls": "*",
+     "name": "系統分析與設計",
+     "notice": "",
+     "teachers": [
+      "陳仲儼"
+     ],
+     "credits": 3,
+     "times": [
+      {
+       "day": "五",
+       "start": "13:00",
+       "end": "15:50",
+       "room": "I1-017",
+       "roomName": ""
+      }
+     ],
+     "type": "必修",
+     "length": "半",
+     "limit": "120",
+     "outline": "https://cis.ncu.edu.tw/Course/main/query/byKeywords?serialNo=43012&outline=43012&semester=1151"
+    }
+   ]
+  }
+ }
+}

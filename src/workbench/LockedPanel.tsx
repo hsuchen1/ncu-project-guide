@@ -8,7 +8,7 @@ export default function LockedPanel() {
       <div className="bp-card-body">
         <LockKeyhole aria-hidden="true" />
         <h1>登入後才能使用 AI 拆解計畫</h1>
-        <p>使用 Demo 帳號登入，AI 會依你的身分（一般學生／社團）判斷能借的資源。</p>
+        <p>登入後，AI 會依你的身分（一般學生／社團）判斷能借的資源。</p>
         <button className="member-button primary" type="button" onClick={openLogin}>登入帳號</button>
       </div>
     </div>

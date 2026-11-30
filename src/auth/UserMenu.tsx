@@ -2,12 +2,21 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, LogOut, UserRound } from 'lucide-react';
 import { useAuth } from './AuthContext';
 import type { Page } from '../components/Header';
-import { myProjects } from '../data/workbench';
+import { ownerProjects, scenarios } from '../data/scenarios';
+import type { ScenarioId } from '../data/workbench';
+import { PARTNER_APPLICATION_ID, partnerCandidate } from '../components/InviteModal';
 import { useDemo } from '../state/DemoContext';
 
+const lead: Record<ScenarioId, string> = { pingpong: 'equip', hakka: 'people', vote: 'learn', reaction: 'learn', quiz: 'learn', panel: 'equip' };
+
 export default function UserMenu({ onProfile, onNavigate, onLogout }: { onProfile: () => void; onNavigate: (page: Page) => void; onLogout: () => void }) {
-  const { profile } = useAuth();
-  const { setProjectTitle, todos } = useDemo();
+  const { profile, account } = useAuth();
+  const { setScenario, scenario, invites, reviews } = useDemo();
+  // The invited classmate only sees the project after joining it.
+  const joined = invites[partnerCandidate.id] === 'accepted' || reviews[PARTNER_APPLICATION_ID] === 'accepted';
+  const projects = account === 'partner'
+    ? joined ? [{ scenario: 'hakka' as ScenarioId, state: '已加入・程式與 AI 串接' }] : []
+    : ownerProjects;
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -21,7 +30,6 @@ export default function UserMenu({ onProfile, onNavigate, onLogout }: { onProfil
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
   const select = (action: () => void) => { setOpen(false); trigger.current?.focus(); action(); };
-  const openTodos = todos.filter(todo => !todo.done).length;
   return <div className="user-menu-root" ref={root} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
     <button className="member-trigger" type="button" ref={trigger} aria-label={`${profile.name}，個人選單`} aria-expanded={open} aria-haspopup="menu" aria-controls={open ? menuId : undefined} onClick={() => setOpen(!open)} onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); } }}>
       <span className="member-avatar small" aria-hidden="true">{Array.from(profile.name)[0]}</span><span className="member-trigger-name">{profile.name}</span><ChevronDown size={16} aria-hidden="true" />
@@ -31,10 +39,11 @@ export default function UserMenu({ onProfile, onNavigate, onLogout }: { onProfil
       if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) { event.preventDefault(); buttons[event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length]?.focus(); }
       if (event.key === 'Escape') { event.preventDefault(); setOpen(false); trigger.current?.focus(); }
     }}>
-      <div className="user-menu-summary"><span className="member-avatar" aria-hidden="true">{Array.from(profile.name)[0]}</span><div><strong>{profile.name}</strong><p>{profile.department}</p><small>DEMO MEMBER</small></div></div>
+      <div className="user-menu-summary"><span className="member-avatar" aria-hidden="true">{Array.from(profile.name)[0]}</span><div><strong>{profile.name}</strong><p>{profile.department}</p><small>NCU MEMBER</small></div></div>
       <p className="user-menu-label">我的專案</p>
-      {myProjects.map(project => <button key={project.title} role="menuitem" type="button" className={`user-menu-project c-${project.category}`} onClick={() => select(() => { setProjectTitle(project.title); onNavigate(project.page); })}>
-        <span className="res-dot" aria-hidden="true" /><span>{project.title}<small>{project.page === 'workbench' ? `進行中・${openTodos} 件待辦` : project.state}</small></span>
+      {projects.length === 0 && <p className="user-menu-empty">還沒有加入的專案；接受邀請後會出現在這裡。</p>}
+      {projects.map(project => <button key={project.scenario} role="menuitem" type="button" aria-current={project.scenario === scenario.id ? 'true' : undefined} className={`user-menu-project c-${lead[project.scenario]}`} onClick={() => select(() => { if (project.scenario !== scenario.id) setScenario(project.scenario); onNavigate('workbench'); })}>
+        <span className="res-dot" aria-hidden="true" /><span>{scenarios[project.scenario].title}<small>{project.state}</small></span>
       </button>)}
       <hr className="user-menu-rule" />
       <button role="menuitem" type="button" onClick={() => select(onProfile)}><UserRound size={18} aria-hidden="true" />個人檔案</button>

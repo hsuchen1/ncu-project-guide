@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { resourceCategories, type BulletinProject, type OpenProject, type ResourceCategory } from '../data/bulletinProjects';
+import { useAuth } from '../auth/AuthContext';
+import { PARTNER_APPLICATION_ID } from './InviteModal';
 import { useDemo } from '../state/DemoContext';
 import ProjectCard from './ProjectCard';
-import { ContactModal, HandoffModal, JoinApplicationModal, ProjectDetailModal } from './ProjectModals';
+import { ContactModal, HandoffModal, JoinApplicationModal, ProjectDetailModal, type ApplicationValues } from './ProjectModals';
 import './bulletin-board.css';
 
 type Filter = 'all' | 'open' | 'closed';
@@ -41,7 +43,11 @@ function BoardFilters({ projects, filter, onFilter, resFilter, onResFilter, sear
 }
 
 export default function BulletinBoard({ hidden }: { hidden: boolean }) {
-  const { boardProjects, hasTodo, addTodo } = useDemo();
+  const { boardProjects: storedProjects, hasTodo, addTodo, addApplication } = useDemo();
+  const { account, profile } = useAuth();
+  // "Mine" belongs to the main demo login; the second login (test2) sees those posts as someone else's.
+  const ownerTitles = new Set(storedProjects.filter(project => project.status === 'open' && project.mine).map(project => project.title));
+  const boardProjects = account === 'partner' ? storedProjects.map(project => project.status === 'open' ? { ...project, mine: false } : project) : storedProjects;
   const [filter, setFilter] = useState<Filter>('all');
   const [resFilter, setResFilter] = useState<ResFilter>('all');
   const [search, setSearch] = useState('');
@@ -65,7 +71,7 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
     const todoId = `board-${project.id}`;
     if (hasTodo(todoId)) return;
     addTodo(todoId, `參考交接卡：${project.title}`, '布告欄經驗');
-    setToast(`已將「${project.title}」加入我的待辦（模擬），可至專案工作台查看。`);
+    setToast(`已將「${project.title}」加入我的待辦，可至專案工作台查看。`);
   };
   const openContact = (project: BulletinProject) => setModal({ kind: 'contact', project });
   const submitContact = (project: BulletinProject) => {
@@ -75,11 +81,16 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
   const apply = (project: BulletinProject) => {
     if (project.status === 'open' && !project.mine && !pending.has(project.id)) setModal({ kind: 'application', project });
   };
-  const submit = (project: OpenProject) => {
+  const submit = (project: OpenProject, values: ApplicationValues) => {
     if (project.mine || pending.has(project.id)) return;
     setPending(previous => new Set(previous).add(project.id));
     setModal(null);
-    setToast('已送出模擬申請，等待團隊確認');
+    // A test2 application to the main account's project shows up in that project's matching panel.
+    if (account === 'partner' && ownerTitles.has(project.title)) {
+      const hours = Number.parseInt(profile.weeklyHours, 10) || 0;
+      addApplication({ id: PARTNER_APPLICATION_ID, projectTitle: project.title, name: profile.name, dept: profile.department, year: 2, skills: profile.skills.slice(0, 4), hours, hoursLabel: `每週 ${profile.weeklyHours || '未填'}`, email: profile.email, message: values.help || values.introduction });
+    }
+    setToast('已送出申請，等待團隊確認');
   };
 
   return (
@@ -87,7 +98,7 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
       <div className="board-container">
         <div className="board-head">
           <div><p className="board-eyebrow"><span aria-hidden="true">//</span> NCU / BULLETIN BOARD</p><h1 id="board-title" className="board-title">校園<span>布告欄</span></h1><p className="board-subtitle">進行中的專案可以加入；已結案的留下經驗，讓下一組接得起。</p></div>
-          <aside className="board-archive" aria-label={`展示用模擬資料，共 ${boardProjects.length} 筆；不代表真實招募資訊`}><span>PROJECT ARCHIVE / 02</span><span>DEMO DATA · {formatCount(boardProjects.length)} RECORDS</span></aside>
+          <aside className="board-archive" aria-label={`共 ${boardProjects.length} 筆專案`}><span>PROJECT ARCHIVE / 02</span><span>ALL PROJECTS · {formatCount(boardProjects.length)} RECORDS</span></aside>
         </div>
         <BoardFilters projects={boardProjects} filter={filter} onFilter={setFilter} resFilter={resFilter} onResFilter={setResFilter} search={search} onSearch={setSearch} />
         <span className="sr-only" role="status">目前顯示 {projects.length} 個專案</span>
@@ -99,7 +110,7 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
       {modal?.kind === 'detail' && (modal.project.status === 'open'
         ? <ProjectDetailModal project={modal.project} pending={pending.has(modal.project.id)} onClose={() => setModal(null)} onApply={() => apply(modal.project)} onContact={() => openContact(modal.project)} />
         : <HandoffModal project={modal.project} saved={hasTodo(`board-${modal.project.id}`)} onClose={() => setModal(null)} onSave={() => save(modal.project)} onContact={() => openContact(modal.project)} />)}
-      {modal?.kind === 'application' && <JoinApplicationModal project={modal.project} onClose={() => setModal(null)} onSubmit={() => submit(modal.project)} />}
+      {modal?.kind === 'application' && <JoinApplicationModal project={modal.project} onClose={() => setModal(null)} onSubmit={values => submit(modal.project, values)} />}
       {modal?.kind === 'contact' && <ContactModal project={modal.project} onClose={() => setModal(null)} onSubmit={() => submitContact(modal.project)} />}
     </main>
   );

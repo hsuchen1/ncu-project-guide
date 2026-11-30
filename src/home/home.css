@@ -22,7 +22,9 @@
 .home-resume-acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .home-legend { padding-top: 12px; border-top: 1px dashed var(--rule); font-size: 13.5px; gap: 8px 18px; }
 .legend-item { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 2px 4px; border-radius: 3px; cursor: help; }
-.legend-item:hover, .legend-item:focus-visible { background: var(--soft); outline: none; }
+.legend-item .res-dot { background: var(--res-tint); border: 1px solid var(--res-accent); }
+.legend-item:hover, .legend-item:focus-visible { background: var(--res-tint); }
+.legend-item:focus-visible { outline: 1px solid var(--res-accent); outline-offset: 2px; }
 .legend-item::after {
   content: attr(data-tip);
   position: absolute;
@@ -83,3 +85,21 @@
   .home-extras { margin: 22px 4% 0; width: 92%; }
   .input-hint { display: none; }
 }
+
+/* Home: three-step flow under the legend (blueprint style: mono numbers in square markers) */
+.home-steps { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px dashed var(--rule); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; }
+.home-steps li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.home-steps b { display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; border: 1px solid var(--line); background: var(--card); font: 700 12px/1 var(--font-mono); box-shadow: 2px 2px 0 #25252514; }
+.home-steps li:first-child b { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.home-steps p { margin: 0; min-width: 0; }
+.home-steps strong { display: block; font-size: 14px; line-height: 1.5; }
+.home-steps span { display: block; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+@media (max-width: 640px) {
+  .home-steps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+/* Leave room so the steps never run under the campus drawing pinned to the bottom on narrow screens. */
+@media (max-width: 900px) {
+  .workspace { padding-bottom: 430px; }
+}
+.user-menu-empty { margin: 2px 12px 8px; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+.user-menu > button.user-menu-project[aria-current="true"] { background: #f2ebe0; }
