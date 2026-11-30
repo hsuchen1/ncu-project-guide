@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Boxes, Lightbulb, Paperclip } from 'lucide-react';
 import Header, { type Page } from './components/Header';
 import BulletinBoard from './components/BulletinBoard';
+import CampusIllustration from './components/CampusIllustration';
 import { useAuth } from './auth/AuthContext';
 import LoginModal from './auth/LoginModal';
 import ProfilePage from './profile/ProfilePage';
@@ -73,7 +74,7 @@ export default function App() {
           <h1 id="hero-title">有點子，就<span className="highlight">開工</span>。</h1>
           <p className="subtitle">從想法、資源到合作夥伴，找到你的實作路徑。</p>
         </section>
-        <div className="campus-art" aria-hidden="true"><i className="crosshair campus-cross" /><img src={`${import.meta.env.BASE_URL}assets/ncu-gate.png`} alt="" /></div>
+        <CampusIllustration />
         <ProjectInput />
         <i className="crosshair left-cross" aria-hidden="true" />
         <footer className="blueprint-footer" aria-label="NCU Innovation Hub">
