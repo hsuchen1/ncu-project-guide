@@ -1,0 +1,97 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Boxes, FileText, Lightbulb, LockKeyhole, Paperclip, X } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
+import { resourceCategories, type ResourceCategory } from '../data/bulletinProjects';
+import { examplePrompts, placeholders, resourceDescriptions } from '../data/workbench';
+import { useDemo } from '../state/DemoContext';
+import type { Page } from '../components/Header';
+import CampusIllustration from '../components/CampusIllustration';
+import './home.css';
+
+type Mode = 'idea' | 'res';
+
+export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
+  const { signedIn, openLogin } = useAuth();
+  const { startPlan } = useDemo();
+  const [mode, setMode] = useState<Mode>('idea');
+  const [prompt, setPrompt] = useState('');
+  const [files, setFiles] = useState<string[]>([]);
+  const [gate, setGate] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const gateRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (signedIn) setGate(false); }, [signedIn]);
+  useEffect(() => { if (gate) gateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [gate]);
+
+  const submit = () => {
+    if (!signedIn) { setGate(true); return; }
+    startPlan({ mode, prompt: prompt.trim(), files });
+    onNavigate(mode === 'res' ? 'pick' : 'workbench');
+  };
+
+  return (
+    <main className="workspace" hidden={hidden}>
+      <div className="left-grid" aria-hidden="true" />
+      <div className="coordinates" aria-hidden="true"><span>24.9675° N<br />121.1916° E</span><i className="crosshair" /></div>
+      <section className="hero" aria-labelledby="hero-title">
+        <p className="eyebrow"><span className="orange-slashes" aria-hidden="true" />NCU / PROJECT WORKSPACE</p>
+        <h1 id="hero-title">有點子，就<span className="highlight">開工</span>。</h1>
+        <p className="subtitle">從想法、資源到合作夥伴，找到你的實作路徑。</p>
+      </section>
+      <CampusIllustration />
+      <section className="project-panel" aria-label="專案規劃輸入區">
+        <svg className="panel-frame" viewBox="0 0 1093 410" preserveAspectRatio="none" aria-hidden="true">
+          <defs><pattern id="hatching" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 3 3 0" stroke="#202020" strokeWidth=".55" /></pattern></defs>
+          <path d="M49 26 72 15H1040L1090 57V384Q1090 389 1084 395L1075 404Q1070 408 1062 408H81L49 375Z" fill="url(#hatching)" stroke="currentColor" />
+          <path d="M66 398H1075M72 402H1070" fill="none" stroke="currentColor" strokeWidth=".5" />
+          <path d="M0 171V43" fill="none" stroke="currentColor" strokeDasharray="7 6" />
+          <path d="M0 43 43 0h27" fill="none" stroke="currentColor" />
+          <path d="M69 0H1040Q1048 0 1054 6L1087 39Q1092 44 1092 52V363Q1092 371 1086 377L1068 389Q1063 394 1055 394H82Q74 394 68 388L47 367Q41 361 41 353V32Q41 23 47 17L64 2Q66 0 69 0Z" fill="var(--paper)" stroke="currentColor" strokeWidth="1.3" />
+        </svg>
+        <span className="panel-accent" aria-hidden="true" />
+        <div className="panel-content">
+          <div className="input-modes" role="group" aria-label="專案輸入模式">
+            <button className={`mode-button${mode === 'idea' ? ' active' : ''}`} type="button" aria-pressed={mode === 'idea'} onClick={() => setMode('idea')}><Lightbulb aria-hidden="true" /><span>我有一個點子</span></button>
+            <button className={`mode-button${mode === 'res' ? ' active' : ''}`} type="button" aria-pressed={mode === 'res'} onClick={() => setMode('res')}><Boxes aria-hidden="true" /><span>我手上有資源</span></button>
+          </div>
+          <div className="input-box">
+            <textarea aria-label="描述你的點子" placeholder={placeholders[mode]} value={prompt} onChange={event => setPrompt(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) submit(); }} />
+            <div className="input-toolbar">
+              <button className="attachment" type="button" aria-label="附上文件" title="附上文件" onClick={() => fileInput.current?.click()}><Paperclip aria-hidden="true" /></button>
+              <input ref={fileInput} type="file" multiple hidden onChange={event => { setFiles(Array.from(event.target.files || []).map(file => file.name)); event.target.value = ''; }} />
+              <div className="input-meta">
+                {files.length ? files.map(name => <span className="file-chip" key={name}><FileText aria-hidden="true" />{name}<button type="button" aria-label={`移除 ${name}`} onClick={() => setFiles(files.filter(file => file !== name))}><X aria-hidden="true" /></button></span>)
+                  : <span className="input-hint">{mode === 'res' ? '填上現有器材、技能、時間，幫你反推能做的題目' : '寫進期限、預算、申請身分，結果會更準'}</span>}
+              </div>
+              <button className="plan-button" type="button" onClick={submit}><span>開始規劃</span><ArrowRight aria-hidden="true" /></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="home-extras">
+        {gate && <div ref={gateRef} className="home-gate" role="alert">
+          <LockKeyhole aria-hidden="true" />
+          <p><strong>登入後才能使用 AI 拆解計畫。</strong><span>AI 會依你的身分（一般學生／社團）判斷能借的資源（Demo 帳號 <code>test</code>）。</span></p>
+          <button className="member-button primary" type="button" onClick={openLogin}>登入帳號</button>
+        </div>}
+        <div className="home-examples">
+          <span className="home-label">{mode === 'res' ? 'RES /' : 'TRY /'}</span>
+          {examplePrompts[mode].map(example => <button type="button" className="example-chip" key={example.label} onClick={() => setPrompt(example.text)}>{example.label}</button>)}
+        </div>
+        <div className="home-legend" aria-label="資源代表色">
+          <span className="home-label">LEGEND /</span>
+          {(Object.keys(resourceCategories) as ResourceCategory[]).map(key => (
+            <span key={key} className={`legend-item c-${key}`} tabIndex={0} data-tip={resourceDescriptions[key]} title={resourceDescriptions[key]}>
+              <i className="res-dot" aria-hidden="true" />{resourceCategories[key]}
+            </span>
+          ))}
+        </div>
+      </div>
+      <i className="crosshair left-cross" aria-hidden="true" />
+      <footer className="blueprint-footer" aria-label="NCU Innovation Hub">
+        <div className="process-label" aria-hidden="true">IDEA /<br />RESOURCE /<br />COLLABORATION /<br />IMPLEMENTATION /</div>
+        <span className="footer-hatching left-hatching" aria-hidden="true" />
+        <div className="footer-brand"><span className="footer-hatching" aria-hidden="true" /><span>NCU INNOVATION HUB</span></div>
+      </footer>
+    </main>
+  );
+}

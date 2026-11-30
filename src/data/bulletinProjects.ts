@@ -26,6 +26,7 @@ export type OpenProject = ProjectBase & {
   steps: { title: string; done: boolean }[];
   existingResources: string[];
   helpNeeded: string;
+  resourceCounts?: Partial<Record<ResourceCategory, number>>;
 };
 export type ClosedProject = ProjectBase & {
   status: 'closed';
@@ -55,6 +56,7 @@ export const bulletinProjects: BulletinProject[] = [
     steps: [{ title: '確認議題與雙選項互動方式', done: true }, { title: '完成按鈕接線、單區讀取與計票', done: true }, { title: '串接前端票數畫面並檢查連續按壓', done: false }, { title: '確認擺放地點、進行現場測試', done: false }, { title: '完成整合測試與成果展示', done: false }],
     existingResources: ['雙按鈕試作模型', '可讀取按鍵的控制板', '單區計票程式與測試紀錄'],
     helpNeeded: '協助製作即時票數網頁、檢查按鈕去彈跳與接線，並一起尋找合適的展示位置。',
+    resourceCounts: { people: 3, learn: 2, equip: 4, space: 2, award: 1, exp: 2 },
   },
   {
     id: '02', status: 'open', title: '敲擊式互動展板', team: '林小安等 2 人', mine: true,
@@ -67,6 +69,7 @@ export const bulletinProjects: BulletinProject[] = [
     steps: [{ title: '製作單區感測試片', done: true }, { title: '完成單區亮燈程式', done: true }, { title: '檢查線長、接地與觸發門檻', done: false }, { title: '逐區與同時敲擊測試', done: false }, { title: '確認成果展場地並完成安裝', done: false }],
     existingResources: ['壓電感測片與控制板', '單區亮燈程式', '紙板展板與初步接線圖'],
     helpNeeded: '請協助檢查多區感測的線路干擾，陪同完成一次逐區觸發測試，預計約 30 分鐘。',
+    resourceCounts: { people: 5, learn: 8, equip: 6, space: 4, award: 3, exp: 4 },
   },
   {
     id: '03', status: 'open', title: '社團成果展 AR 導覽', team: '攝影社', mine: false,
@@ -79,6 +82,7 @@ export const bulletinProjects: BulletinProject[] = [
     steps: [{ title: '選定展示作品與導覽腳本', done: true }, { title: '完成海報辨識初步測試', done: true }, { title: '建立 Unity 場景與輕量 3D 模型', done: false }, { title: '整理補助需求與申請資料', done: false }, { title: '測試不同手機與現場光線', done: false }],
     existingResources: ['三組作品影像與介紹文字', '初版海報', '社團測試手機與展示規劃'],
     helpNeeded: '協助 Unity 場景整合或製作輕量模型；也歡迎協助整理成果展補助申請資料。',
+    resourceCounts: { people: 2, learn: 5, equip: 1, space: 1, award: 2, exp: 1 },
   },
   {
     id: '04', status: 'open', title: '宿舍二手物交換小站', team: '經濟系小組', mine: false,
@@ -91,6 +95,7 @@ export const bulletinProjects: BulletinProject[] = [
     steps: [{ title: '訂定交換規則與可收物品範圍', done: true }, { title: '製作物品分類與登記草稿', done: true }, { title: '洽詢宿舍區場地與桌椅', done: false }, { title: '完成宣傳圖與社群公告', done: false }, { title: '活動執行、剩餘物處理與紀錄', done: false }],
     existingResources: ['交換活動規則草案', '物品登記表', '兩位籌備成員與宣傳文案初稿'],
     helpNeeded: '一起確認可擺攤的空間、製作社群宣傳素材，或協助活動當日分類與輪班。',
+    resourceCounts: { people: 2, learn: 1, equip: 1, space: 3, award: 0, exp: 2 },
   },
   {
     id: '05', status: 'closed', title: '雙人反應挑戰機', team: '2026 春・電機系',
@@ -135,6 +140,21 @@ export const bulletinProjects: BulletinProject[] = [
       conditions: '適合靜態資訊導覽，須有植物知識審閱者；使用照片、文字及校園空間前應另行確認授權與申請。',
       attachments: ['植物解說網頁模板.zip', '內容審閱清單.pdf', '樣牌尺寸圖.pdf'],
       checkedAt: '2025/11/28', remaining: '示例資源：網頁模板與樣牌尺寸；沒有可下載的真實檔案或可領材料。',
+    },
+  },
+  {
+    id: '08', status: 'closed', title: 'LED 敲擊互動牆', team: '2026 春・光影社',
+    summary: '先測一區，確認穩定再擴到多區；每擴一區就重跑一次測試清單。',
+    tags: [{ category: 'exp', label: '交接卡' }, { category: 'equip', label: '壓電感測片' }, { category: 'space', label: '展覽室試展' }],
+    date: '2026/05', members: 4,
+    outcome: '完成四區敲擊即亮燈的互動牆，於社團成果展展出兩天。',
+    handoff: {
+      used: '系學會器材室控制板 ×2、壓電片 ×8，先用紙板試作單區，穩定後改用椴木板製作四區展板。',
+      challenge: '多區同時敲擊會互相干擾，花了 4 天才找到是感測線太長、未共地造成誤觸發。',
+      improve: '先測一區、確認穩定再擴到多區；每擴一區就重跑一次測試清單，並把線長控制在 30 公分內。',
+      conditions: '適合室內、低電壓的敲擊互動展板；借用器材與展覽場地前請先確認申請身分。',
+      attachments: ['接線圖.pdf', '材料清單.csv', '多區測試紀錄.pdf', '場地申請範例.pdf'],
+      checkedAt: '2026/05/30', remaining: '示例剩料：LED 燈條 ×2（雙人反應挑戰組另留）。僅作 Demo，不代表目前可領取。',
     },
   },
 ];

@@ -5,6 +5,7 @@ export default function Modal({ title, eyebrow, onClose, children, className = '
   title: string; eyebrow: string; onClose: () => void; children: ReactNode; className?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
 
   useEffect(() => {
@@ -13,6 +14,7 @@ export default function Modal({ title, eyebrow, onClose, children, className = '
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     element.showModal();
+    heading.current?.focus({ preventScroll: true });
     return () => {
       element.close();
       document.body.style.overflow = previousOverflow;
@@ -28,7 +30,7 @@ export default function Modal({ title, eyebrow, onClose, children, className = '
         <header className="dialog-header">
           <p className="document-code">{eyebrow}</p>
           <button className="dialog-close" type="button" aria-label="關閉視窗" onClick={onClose}><X size={22} aria-hidden="true" /></button>
-          <h2 id={titleId}>{title}</h2>
+          <h2 ref={heading} id={titleId} tabIndex={-1}>{title}</h2>
         </header>
         {children}
       </div>

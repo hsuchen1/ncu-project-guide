@@ -46,7 +46,7 @@ try {
   await page.getByRole('button', { name: '登入帳號', exact: true }).click();
   await page.mouse.click(5, 5);
   assert.equal(await page.getByRole('dialog').count(), 0);
-  await page.getByRole('button', { name: 'Bulletin Board', exact: true }).click();
+  await page.getByRole('button', { name: '布告欄', exact: true }).click();
   await page.getByRole('button', { name: '登入帳號', exact: true }).click();
   await fillLogin('wrong', 'wrong');
   await page.getByRole('dialog').getByRole('button', { name: '登入', exact: true }).click();
@@ -59,12 +59,14 @@ try {
   await page.getByLabel('密碼', { exact: true }).press('Enter');
   await user().waitFor();
   assert.ok(page.url().endsWith('#bulletin-board'));
-  assert.equal(await page.getByRole('article').count(), 7);
+  assert.equal(await page.getByRole('article').count(), 8);
   assert.equal(await page.evaluate(() => JSON.stringify(localStorage).includes('299792458')), false);
   await page.reload(); await user().waitFor();
   await user().click();
-  await page.getByRole('menuitem', { name: /我的專案/ }).click();
-  assert.equal(await page.getByText('我的專案尚未開放，目前為 Demo 預留入口。').isVisible(), true);
+  await page.getByRole('menuitem', { name: /敲擊式互動展板/ }).click();
+  await page.waitForURL('**/#workbench');
+  await page.getByRole('button', { name: '布告欄', exact: true }).click();
+  await page.waitForURL('**/#bulletin-board');
   await user().click();
   await page.keyboard.press('Escape');
   assert.equal(await user().getAttribute('aria-expanded'), 'false');
@@ -134,7 +136,7 @@ try {
   assert.equal(await page.getByText('updated.student@example.com', { exact: true }).isVisible(), true);
 
   await edit(); await page.getByLabel(/^姓名／暱稱/).fill('未儲存的名字');
-  await confirmNext(() => page.getByRole('button', { name: 'Project Plan', exact: true }).click(), false);
+  await confirmNext(() => page.getByRole('button', { name: '開工', exact: true }).click(), false);
   assert.ok(page.url().endsWith('#profile'));
   await user().click();
   await confirmNext(() => page.getByRole('menuitem', { name: '登出', exact: true }).click(), false);
@@ -142,7 +144,7 @@ try {
   await confirmNext(() => page.getByRole('button', { name: '取消編輯', exact: true }).click(), true);
   assert.equal(await page.getByText('未儲存的名字', { exact: true }).count(), 0);
   await edit(); await page.getByLabel(/^姓名／暱稱/).fill('另一筆未儲存的名字');
-  await confirmNext(() => page.getByRole('button', { name: 'Bulletin Board', exact: true }).click(), true);
+  await confirmNext(() => page.getByRole('button', { name: '布告欄', exact: true }).click(), true);
   await page.waitForURL('**/#bulletin-board');
   await openProfile();
   assert.equal(await profilePage.locator('input').count(), 0);

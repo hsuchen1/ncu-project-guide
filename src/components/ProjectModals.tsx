@@ -1,11 +1,17 @@
-import { Check, FileText } from 'lucide-react';
-import type { ClosedProject, OpenProject } from '../data/bulletinProjects';
+import { Check, FileText, Mail } from 'lucide-react';
+import { useState } from 'react';
+import { resourceCategories, type BulletinProject, type ClosedProject, type OpenProject, type ResourceCategory } from '../data/bulletinProjects';
 import Modal from './Modal';
 import { ApplicationButton, ResourceTags, TodoButton } from './ProjectCard';
 
-export function ProjectDetailModal({ project, pending, onClose, onApply }: {
-  project: OpenProject; pending: boolean; onClose: () => void; onApply: () => void;
+const shortCategoryNames: Record<ResourceCategory, string> = {
+  people: '人才', learn: '學習', equip: '設備', space: '空間', award: '競賽', exp: '經驗',
+};
+
+export function ProjectDetailModal({ project, pending, onClose, onApply, onContact }: {
+  project: OpenProject; pending: boolean; onClose: () => void; onApply: () => void; onContact?: () => void;
 }) {
+  const counts = project.resourceCounts;
   return (
     <Modal title={project.title} eyebrow={`PROJECT PLAN / ${project.id} · DEMO DATA`} onClose={onClose}>
       <p className="dialog-byline">{project.team} {project.mine && <span className="project-mine">我的專案</span>}</p>
@@ -16,19 +22,23 @@ export function ProjectDetailModal({ project, pending, onClose, onApply }: {
       </div>
       <section className="document-section"><h3>目前進度</h3><p>{project.progress}</p></section>
       <section className="document-section"><h3>實作路徑與任務</h3><ol className="project-steps">{project.steps.map((step, index) => <li key={step.title}><span className={`step-marker${step.done ? ' done' : ''}`}>{step.done ? <Check size={14} aria-hidden="true" /> : String(index + 1).padStart(2, '0')}</span><span>{step.title}</span><small>{step.done ? '已完成' : '待完成'}</small></li>)}</ol></section>
+      {counts && <section className="document-section"><h3>資源摘要</h3><div className="resource-tags">{(Object.keys(resourceCategories) as ResourceCategory[]).filter(key => (counts[key] ?? 0) > 0).map(key => <span key={key} className={`resource-tag tag-${key}`}>{shortCategoryNames[key]} {counts[key]}</span>)}</div></section>}
       <div className="document-columns">
         <section className="document-section"><h3>現有資源</h3><ul className="document-list">{project.existingResources.map(resource => <li key={resource}>{resource}</li>)}</ul></section>
         <section className="document-section"><h3>缺少的技能／資源</h3><ResourceTags tags={project.tags} /></section>
       </div>
       <section className="document-section collaboration-section"><h3>需要協助的具體工作</h3><p>{project.helpNeeded}</p><p className="commitment">預計投入：{project.commitment}</p></section>
-      <div className="dialog-actions">{project.mine ? <span className="demo-note">這是你的示範專案，不需要向自己申請。</span> : <ApplicationButton project={project} pending={pending} onApply={onApply} />}<button className="board-button" type="button" onClick={onClose}>返回布告欄</button></div>
+      <div className="dialog-actions">
+        {project.mine ? <span className="demo-note">這是你的示範專案，不需要向自己申請。</span> : <><ApplicationButton project={project} pending={pending} onApply={onApply} />{onContact && <button className="board-button" type="button" onClick={onContact}><Mail aria-hidden="true" />聯絡計畫人</button>}</>}
+        <button className="board-button" type="button" onClick={onClose}>返回布告欄</button>
+      </div>
       <p className="demo-note">所有人物與招募均為 Demo 示例，不代表真實校園招募資訊。</p>
     </Modal>
   );
 }
 
-export function HandoffModal({ project, saved, onClose, onSave }: {
-  project: ClosedProject; saved: boolean; onClose: () => void; onSave: () => void;
+export function HandoffModal({ project, saved, onClose, onSave, onContact, closeLabel = '返回布告欄' }: {
+  project: ClosedProject; saved: boolean; onClose: () => void; onSave: () => void; onContact?: () => void; closeLabel?: string;
 }) {
   const sections = [
     ['實際用了什麼', project.handoff.used],
@@ -45,7 +55,11 @@ export function HandoffModal({ project, saved, onClose, onSave }: {
       <section className="document-section"><h3>資源與剩餘材料</h3><ResourceTags tags={project.tags} /><p>{project.handoff.remaining}</p></section>
       <section className="document-section"><h3>適用條件</h3><p>{project.handoff.conditions}</p><p className="demo-note">示例資源查核日期：{project.handoff.checkedAt}。實際資格、費用與檔期請另向官方確認。</p></section>
       <div className="handoff-license"><span>示意署名：{project.team}</span><span>示意授權：CC BY 4.0 · 可見範圍：公開</span><span>此為展示資料，並非真實團隊的授權聲明。</span></div>
-      <div className="dialog-actions"><TodoButton saved={saved} onSave={onSave} fullLabel /><button className="board-button" type="button" onClick={onClose}>返回布告欄</button></div>
+      <div className="dialog-actions">
+        <TodoButton saved={saved} onSave={onSave} fullLabel />
+        {onContact && <button className="board-button" type="button" onClick={onContact}><Mail aria-hidden="true" />聯絡計畫人</button>}
+        <button className="board-button" type="button" onClick={onClose}>{closeLabel}</button>
+      </div>
       {saved && <p className="demo-note" role="status">已將這份經驗加入我的待辦（模擬），僅保留於本次頁面。</p>}
     </Modal>
   );
@@ -55,7 +69,7 @@ export function JoinApplicationModal({ project, onClose, onSubmit }: {
   project: OpenProject; onClose: () => void; onSubmit: () => void;
 }) {
   return (
-    <Modal title={project.collaboration === 'help' ? '提供協助' : '申請加入'} eyebrow={`APPLICATION / ${project.id} · DEMO ONLY`} onClose={onClose}>
+    <Modal title="申請加入" eyebrow={`APPLICATION / ${project.id} · DEMO ONLY`} onClose={onClose}>
       <p className="application-project">{project.title}<span>{project.team}</span></p>
       <p className="demo-note application-notice">此為前端模擬申請。內容不會傳送至團隊，也不會交換聯絡方式；重新整理後狀態會重設。</p>
       <form className="application-form" onSubmit={event => { event.preventDefault(); onSubmit(); }}>
@@ -63,6 +77,25 @@ export function JoinApplicationModal({ project, onClose, onSubmit }: {
         <label>可投入的時間 <span>必填</span><input name="availability" required maxLength={150} placeholder="例如：每週三晚上 2 小時" /></label>
         <label>自我介紹或補充說明 <span>選填</span><textarea name="introduction" maxLength={1500} rows={3} placeholder="簡單介紹你的相關經驗或想一起嘗試的事" /></label>
         <div className="dialog-actions"><button className="board-button orange" type="submit">確認送出模擬申請</button><button className="board-button" type="button" onClick={onClose}>取消</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+export function ContactModal({ project, onClose, onSubmit }: {
+  project: BulletinProject; onClose: () => void; onSubmit: () => void;
+}) {
+  const defaultMsg = project.status === 'closed'
+    ? `你們好！我們正在做類似的專案，看到「${project.title}」的交接卡很有幫助，想請教你們當時實作與測試的細節（或剩料領取方式），方便聊聊嗎？`
+    : `你們好！我們在布告欄看到「${project.title}」，對這個題目很有興趣，想先了解目前的分工與時程細節。`;
+  const [message, setMessage] = useState(defaultMsg);
+  return (
+    <Modal title="聯絡計畫人" eyebrow={`MESSAGE / ${project.id} · DEMO ONLY`} onClose={onClose}>
+      <p className="application-project">{project.title}<span>{project.team}</span></p>
+      <p className="demo-note application-notice">雙方同意後系統才會交換聯絡方式；此為前端展示流程，不會實際寄出訊息。</p>
+      <form className="application-form" onSubmit={event => { event.preventDefault(); onSubmit(); }}>
+        <label>想問計畫人的內容 <span>必填</span><textarea name="message" required maxLength={1000} rows={4} value={message} onChange={event => setMessage(event.target.value)} /></label>
+        <div className="dialog-actions"><button className="board-button orange" type="submit"><Mail aria-hidden="true" />送出訊息</button><button className="board-button" type="button" onClick={onClose}>取消</button></div>
       </form>
     </Modal>
   );
