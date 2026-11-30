@@ -190,12 +190,30 @@ textarea:focus-visible { outline-offset: -5px; }
 }
 
 /* ---------- Shared resource colours & status marks ---------- */
-.c-people { --c: var(--people); --soft: var(--people-soft); }
-.c-learn { --c: var(--learn); --soft: var(--learn-soft); }
-.c-equip { --c: var(--equip); --soft: var(--equip-soft); }
-.c-space { --c: var(--space); --soft: var(--space-soft); }
-.c-award { --c: var(--award); --soft: var(--award-soft); }
-.c-exp { --c: var(--exp); --soft: var(--exp-soft); }
+.c-people {
+  --c: var(--people); --soft: var(--people-soft);
+  --res-tint: #f6ddd6; --res-accent: #834a40;
+}
+.c-learn {
+  --c: var(--learn); --soft: var(--learn-soft);
+  --res-tint: #dce8f6; --res-accent: #3f6088;
+}
+.c-equip {
+  --c: var(--equip); --soft: var(--equip-soft);
+  --res-tint: #f4e7bf; --res-accent: #765820;
+}
+.c-space {
+  --c: var(--space); --soft: var(--space-soft);
+  --res-tint: #dcecd9; --res-accent: #416249;
+}
+.c-award {
+  --c: var(--award); --soft: var(--award-soft);
+  --res-tint: #e7ddf4; --res-accent: #634e80;
+}
+.c-exp {
+  --c: var(--exp); --soft: var(--exp-soft);
+  --res-tint: #d9dfe1; --res-accent: #454f57;
+}
 .res-dot { display: inline-block; flex-shrink: 0; width: 10px; height: 10px; background: var(--c); transform: skewX(-12deg); }
 .res-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 1.6; padding: 2px 8px; background: var(--soft); border-left: 3px solid var(--c); color: var(--ink); }
 /* Status uses black/white/line patterns so it never competes with resource colours. */

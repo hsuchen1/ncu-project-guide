@@ -272,10 +272,36 @@
 .idea-acts { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- Workbench Layout ---------- */
-.wb-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
-.wb-layout.dock-off { grid-template-columns: minmax(0, 1fr); }
+.wb-page--workbench {
+  --card: #fff;
+  --dock-surface: #f5f5f5;
+  --dock-rule: #d9d9d9;
+  background-color: #eae4db;
+  background-image:
+    linear-gradient(#555b6010 1px, transparent 1px),
+    linear-gradient(90deg, #555b6010 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.wb-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
 .wb-layout.dock-off .wb-dock { display: none; }
 .wb-main { min-width: 0; }
+.wb-main .bp-card { filter: drop-shadow(0 2px 3px #30271d18); }
+
+@media (width > 1040px) {
+  /* Keep the global header above the sidebar so the composer stays in view. */
+  .site-shell:has(> .wb-page--workbench:not([hidden])) > .header {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    background: var(--paper);
+  }
+  .wb-page--workbench:has(.wb-layout:not(.dock-off)) { padding-block: 0; }
+  .wb-page--workbench > .wb-container:has(.wb-layout:not(.dock-off)) { width: 100%; max-width: none; }
+  .wb-layout:not(.dock-off) { grid-template-columns: minmax(0, 1fr) clamp(320px, 29%, 450px); gap: 0; }
+  .wb-layout:not(.dock-off) .wb-main { padding: 32px clamp(22px, 3vw, 56px) 80px; }
+  /* The workflow stepper sits above the full-bleed layout; align it with the main column. */
+  .wb-page--workbench > .wb-container:has(.wb-layout:not(.dock-off)) > .wb-stepper { margin: 0; padding: 20px clamp(22px, 3vw, 56px) 14px; }
+}
 
 /* Today Card */
 .wb-today { margin-bottom: 20px; }
@@ -329,7 +355,6 @@
 .wb-compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .wb-approach .bp-card-body { padding: 15px 18px; gap: 8px; }
 .wb-approach.is-active::before { background: var(--orange); }
-.wb-approach.is-active { filter: drop-shadow(3px 3px 0 #ff730824); }
 .wb-approach-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 10px; }
 .wb-approach h3 { margin: 0; font: 800 17px/1.3 var(--font-sans); }
 .wb-approach-sum { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
@@ -402,19 +427,21 @@
 /* Resource Grid: 2 columns beside AI dock for comfortable reading, 3 columns when dock is collapsed */
 .wb-res-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .wb-layout.dock-off .wb-res-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.wb-res { transition: opacity .2s ease, filter .2s ease; }
+.wb-res {
+  --res-rule: color-mix(in srgb, var(--res-accent) 36%, var(--res-tint));
+  transition: opacity .2s ease, filter .2s ease;
+}
 .wb-res.wide { grid-column: span 2; }
 .wb-res.dim { opacity: .28; filter: grayscale(.8); }
 .wb-res.is-flash::before { background: var(--orange); }
 .wb-res.is-flash { filter: drop-shadow(0 0 0 var(--orange)) drop-shadow(4px 4px 0 #ff730840); }
-.wb-res .bp-card-body { border-bottom: 3px solid var(--c); }
 .wb-res-head {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 12px 16px;
-  background: var(--soft);
-  border-bottom: 1px solid var(--rule);
+  background: var(--res-tint);
+  border-bottom: 1px solid var(--res-rule);
   margin: 1px 1px 0;
   clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 0 100%);
 }
@@ -422,21 +449,22 @@
   width: 32px;
   height: 32px;
   border-radius: 4px;
-  background: var(--c);
-  color: #fff;
+  background: color-mix(in srgb, var(--res-accent) 14%, var(--res-tint));
+  border: 1px solid var(--res-rule);
+  color: var(--res-accent);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 .wb-res-ico svg { width: 17px; height: 17px; }
 .wb-res-head h3 { font: 800 16.5px/1.25 var(--font-sans); margin: 0; }
-.wb-res-head small { display: block; font-size: 11.5px; color: var(--muted); }
+.wb-res-head small { display: block; font-size: 11.5px; color: var(--res-accent); }
 .wb-res-flag { margin-left: auto; }
 .wb-res-code {
   margin-left: auto;
   padding-right: 8px;
   font: 700 11px/1 var(--font-mono);
-  color: var(--muted);
+  color: var(--res-accent);
   white-space: nowrap;
 }
 .wb-res-flag + .wb-res-code { margin-left: 4px; }
@@ -447,11 +475,24 @@
 .wb-item-title { font-weight: 750; font-size: 14.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .wb-item-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
 .wb-item-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.wb-res .wb-btn.res:not(:disabled) {
+  background: color-mix(in srgb, var(--res-tint) 58%, white);
+  border-color: var(--res-accent);
+  color: var(--res-accent);
+}
+.wb-res .wb-btn.res:not(:disabled):hover { background: var(--res-tint); filter: none; }
 .wb-ident { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .wb-seg { display: inline-flex; border: 1.3px solid var(--ink); border-radius: 3px; overflow: hidden; }
 .wb-seg button { border: 0; background: var(--paper); color: var(--ink); padding: 3px 10px; font-size: 12px; font-weight: 600; }
 .wb-seg button.on { background: var(--ink); color: var(--paper); }
-.wb-next { margin-top: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.55; background: var(--soft); border-left: 3px solid var(--c); }
+.wb-next {
+  margin-top: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  background: color-mix(in srgb, var(--res-tint) 46%, white);
+  border-left: 3px solid var(--res-rule);
+}
 
 /* Inline Drafts */
 .wb-draft { margin-top: 10px; padding: 12px; background: var(--paper); border: 1px solid #c5bbae; border-radius: 4px; }
@@ -476,49 +517,63 @@
 .wb-draft-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
 .wb-res-foot {
-  margin-top: auto;
+  margin: auto 1px 1px;
   padding: 8px 16px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 12.5px;
   color: var(--muted);
-  border-top: 1px solid #ece5d8;
+  border-top: 1px solid var(--res-rule);
+  border-radius: 0 0 3px 3px;
+  background: color-mix(in srgb, var(--res-tint) 42%, white);
 }
 .wb-res-foot button {
   border: 0;
   background: transparent;
   padding: 2px 4px;
-  color: var(--c);
+  color: var(--res-accent);
   font-weight: 700;
   font-size: 12.5px;
 }
+.wb-res-foot button:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* AI Dock */
-.wb-dock { position: sticky; top: 20px; height: calc(100svh - 40px); max-height: 820px; }
-.wb-dock .bp-card-body { height: 100%; overflow: hidden; }
+.wb-dock {
+  min-width: 0;
+  height: min(500px, 85dvh);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--dock-surface);
+}
+.wb-dock-body { display: flex; flex-direction: column; height: 100%; }
 .wb-dock-head {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+  color: #fff;
 }
 .wb-dock-head svg { width: 17px; height: 17px; color: var(--orange); }
 .wb-dock-head h2 { font: 800 16.5px/1.3 var(--font-sans); margin: 0; }
-.wb-dock-head .wb-btn { margin-left: auto; margin-right: 10px; }
+.wb-dock-head .wb-btn { margin-left: auto; color: #fff; }
+.wb-dock-head .wb-btn:hover { background: #ffffff1a; color: #fff; }
 .wb-msgs {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.wb-msg { max-width: 92%; padding: 9px 12px; border-radius: 4px; font-size: 13.5px; line-height: 1.6; }
-.wb-msg.ai { align-self: flex-start; background: var(--paper); border: 1px solid #cfc6ba; border-left: 3px solid var(--orange); }
-.wb-msg.me { align-self: flex-end; background: var(--ink); color: var(--paper); }
+.wb-msg { max-width: 92%; padding: 9px 12px; border-radius: 4px; font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.wb-msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--dock-rule); border-left: 3px solid var(--orange); }
+.wb-msg.me { align-self: flex-end; background: var(--ink); color: #fff; }
 .wb-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .wb-opts button {
   border: 1.3px solid var(--ink);
@@ -534,14 +589,14 @@
 .wb-opts.used button:hover { background: var(--card); color: var(--ink); }
 .wb-quick-prompts {
   display: flex;
+  flex-shrink: 0;
   gap: 6px;
   flex-wrap: wrap;
   padding: 8px 12px 6px;
-  border-top: 1px dashed var(--rule);
-  background: var(--paper);
+  border-top: 1px solid var(--dock-rule);
 }
 .wb-quick-prompts button {
-  border: 1px solid #b5ab9e;
+  border: 1px solid #b5b5b5;
   border-radius: 3px;
   background: var(--card);
   color: var(--ink);
@@ -549,26 +604,36 @@
   font-size: 11.5px;
   font-weight: 550;
 }
-.wb-quick-prompts button:hover { border-color: var(--ink); background: #eee5d8; filter: none; }
+.wb-quick-prompts button:hover { border-color: var(--ink); background: #eee; filter: none; }
 .wb-dock-in {
-  border-top: 1px solid var(--rule);
-  padding: 10px 12px;
+  flex-shrink: 0;
+  padding: 8px 12px 14px;
   display: flex;
   gap: 8px;
   align-items: flex-end;
-  background: var(--paper);
 }
+.wb-dock-in .wb-btn { min-height: 44px; }
 .wb-dock-in textarea {
   flex: 1;
   min-width: 0;
   height: 44px;
   padding: 8px 10px;
-  border: 1px solid #a1988b;
+  border: 1px solid #aaa;
   border-radius: 3px;
   background: #fff;
   color: var(--ink);
   font: 13.5px/1.45 var(--font-sans);
   resize: none;
+}
+@media (width > 1040px) {
+  .wb-dock {
+    --header-height: max(74px, 105 * var(--u));
+    position: sticky;
+    top: var(--header-height);
+    height: calc(100dvh - var(--header-height));
+    border-width: 0 0 0 2px;
+    border-radius: 0;
+  }
 }
 .wb-fab {
   position: fixed;
@@ -586,8 +651,6 @@
   .wb-layout.dock-off .wb-res-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 1040px) {
-  .wb-layout { grid-template-columns: minmax(0, 1fr); }
-  .wb-dock { position: static; height: 500px; }
   .pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {

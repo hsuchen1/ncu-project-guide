@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Check, ListChecks, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, ListChecks, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Page } from '../components/Header';
 import WorkflowStepper from '../components/WorkflowStepper';
 import { answer, requirementChoices, type Field } from '../data/exploration';
@@ -18,6 +18,8 @@ const goalFields: Field[] = ['goal', 'scene', 'outcome', 'must'];
 const conditionFields: Field[] = ['deadline', 'budget', 'operation', 'venue', 'risk'];
 const allFields: Field[] = [...goalFields, ...conditionFields];
 const customOption = '__other__';
+// Show the first few carried-over resources; the rest stay one click away.
+const RESOURCE_PREVIEW = 6;
 
 function RequirementField({ label, value, choices, confirmed, onChange }: {
   label: string; value: string; choices: string[]; confirmed: boolean; onChange: (value: string) => void;
@@ -63,6 +65,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   const { state, update, confirm, reset } = useExploration();
   const { setProjectTitle, startPlan, plan } = useDemo();
   const { notify, signedIn } = useAuth();
+  const [showAllResources, setShowAllResources] = useState(false);
   const draft = state.draft;
 
   if (hidden) return null;
@@ -75,6 +78,8 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
     const val = draft.answers[key] || '';
     return !!val.trim() && val !== '待確認' && val !== '尚未確定';
   }).length;
+
+  const visibleResources = showAllResources ? draft.resources : draft.resources.slice(0, RESOURCE_PREVIEW);
 
   const toggleResource = (label: string) => {
     update({
@@ -97,7 +102,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   };
 
   return (
-    <main className="wb-page">
+    <main className="wb-page wb-page--explore">
       <div className="wb-container explore">
         <WorkflowStepper current="explore" onNavigate={onNavigate} />
         <header className="wb-head">
@@ -106,9 +111,6 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
             <h1 className="wb-title">先找到方向，<span>再開工</span>。</h1>
             <p className="wb-sub">勾選已確定的目標與條件，未決定的留在「待確認」，儲存後直接帶入工作台。</p>
           </div>
-          <span className="explore-progress" aria-live="polite">
-            <Sparkles aria-hidden="true" />已決定 <strong>{filledCount} / {allFields.length}</strong> 項
-          </span>
         </header>
 
         <section className="explore-card explore-idea" aria-labelledby="explore-idea-heading">
@@ -120,7 +122,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
             <div className="explore-resources">
               <span className="explore-res-label">已帶入資源與技能（點選可暫時排除）：</span>
               <div className="explore-res-list">
-                {draft.resources.map(resource => (
+                {visibleResources.map(resource => (
                   <button
                     key={resource.label}
                     type="button"
@@ -133,6 +135,11 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
                     <small>{resource.source === '個人檔案帶入' ? '個人檔案' : '輸入'}</small>
                   </button>
                 ))}
+                {draft.resources.length > RESOURCE_PREVIEW && (
+                  <button type="button" className="explore-res-more" aria-expanded={showAllResources} onClick={() => setShowAllResources(!showAllResources)}>
+                    {showAllResources ? <>收合<ChevronUp aria-hidden="true" /></> : <>顯示全部 {draft.resources.length} 項<ChevronDown aria-hidden="true" /></>}
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -151,14 +158,18 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
         </div>
 
         <div className="explore-footer-bar">
-          <div className="explore-actions">
-            <button className="wb-btn primary explore-continue" onClick={saveDirection}>儲存方向</button>
-          </div>
+          <span className="explore-progress" aria-live="polite">
+            <Sparkles aria-hidden="true" />已決定 <strong>{filledCount} / {allFields.length}</strong> 項
+            <span className="explore-progress-bar" aria-hidden="true"><i style={{ width: `${(filledCount / allFields.length) * 100}%` }} /></span>
+          </span>
           <button className="wb-btn ghost explore-reset" onClick={() => {
             if (!window.confirm('重設本次探索？個人檔案、布告欄與其他專案資料會保留。')) return;
             reset();
             onNavigate('project-plan');
           }}><RotateCcw aria-hidden="true" />重設本次探索</button>
+          <div className="explore-actions">
+            <button className="wb-btn primary explore-continue" onClick={saveDirection}>儲存方向</button>
+          </div>
         </div>
       </div>
     </main>
