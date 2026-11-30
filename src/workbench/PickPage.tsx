@@ -2,14 +2,21 @@ import { ArrowRight, HelpCircle, MessageSquare, Paperclip, PencilLine, X } from 
 import { useAuth } from '../auth/AuthContext';
 import { haveChips, ideas } from '../data/workbench';
 import { useDemo } from '../state/DemoContext';
+import { useExploration } from '../state/ExplorationContext';
+import { createRequirement } from '../data/exploration';
 import type { Page } from '../components/Header';
 import LockedPanel from './LockedPanel';
 import './workbench.css';
 
 export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
-  const { signedIn, notify } = useAuth();
+  const { signedIn, notify, profile } = useAuth();
   const { setProjectTitle, plan, askAi } = useDemo();
-  const choose = (title: string) => { setProjectTitle(title); onNavigate('workbench'); notify(`已帶入「${title}」的任務計畫`); };
+  const { update } = useExploration();
+  const choose = (title: string) => {
+    update(createRequirement(plan.prompt, profile, title));
+    onNavigate('explore');
+    notify(`已選擇「${title}」，請先確認方向`);
+  };
   return (
     <main className="wb-page" hidden={hidden} aria-labelledby="pick-title">
       <div className="wb-container">
@@ -18,7 +25,7 @@ export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNa
             <div>
               <p className="wb-eyebrow"><span aria-hidden="true">//</span> NCU / IDEA PICKER</p>
               <h1 id="pick-title" className="wb-title">用你手上的東西，<span>可以做這些</span></h1>
-              <p className="wb-sub">AI 依你的材料、技能和兩週時間提出 3 個題目。選一題，就帶入同一份任務計畫。</p>
+              <p className="wb-sub">AI 依你的材料、技能和兩週時間提出 3 個題目。選一題，就能進一步探索與確認需求。</p>
               {plan.prompt && <p className="pick-prompt"><span>你的輸入</span>{plan.prompt}</p>}
               <div className="wb-chips">
                 {haveChips.map(chip => <span className="wb-chip" key={chip}>{chip}</span>)}
@@ -52,7 +59,7 @@ export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNa
                   ))}
                 </div>
                 <div className="idea-acts">
-                  <button type="button" className="wb-btn accent" onClick={() => choose(idea.title)}>選這題・帶入計畫<ArrowRight aria-hidden="true" /></button>
+                  <button type="button" className="wb-btn accent" onClick={() => choose(idea.title)}>選這題・確認方向<ArrowRight aria-hidden="true" /></button>
                   <button type="button" className="wb-btn" onClick={() => { setProjectTitle(idea.title); askAi(`想先聊聊「${idea.title}」嗎？我可以說明最小成果怎麼驗收、還缺的「${idea.gap.text}」要先找誰確認。`); onNavigate('workbench'); }}><MessageSquare aria-hidden="true" />問 AI</button>
                 </div>
               </div>

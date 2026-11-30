@@ -7,11 +7,13 @@ import ProfilePage from './profile/ProfilePage';
 import HomePage from './home/HomePage';
 import PickPage from './workbench/PickPage';
 import Workbench from './workbench/Workbench';
+import Exploration from './exploration/Exploration';
 
 const pageFromHash = (): Page => {
   switch (window.location.hash) {
     case '#profile': return 'profile';
     case '#bulletin-board': return 'bulletin-board';
+    case '#explore': return 'explore';
     case '#pick': return 'pick';
     case '#workbench': return 'workbench';
     default: return 'project-plan';
@@ -48,10 +50,11 @@ export default function App() {
       <Header page={page} onNavigate={navigate} onLogout={() => {
         if (!allowLeave()) return;
         dirty.current = false; logout();
-        if (page === 'profile' || page === 'pick' || page === 'workbench') window.location.hash = 'project-plan';
+        if (page === 'profile' || page === 'pick' || page === 'explore' || page === 'workbench') window.location.hash = 'project-plan';
       }} />
       <HomePage hidden={page !== 'project-plan'} onNavigate={navigate} />
       <PickPage hidden={page !== 'pick'} onNavigate={navigate} />
+      <Exploration hidden={page !== 'explore'} onNavigate={navigate} />
       <Workbench hidden={page !== 'workbench'} />
       <BulletinBoard hidden={page !== 'bulletin-board'} />
       <ProfilePage hidden={page !== 'profile'} onDirtyChange={onDirtyChange} />

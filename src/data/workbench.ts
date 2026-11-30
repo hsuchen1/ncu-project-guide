@@ -1,3 +1,4 @@
+import { PANEL_EXAMPLE } from './exploration';
 import type { Page } from '../components/Header';
 import type { ResourceCategory } from './bulletinProjects';
 
@@ -32,7 +33,8 @@ export const myProjects: { title: string; category: ResourceCategory; state: str
 
 export const examplePrompts = {
   idea: [
-    { label: '兩週做互動展板', text: '兩週內做一塊敲了會亮的互動展板，預算 1,500 元，社團成果展要用' },
+    { label: '模糊點子：機械手臂', text: '我想做一個機械手臂。' },
+    { label: '兩週做互動展板', text: PANEL_EXAMPLE },
     { label: '校園議題投票台', text: '想辦一場校園議題投票活動，讓同學按按鈕投票，即時看到結果' },
     { label: '黑客松找隊友和場地', text: '參加黑客松，需要找一位會做前端的隊友和可以通宵的場地' },
   ],

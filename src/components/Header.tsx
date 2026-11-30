@@ -5,8 +5,8 @@ import UserMenu from '../auth/UserMenu';
 import { notifications } from '../data/workbench';
 import { useDemo } from '../state/DemoContext';
 
-export type Page = 'project-plan' | 'pick' | 'workbench' | 'bulletin-board' | 'profile';
-export const planPages: Page[] = ['project-plan', 'pick', 'workbench'];
+export type Page = 'project-plan' | 'explore' | 'pick' | 'workbench' | 'bulletin-board' | 'profile';
+export const planPages: Page[] = ['project-plan', 'explore', 'pick', 'workbench'];
 
 function NotificationMenu({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const { signedIn } = useAuth();

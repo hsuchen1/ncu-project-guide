@@ -1,0 +1,55 @@
+﻿import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+page.setDefaultTimeout(10000);
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+const base = process.argv[2] || 'http://127.0.0.1:5173/';
+const main = () => page.locator('main:visible');
+const click = name => main().getByRole('button', { name, exact: true }).click();
+try {
+  await page.goto(base);
+  await page.getByRole('button', { name: '登入帳號', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('帳號', { exact: true }).fill('test');
+  await dialog.getByLabel('密碼', { exact: true }).fill('299792458');
+  await dialog.getByRole('button', { name: '登入', exact: true }).click();
+  await dialog.waitFor({ state: 'detached' });
+  await click('模糊點子：機械手臂'); await click('開始規劃');
+  await page.waitForURL('**/#explore');
+  assert.match(await main().locator('h1').innerText(), /先找到方向/);
+  await click('還不確定，幫我比較方向');
+  assert.equal(await main().locator('.direction-option').count(), 3);
+  await main().locator('.direction-option').first().getByRole('button').click();
+  for (let i = 0; i < 12; i++) {
+    const options = main().locator('.explore-dialog .explore-options button');
+    if (!await options.count()) break;
+    await options.first().click();
+  }
+  await click('儲存方向草稿');
+  assert.ok(page.url().endsWith('#explore'));
+  await click('體驗互動展板完整流程');
+  await click('尚未安排');
+  await click('確認方向，生成實作路徑');
+  await page.locator('#wb-title').waitFor();
+  assert.match(await page.locator('#wb-title').innerText(), /互動展板/);
+  assert.equal(await main().locator('.wb-res').count(), 6);
+  await page.getByRole('button', { name: '開工', exact: true }).click();
+  await click('我手上有資源'); await click('控制板＋兩顆按鈕＋筆電'); await click('開始規劃');
+  await main().locator('.idea').first().getByRole('button', { name: /選這題/ }).click();
+  await page.waitForURL('**/#explore');
+  await page.locator('main:visible .explore-outline').waitFor();
+  assert.match(await main().getByLabel('專案名稱', { exact: true }).inputValue(), /校園議題投票台/);
+  assert.match(await main().innerText(), /控制板/);
+  await click('儲存方向草稿');
+  assert.ok(page.url().endsWith('#explore'));
+  await page.goto(base + '#explore');
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const profile = await page.evaluate(() => localStorage.getItem('ncu.demo.profile.v1'));
+  page.once('dialog', d => d.accept()); await click('重設本次探索');
+  assert.equal(await page.evaluate(() => localStorage.getItem('ncu.demo.profile.v1')), profile);
+  assert.deepEqual(errors, []);
+  console.log('PASS: exploration and comparison, unsupported directions stay in exploration, explicit panel sample switch, resource selection, mobile and isolated reset.');
+} finally { await browser.close(); }
