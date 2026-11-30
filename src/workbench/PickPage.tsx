@@ -5,6 +5,7 @@ import { useDemo } from '../state/DemoContext';
 import { useExploration } from '../state/ExplorationContext';
 import { createRequirement } from '../data/exploration';
 import type { Page } from '../components/Header';
+import WorkflowStepper from '../components/WorkflowStepper';
 import LockedPanel from './LockedPanel';
 import './workbench.css';
 
@@ -21,6 +22,7 @@ export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNa
     <main className="wb-page" hidden={hidden} aria-labelledby="pick-title">
       <div className="wb-container">
         {!signedIn ? <LockedPanel /> : <>
+          <WorkflowStepper current="pick" onNavigate={onNavigate} />
           <div className="wb-head">
             <div>
               <p className="wb-eyebrow"><span aria-hidden="true">//</span> NCU / IDEA PICKER</p>

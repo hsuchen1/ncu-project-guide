@@ -55,7 +55,7 @@ export default function App() {
       <HomePage hidden={page !== 'project-plan'} onNavigate={navigate} />
       <PickPage hidden={page !== 'pick'} onNavigate={navigate} />
       <Exploration hidden={page !== 'explore'} onNavigate={navigate} />
-      <Workbench hidden={page !== 'workbench'} />
+      <Workbench hidden={page !== 'workbench'} onNavigate={navigate} />
       <BulletinBoard hidden={page !== 'bulletin-board'} />
       <ProfilePage hidden={page !== 'profile'} onDirtyChange={onDirtyChange} />
       {loginOpen && <LoginModal />}

@@ -11,8 +11,15 @@
 .home-extras { position: relative; z-index: 2; margin: calc(26 * var(--u)) 0 0 calc(138 * var(--u)); width: calc(1052 * var(--u)); display: grid; gap: 14px; }
 .home-label { font: 700 12px/1.5 var(--font-mono); letter-spacing: .06em; color: var(--muted); margin-right: 4px; white-space: nowrap; }
 .home-examples, .home-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
-.example-chip { border: 1px solid var(--line); background: var(--card); border-radius: 4px; padding: 6px 14px; font-size: 14px; font-weight: 550; box-shadow: 2px 2px 0 #25252514; }
+.example-chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--card); border-radius: 4px; padding: 6px 14px; font-size: 14px; font-weight: 550; box-shadow: 2px 2px 0 #25252514; }
+.example-chip svg { width: 14px; height: 14px; }
 .example-chip:hover { background: var(--ink); color: var(--paper); filter: none; }
+.example-chip.is-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.example-chip.is-primary:hover { background: var(--orange); border-color: var(--orange); color: #fff; }
+.home-resume { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--orange); box-shadow: 2px 2px 0 #25252514; }
+.home-resume-title { font-size: 14px; color: var(--muted); }
+.home-resume-title strong { color: var(--ink); }
+.home-resume-acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .home-legend { padding-top: 12px; border-top: 1px dashed var(--rule); font-size: 13.5px; gap: 8px 18px; }
 .legend-item { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 2px 4px; border-radius: 3px; cursor: help; }
 .legend-item:hover, .legend-item:focus-visible { background: var(--soft); outline: none; }

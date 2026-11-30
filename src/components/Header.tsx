@@ -56,10 +56,10 @@ export default function Header({ page, onNavigate, onLogout }: { page: Page; onN
   const planSelected = planPages.includes(page);
   return (
     <header className="header">
-      <div className="brand" aria-label="中大開工指南 NCU Innovation Hub">
+      <button type="button" className="brand" aria-label="中大開工指南 NCU Innovation Hub，回到首頁" onClick={() => onNavigate('project-plan')}>
         <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
         <div><div className="brand-name">中大開工指南</div><div className="brand-english">NCU Innovation Hub</div></div>
-      </div>
+      </button>
       <span className="header-slash" aria-hidden="true" />
       <nav className="navigation" aria-label="主要導覽">
         <button className={`nav-item${planSelected ? ' selected' : ''}`} type="button" aria-current={planSelected ? 'page' : undefined} onClick={() => onNavigate('project-plan')}><Sparkles aria-hidden="true" /><span>開工</span></button>

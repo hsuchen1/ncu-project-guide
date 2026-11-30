@@ -14,8 +14,8 @@ type Mode = 'idea' | 'res';
 
 export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const { signedIn, openLogin, profile } = useAuth();
-  const { startPlan } = useDemo();
-  const { update } = useExploration();
+  const { startPlan, projectTitle, plan } = useDemo();
+  const { state: exploreState, update } = useExploration();
   const [mode, setMode] = useState<Mode>('idea');
   const [prompt, setPrompt] = useState('');
   const [files, setFiles] = useState<string[]>([]);
@@ -81,6 +81,16 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
           <p><strong>登入後才能使用 AI 拆解計畫。</strong><span>AI 會依你的身分（一般學生／社團）判斷能借的資源（Demo 帳號 <code>test</code>）。</span></p>
           <button className="member-button primary" type="button" onClick={openLogin}>登入帳號</button>
         </div>}
+        {signedIn && (exploreState.draft || exploreState.confirmed || plan.version > 0) && (
+          <div className="home-resume">
+            <span className="home-label">RESUME /</span>
+            <span className="home-resume-title">繼續上次專案：<strong>{exploreState.draft?.title || projectTitle}</strong></span>
+            <div className="home-resume-acts">
+              {exploreState.draft && <button type="button" className="example-chip" onClick={() => onNavigate('explore')}>確認方向</button>}
+              <button type="button" className="example-chip is-primary" onClick={() => onNavigate('workbench')}>前往工作台<ArrowRight aria-hidden="true" /></button>
+            </div>
+          </div>
+        )}
         <div className="home-examples">
           <span className="home-label">{mode === 'res' ? 'RES /' : 'TRY /'}</span>
           {examplePrompts[mode].map(example => <button type="button" className="example-chip" key={example.label} onClick={() => setPrompt(example.text)}>{example.label}</button>)}
