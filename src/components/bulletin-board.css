@@ -142,7 +142,7 @@
   .project-card h2 { font-size: 22px; }
   .board-footer { flex-wrap: wrap; gap: 8px; font-size: 10px; }
   .board-footer > span:last-child { margin-left: auto; }
-  .board-head::after { content: 'DEMO DATA'; font: 700 9px/1.5 var(--font-mono); position: absolute; right: 18px; margin-top: -12px; color: #777067; }
+  .board-head::after { content: 'PROJECT ARCHIVE'; font: 700 9px/1.5 var(--font-mono); position: absolute; right: 18px; margin-top: -12px; color: #777067; }
   .board-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 28px); }
   .dialog-document { padding: 23px 20px; }
   .dialog-header h2 { font-size: 24px; }

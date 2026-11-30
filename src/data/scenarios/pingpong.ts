@@ -34,14 +34,14 @@ export const pingpong: Scenario = {
     ] },
   ],
   chat: [
-    { pattern: /三個月|3\s*個月|半年|縮短|期限/, question: 'crunch', reply: '如果期限縮成三個月：我會先做單輪發球機當交付成果，外殼沿用現成球匣，營隊改成 1 小時體驗攤位；完整營隊若仍必要，就列為阻礙。\n（Demo 回覆）' },
-    { pattern: /預算|省錢|花費|便宜/, effect: 'fast', reply: '若要把預算壓在 **NT$15,000 內**：採「方案 A：先做單輪原型」，鋁擠型與無刷馬達先領前組剩料（NT$0），零件問機械系 3D 列印實驗室能否使用（費用待查），自購馬達驅動與電源約 **NT$9,800**（示範估價）。115-2 的 ideaNCU 創意社群補助每案 NT$6,000–10,000，可再補材料費。' },
+    { pattern: /三個月|3\s*個月|半年|縮短|期限/, question: 'crunch', reply: '如果期限縮成三個月：我會先做單輪發球機當交付成果，外殼沿用現成球匣，營隊改成 1 小時體驗攤位；完整營隊若仍必要，就列為阻礙。' },
+    { pattern: /預算|省錢|花費|便宜/, effect: 'fast', reply: '若要把預算壓在 **NT$15,000 內**：採「方案 A：先做單輪原型」，鋁擠型與無刷馬達先領前組剩料（NT$0），零件問機械系 3D 列印實驗室能否使用（費用待查），自購馬達驅動與電源約 **NT$9,800**（概估）。115-2 的 ideaNCU 創意社群補助每案 NT$6,000–10,000，可再補材料費。' },
     { pattern: /學|課|基礎|教材/, reply: '學習資源已照用到的時間排好（課程來自 115-1 課程查詢系統）：\n**第 1 月**讀機構入門，問機器人研究社社課（焊接、機構設計、3D 列印）能否旁聽；**機構階段**對照機械系「機構學」ME2035；**控制階段**對照「自動控制 I」ME4061。本學期已過半，正式修課要等 115-2 公告。' },
     { pattern: /信|mail|老師|請教/i, effect: 'mail', reply: '我幫你打開了「人才與合作」格裡寫給張賢廷老師（機械系・機電整合）的詢問信，可以改成更正式或更短再複製。' },
   ],
   quickPrompts: ['期限縮成 3 個月會怎樣？', '怎麼把預算壓到 15,000 內？', '我要先學哪些課？'],
   crunch: {
-    toggle: '模擬縮成 3 個月', chip: '期限 3 個月（急件重排）',
+    toggle: '若縮成 3 個月', chip: '期限 3 個月（急件重排）',
     nodeNotes: { mech: '改單輪 ✎', shell: '沿用現成球匣 ✎', camp: '改體驗攤位 ✎' },
     aiOn: '已切換為 **3 個月急件重排**：機構改做單輪發球、外殼沿用現成球匣，營隊改成 1 小時體驗攤位；若完整營隊仍是必要條件，空間格保留「營隊場地與時段未確認」阻礙。',
     aiOff: '已還原為 **一年計畫**，恢復雙階段機構與 2027/10 正式營隊。',
@@ -86,7 +86,7 @@ export const pingpong: Scenario = {
     groupKey: 'people', itemId: 'advisor', sentLabel: '11/27 已寄出・伊泰龍 老師（機械系）',
     sent: '伊老師您好，我們想在一年內做一台可以操作的桌球發球機，並在 2027 年 10 月辦桌球營隊。看到老師在 iTeacher 的專長有平行機構，也開設機構學與機器人學。我們對機構、電路和控制都還不熟，想請問老師是否願意擔任 ideaNCU 創意社群的指導老師？若方便，希望每月約 30 分鐘討論進度。',
     sample: '同學好，我可以擔任指導老師。週四（12/3）15:00 到工程二館研究室談 20 分鐘，建議先看兩輪式發球機構，並帶一份預算表來。下學期 ideaNCU 創意社群申請書我可以簽名。',
-    status: ['ok', '願意指導'], meta: '機械系｜範例回覆（模擬）：12/3（四）15:00 工程二館・可簽 ideaNCU 申請',
+    status: ['ok', '願意指導'], meta: '機械系｜12/3（四）15:00 工程二館・可簽 ideaNCU 申請',
     ai: '我從回覆擷取到：**伊老師願意指導、12/3（四）15:00 工程二館面談、可簽 ideaNCU 創意社群申請**。\n已把「伊泰龍 老師」改為願意指導，今天的第一步換成「12/3 帶預算表找老師」，補助申請排進 115-2 學期初。',
     pendingFlag: '1 件等回覆',
     today: { title: '12/3（四）15:00 帶預算表到工程二館找伊老師', note: '面談後就能準備 115-2 ideaNCU 申請；先看兩輪式發球機構再去' },
@@ -121,13 +121,28 @@ export const pingpong: Scenario = {
     quote: { subject: '詢問直流馬達與驅動板報價', body: '您好，想詢問 12V 直流馬達（約 3000 RPM）×2 與雙路馬達驅動板 ×1 是否有現貨？請問建議型號、含稅總價與最快取貨方式？謝謝！\n〔林小安〕' },
   },
   notifications: [
-    { id: 'pp1', category: 'people', title: '伊泰龍老師回覆了你的指導詢問', meta: '桌球發球機・模擬通知・10 分鐘前', page: 'workbench', target: { key: 'people', draft: 'reply' } },
+    { id: 'pp1', category: 'people', title: '伊泰龍老師回覆了你的指導詢問', meta: '桌球發球機・10 分鐘前', page: 'workbench', target: { key: 'people', draft: 'reply' } },
     { id: 'pp2', category: 'learn', title: '找到 115-1「機構學」「自動控制 I」的課綱', meta: '課程查詢系統・1 小時前', page: 'workbench', target: { key: 'learn' } },
     { id: 'pp3', category: 'award', title: 'ideaNCU 創意社群 115-2 收件前，先找好指導老師', meta: '115-1 核定 NT$6,000–10,000・今天', page: 'workbench', target: { key: 'award' } },
     { id: 'pp4', category: 'space', title: '體育室「運動場地借用申請單」為 115/6/17 新版', meta: '你的專案正在用這筆資源・昨天', page: 'workbench', target: { key: 'space', draft: 'form' } },
   ],
+  matching: {
+    roles: ['機構設計（必要）', '電路與馬達控制（必要）', '營隊教案與試打（加分）'],
+    conditions: { minYear: 1, minHours: 4, until: '到 2027/10 桌球營隊', mode: '長期夥伴・一年' },
+    teamLabel: '林〇〇等 2 人',
+    pitch: '你好！我們想在一年內做出一台可以操作的桌球發球機，2027 年 10 月在學校辦桌球營隊。我們對機構、電路和控制都還在學，想找願意一起從基礎做起的夥伴，每週約 4 小時。你的經驗很適合，想邀請你一起加入！',
+    candidates: [
+      { id: 'pp-hsu', name: '許志豪', dept: '機械工程學系', year: 2, skills: ['SolidWorks', '3D 列印', '機構設計'], hours: 5, hoursLabel: '每週 5 小時', reason: '會 SolidWorks、做過 3D 列印零件，對上「機構設計」；自填想學控制', email: 'hsu.me@example.com' },
+      { id: 'pp-cheng', name: '鄭宇翔', dept: '電機工程學系', year: 2, skills: ['Arduino', '馬達驅動', '焊接'], hours: 4, hoursLabel: '每週 4 小時', reason: '機器人研究社社員，做過馬達驅動板，對上「電路與馬達控制」', email: 'cheng.ee@example.com' },
+      { id: 'pp-liu', name: '劉家睿', dept: '電機工程學系', year: 1, skills: ['Arduino', 'C 語言'], hours: 6, hoursLabel: '每週 6 小時', reason: '時間充足、想從專題學控制；這次招募不限年級', email: 'liu.ee@example.com' },
+      { id: 'pp-kao', name: '高郁婷', dept: '企業管理學系', year: 3, skills: ['桌球', '活動企劃'], hours: 2, hoursLabel: '每週 2 小時', reason: '桌球社社員，可協助試打與營隊教案，但每週只能 2 小時', email: 'kao.ba@example.com' },
+    ],
+    applications: [
+      { id: 'pp-app-yang', name: '楊承翰', dept: '機械工程學系', year: 3, skills: ['機構設計', 'Arduino'], hours: 5, hoursLabel: '每週 5 小時', email: 'yang.me@example.com', message: '我大二做過自走車專題，想一起做發球機的機構和外殼，營隊時也可以帶學弟妹一起參加。' },
+    ],
+  },
   boardPost: {
-    team: '林小安等 2 人',
+    team: '林〇〇等 2 人',
     summary: '一年內做出可操作的桌球發球機，2027/10 辦營隊；找對機構或電控有興趣、可以一起學的夥伴。',
     tags: [{ category: 'people', label: '機構／電控夥伴' }, { category: 'space', label: '營隊場地' }],
     date: '2027/10', members: 2, targetMembers: 4, collaboration: 'team', commitment: '長期組隊，每週約 4 小時，持續一年',
@@ -156,7 +171,7 @@ export const pingpong: Scenario = {
       ] },
       { id: 'peer', title: '找同學・長期夥伴', meta: '「找 1–2 位一起學機構或電控，做一年」', actions: [
         { label: '刊登到布告欄', icon: 'pin', kind: 'publish' },
-        { label: '看推薦人選 (3)', icon: 'users', kind: 'info', info: { eyebrow: 'MATCHING / 3 CANDIDATES', title: '推薦人選｜長期夥伴', lines: ['許〇〇（機械二）・會 SolidWorks・每週 5 小時・自填想學控制', '鄭〇〇（電機二）・機器人研究社社員・每週 4 小時', '高〇〇（體育系三）・打桌球多年・可協助試打與營隊教案', '同學資料為 Demo 示範；雙方接受後才交換聯絡方式。'] } },
+        { label: '前往找隊友', icon: 'users', kind: 'matching', primary: true },
       ] },
     ], more: [
       teacherItem('gear', '蔡錫錚', '發球輪的齒輪、皮帶與傳動選型'),

@@ -1,18 +1,21 @@
 import { useState } from 'react';
-import { Check, Clock, LockKeyhole, Mail, Send, Sparkles, UserPlus, Users, X } from 'lucide-react';
+import { Check, ChevronUp, Clock, LockKeyhole, Mail, Send, Sparkles, UserPlus, Users, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import Modal from '../components/Modal';
+import { maskName, shownName } from '../data/names';
 import type { Applicant, Candidate, Matching } from '../data/scenarios';
 import { useDemo } from '../state/DemoContext';
 
 type Person = Pick<Candidate, 'year' | 'hours'>;
+const yearWords = ['', '一', '二', '三', '四'];
+const yearLabel = (minYear: number) => minYear <= 1 ? '不限年級' : `${yearWords[minYear] || minYear}年級以上`;
 
 /** Rule checks done by the program (not the AI): grade, weekly hours, open to collaboration. */
 export function eligibility(matching: Matching, person: Person) {
-  const { minYear, minHours } = matching.conditions;
+  const { minYear, minHours, hoursUnit = '每週' } = matching.conditions;
   return [
-    { label: `${minYear === 2 ? '二' : minYear} 年級以上`, ok: person.year >= minYear, detail: `${person.year} 年級` },
-    { label: `每週 ≥ ${minHours} 小時`, ok: person.hours >= minHours, detail: `每週 ${person.hours} 小時` },
+    { label: yearLabel(minYear), ok: person.year >= minYear, detail: `${person.year} 年級` },
+    { label: `${hoursUnit} ≥ ${minHours} 小時`, ok: person.hours >= minHours, detail: `${hoursUnit} ${person.hours} 小時` },
     { label: '開放合作', ok: true, detail: '個人檔案已開放' },
   ];
 }
@@ -23,7 +26,7 @@ export function Checks({ checks }: { checks: ReturnType<typeof eligibility> }) {
   </li>)}</ul>;
 }
 
-export default function MatchingPanel({ matching, flashing }: { matching: Matching; flashing: boolean }) {
+export default function MatchingPanel({ matching, flashing, onClose }: { matching: Matching; flashing: boolean; onClose: () => void }) {
   const { notify, accounts } = useAuth();
   const {
     projectTitle, isPublished, publishProject, invites, invite, withdrawInvite,
@@ -33,6 +36,8 @@ export default function MatchingPanel({ matching, flashing }: { matching: Matchi
   const [message, setMessage] = useState(matching.pitch);
   const applications: Applicant[] = [...matching.applications, ...boardApplications.filter(item => item.projectTitle === projectTitle)];
   const contactOf = (person: { email: string } & Partial<Pick<Candidate, 'account'>>) => person.account === 'partner' ? accounts.partner.email : person.email;
+  // Someone who already agreed through an invitation is not masked again when they also apply.
+  const exchanged = new Set(matching.candidates.filter(candidate => invites[candidate.id] === 'accepted').map(contactOf));
 
   const anyInvited = matching.candidates.some(candidate => invites[candidate.id]);
   const anyReplied = matching.candidates.some(candidate => invites[candidate.id] && invites[candidate.id] !== 'invited') || applications.some(item => reviews[item.id]);
@@ -47,7 +52,7 @@ export default function MatchingPanel({ matching, flashing }: { matching: Matchi
   const sendInvite = () => {
     if (!composing) return;
     invite(composing.id, message);
-    notify(`已邀請 ${composing.name}，對方接受後才會交換聯絡方式`);
+    notify(`已邀請 ${maskName(composing.name)}，對方接受後才會交換聯絡方式`);
     setComposing(null);
   };
 
@@ -60,9 +65,12 @@ export default function MatchingPanel({ matching, flashing }: { matching: Matchi
             <h2 id="mt-title">找隊友：{matching.roles[0].replace(/（.*）/, '')}</h2>
             <p className="mt-sub">AI 依技能推薦人選；年級、時間與名額由程式核對；雙方都同意後才交換聯絡方式。</p>
           </div>
-          <ol className="mt-steps" aria-label="配對進度">
-            {steps.map((step, index) => <li key={step.label} className={step.done ? 'done' : ''}><span>{step.done ? <Check aria-hidden="true" /> : index + 1}</span>{step.label}</li>)}
-          </ol>
+          <div className="mt-head-side">
+            <ol className="mt-steps" aria-label="配對進度">
+              {steps.map((step, index) => <li key={step.label} className={step.done ? 'done' : ''}><span>{step.done ? <Check aria-hidden="true" /> : index + 1}</span>{step.label}</li>)}
+            </ol>
+            <button type="button" className="wb-btn ghost mt-close" onClick={onClose}><ChevronUp aria-hidden="true" />收起找隊友</button>
+          </div>
         </header>
 
         <div className="mt-grid">
@@ -72,8 +80,8 @@ export default function MatchingPanel({ matching, flashing }: { matching: Matchi
             <div className="wb-tags">{matching.roles.map(role => <span key={role} className="res-tag c-people">{role}</span>)}</div>
             <p className="mt-label">條件（程式會自動核對）</p>
             <ul className="mt-conditions">
-              <li>{matching.conditions.minYear === 2 ? '二' : matching.conditions.minYear}年級以上</li>
-              <li>每週至少 {matching.conditions.minHours} 小時</li>
+              <li>{yearLabel(matching.conditions.minYear)}</li>
+              <li>{matching.conditions.hoursUnit || '每週'}至少 {matching.conditions.minHours} 小時</li>
               <li>{matching.conditions.until}</li>
               <li>{matching.conditions.mode}</li>
             </ul>
@@ -94,17 +102,16 @@ export default function MatchingPanel({ matching, flashing }: { matching: Matchi
                 return <li key={candidate.id} className={`mt-person${eligible ? '' : ' is-ineligible'}`} data-candidate={candidate.id}>
                   <span className="mt-avatar" aria-hidden="true">{Array.from(candidate.name)[0]}</span>
                   <div className="mt-body">
-                    <p className="mt-name"><strong>{candidate.name}</strong>{candidate.dept}・{candidate.year} 年級・{candidate.hoursLabel}</p>
+                    <p className="mt-name"><strong>{shownName(candidate.name, status === 'accepted')}</strong>{candidate.dept}・{candidate.year} 年級・{candidate.hoursLabel}</p>
                     <div className="wb-tags">{candidate.skills.map(skill => <span key={skill} className="mt-skill">{skill}</span>)}</div>
                     <p className="mt-reason"><Sparkles aria-hidden="true" />{candidate.reason}</p>
                     <Checks checks={checks} />
-                    {candidate.account === 'partner' && status === 'invited' && <p className="mt-hint">Demo：登出後用 <code>test2</code> 登入，就能以 {candidate.name} 的身分回覆這個邀請。</p>}
                   </div>
                   <div className="mt-acts">
                     {!eligible ? <span className="st st-no"><X aria-hidden="true" />條件不符・不推薦</span>
                       : status === 'accepted' ? <><span className="st st-ok"><Check aria-hidden="true" />雙方已同意</span><a className="mt-contact" href={`mailto:${contactOf(candidate)}`}><Mail aria-hidden="true" />{contactOf(candidate)}</a></>
                       : status === 'declined' ? <span className="st st-no"><X aria-hidden="true" />對方婉拒</span>
-                      : status === 'invited' ? <><span className="st st-pending"><Clock aria-hidden="true" />已邀請・等待回覆</span><button type="button" className="wb-btn ghost" onClick={() => { withdrawInvite(candidate.id); notify(`已撤回對 ${candidate.name} 的邀請`); }}>撤回邀請</button></>
+                      : status === 'invited' ? <><span className="st st-pending"><Clock aria-hidden="true" />已邀請・等待回覆</span><button type="button" className="wb-btn ghost" onClick={() => { withdrawInvite(candidate.id); notify(`已撤回對 ${maskName(candidate.name)} 的邀請`); }}>撤回邀請</button></>
                       : <button type="button" className="wb-btn res c-people" onClick={() => { setMessage(matching.pitch); setComposing(candidate); }}><UserPlus aria-hidden="true" />邀請加入</button>}
                   </div>
                 </li>;
@@ -119,7 +126,7 @@ export default function MatchingPanel({ matching, flashing }: { matching: Matchi
                 return <li key={applicant.id} className="mt-person" data-application={applicant.id}>
                   <span className="mt-avatar is-applicant" aria-hidden="true">{Array.from(applicant.name)[0]}</span>
                   <div className="mt-body">
-                    <p className="mt-name"><strong>{applicant.name}</strong>{applicant.dept}・{applicant.year} 年級・{applicant.hoursLabel}</p>
+                    <p className="mt-name"><strong>{shownName(applicant.name, status === 'accepted' || exchanged.has(applicant.email))}</strong>{applicant.dept}・{applicant.year} 年級・{applicant.hoursLabel}</p>
                     <div className="wb-tags">{applicant.skills.map(skill => <span key={skill} className="mt-skill">{skill}</span>)}</div>
                     <p className="mt-message">「{applicant.message}」</p>
                     <Checks checks={checks} />
@@ -128,7 +135,7 @@ export default function MatchingPanel({ matching, flashing }: { matching: Matchi
                     {status === 'accepted' ? <><span className="st st-ok"><Check aria-hidden="true" />已接受・雙方同意</span><a className="mt-contact" href={`mailto:${applicant.email}`}><Mail aria-hidden="true" />{applicant.email}</a></>
                       : status === 'declined' ? <span className="st st-no"><X aria-hidden="true" />已婉拒</span>
                       : <><button type="button" className="wb-btn res c-people" onClick={() => { reviewApplication(applicant.id, 'accepted'); notify(`已接受 ${applicant.name} 的申請，雙方已交換聯絡方式`); }}><Check aria-hidden="true" />接受</button>
-                        <button type="button" className="wb-btn" onClick={() => { reviewApplication(applicant.id, 'declined'); notify(`已婉拒 ${applicant.name}，系統會用制式訊息通知對方`); }}>婉拒</button></>}
+                        <button type="button" className="wb-btn" onClick={() => { reviewApplication(applicant.id, 'declined'); notify(`已婉拒 ${maskName(applicant.name)}，系統會用制式訊息通知對方`); }}>婉拒</button></>}
                   </div>
                 </li>;
               })}
@@ -138,9 +145,9 @@ export default function MatchingPanel({ matching, flashing }: { matching: Matchi
         </div>
       </div>
 
-      {composing && <Modal title={`邀請 ${composing.name}`} eyebrow="INVITATION / DEMO ONLY" onClose={() => setComposing(null)}>
+      {composing && <Modal title={`邀請 ${maskName(composing.name)}`} eyebrow="INVITATION / 邀請加入" onClose={() => setComposing(null)}>
         <p className="application-project">{projectTitle}<span>{composing.dept}・{composing.year} 年級・{composing.hoursLabel}</span></p>
-        <p className="demo-note application-notice">對方會在通知中收到邀請；雙方都同意後才交換聯絡方式。此為前端展示流程，不會實際寄出。</p>
+        <p className="demo-note application-notice">對方會在通知中收到邀請；雙方都同意後才交換聯絡方式。</p>
         <form className="application-form" onSubmit={event => { event.preventDefault(); sendInvite(); }}>
           <label>邀請訊息（AI 已依對方技能撰寫，可修改）<span>必填</span><textarea required maxLength={1000} rows={6} value={message} onChange={event => setMessage(event.target.value)} /></label>
           <div className="dialog-actions"><button className="board-button orange" type="submit"><Send aria-hidden="true" />送出邀請</button><button className="board-button" type="button" onClick={() => setComposing(null)}>取消</button></div>

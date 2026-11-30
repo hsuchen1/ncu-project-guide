@@ -1,5 +1,6 @@
 import { Check, Mail, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { shownName } from '../data/names';
 import { scenarios } from '../data/scenarios';
 import { useDemo } from '../state/DemoContext';
 import { Checks, eligibility } from '../workbench/MatchingPanel';
@@ -20,7 +21,7 @@ export default function InviteModal({ onClose }: { onClose: () => void }) {
     notify(next === 'accepted' ? `已接受邀請，你和 ${owner.name} 已交換聯絡方式` : '已婉拒邀請，對方會收到制式通知');
   };
   return (
-    <Modal title={`${owner.name} 邀請你加入「${scenarios.hakka.title}」`} eyebrow="INVITATION / 收到的邀請 · DEMO ONLY" onClose={onClose}>
+    <Modal title={`${shownName(owner.name, status === 'accepted')} 邀請你加入「${scenarios.hakka.title}」`} eyebrow="INVITATION / 收到的邀請" onClose={onClose}>
       <p className="dialog-byline">發起團隊：{matching.teamLabel}・{matching.conditions.mode}・{matching.conditions.until}</p>
       <section className="document-section"><h3>對方的邀請</h3><p>{inviteMessages[partnerCandidate.id] || matching.pitch}</p></section>
       <div className="document-columns">

@@ -49,7 +49,7 @@ function StatusBadge({ status, label, className = '' }: { status: Status; label:
 }
 
 function InfoModal({ info, onClose }: { info: Info; onClose: () => void }) {
-  return <Modal title={info.title} eyebrow={`${info.eyebrow} · ${info.url ? 'PUBLIC SOURCE' : 'DEMO DATA'}`} onClose={onClose}>
+  return <Modal title={info.title} eyebrow={info.url ? `${info.eyebrow} · PUBLIC SOURCE` : info.eyebrow} onClose={onClose}>
     <ul className="info-list">{info.lines.map(line => <li key={line}>{line}</li>)}</ul>
     {info.source && <p className="demo-note">來源：{info.source}。實際資格、費用與檔期請以官方公告為準。</p>}
     <div className="dialog-actions">
@@ -76,7 +76,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const { signedIn, notify, profile } = useAuth();
   const {
     scenario: s, projectTitle, todos, addTodo, toggleTodo, removeTodo, hasTodo, publishProject,
-    boardProjects, plan, aiQueue, consumeAi, resourceTarget, clearResourceTarget, invites,
+    boardProjects, plan, aiQueue, consumeAi, resourceTarget, clearResourceTarget, invites, reviews, boardApplications,
   } = useDemo();
   const { state: exploreState } = useExploration();
   // Only use confirmed exploration answers that belong to this project.
@@ -107,6 +107,11 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const [info, setInfo] = useState<Info | null>(null);
   const [handoff, setHandoff] = useState<ClosedProject | null>(null);
   const [contactProject, setContactProject] = useState<BulletinProject | null>(null);
+  // The teammate panel stays hidden until asked for, unless matching for this project is already under way.
+  const [matchingOpen, setMatchingOpen] = useState(() => !!s.matching && (
+    s.matching.candidates.some(candidate => invites[candidate.id])
+    || s.matching.applications.some(item => reviews[item.id])
+    || boardApplications.some(item => item.projectTitle === projectTitle)));
   const msgId = useRef(0);
   const msgList = useRef<HTMLDivElement>(null);
   const chatFile = useRef<HTMLInputElement>(null);
@@ -145,6 +150,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     clearResourceTarget();
     setSelected(null);
     if (draft) toggleDraft(draft, true);
+    if (key === 'matching') setMatchingOpen(true);
     scrollToTarget(key);
     flash(key, 1800);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -154,7 +160,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const toggleDraft = (draft: DraftId, force?: boolean) => setOpenDrafts(previous => { const next = new Set(previous); const open = force ?? !next.has(draft); if (open) next.add(draft); else next.delete(draft); return next; });
   const copy = (text: string, message = '已複製，可以貼到 Gmail 自行寄出') => { navigator.clipboard?.writeText(text).catch(() => undefined); notify(message); };
   const todo = (id: string, text: string, source: string) => notify(addTodo(id, text, source) ? `已加入我的待辦：${text}` : '這件事已經在待辦裡了');
-  const goMatching = () => { scrollToTarget('matching'); flash('matching'); };
+  const goMatching = () => { if (!s.matching) return; setMatchingOpen(true); scrollToTarget('matching'); flash('matching'); };
 
   const applyCrunch = (enabled: boolean) => {
     if (!s.crunch) return;
@@ -197,7 +203,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     if (preset === undefined) setChat('');
     later(() => {
       const rule = s.chat.find(item => item.pattern.test(text));
-      if (!rule) { push('ai', `收到：「${text}」。我會把它記到計畫備註，並檢查哪些資源格需要更新。\n（Demo 回覆）`); return; }
+      if (!rule) { push('ai', `收到：「${text}」。我會把它記到計畫備註，並檢查哪些資源格需要更新。`); return; }
       if (rule.effect === 'fast') setApproach('fast');
       if (rule.effect === 'mail') { toggleDraft('mail', true); scrollToTarget('people'); flash('people'); }
       if (rule.effect === 'matching') goMatching();
@@ -230,7 +236,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   };
   const downloadForm = () => {
     if (!s.form) return;
-    const content = `${s.form.venue}借用申請（草稿・Demo）\n\n活動名稱：${form.name}\n主辦單位：${form.org}\n使用日期：${form.date}\n預估人數：${form.people}\n設置需求：${form.setup}\n申請人：${profile.name}\n\n※ 指定日期的檔期、費用與核准狀態仍需向管理單位確認。`;
+    const content = `${s.form.venue}借用申請（草稿）\n\n活動名稱：${form.name}\n主辦單位：${form.org}\n使用日期：${form.date}\n預估人數：${form.people}\n設置需求：${form.setup}\n申請人：${profile.name}\n\n※ 指定日期的檔期、費用與核准狀態仍需向管理單位確認。`;
     const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = s.form.fileName; anchor.click();
     URL.revokeObjectURL(url); notify('已下載申請表草稿');
@@ -281,7 +287,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
       case 'sent': if (!s.reply) return null; return <div className="wb-draft" key={draft}><p className="wb-draft-label">{s.reply.sentLabel}</p><p className="wb-sent">{s.reply.sent}</p>{replyApplied && <><p className="wb-draft-label">收到的回覆</p><p className="wb-sent">{reply}</p></>}<div className="wb-draft-acts"><button type="button" className="wb-btn ghost" onClick={() => toggleDraft('sent', false)}>收起</button></div></div>;
       case 'reply': if (!s.reply) return null; return <div className="wb-draft" key={draft}>
         <label>貼上收到的回覆<textarea className="short" value={reply} placeholder="把老師、窗口或店家的回覆貼在這裡" onChange={event => setReply(event.target.value)} /></label>
-        <div className="wb-draft-acts"><button type="button" className="wb-btn primary" onClick={applyReply}><Sparkles aria-hidden="true" />擷取並重新規劃</button><button type="button" className="wb-btn" onClick={() => setReply(s.reply!.sample)}>貼上範例回覆</button><button type="button" className="wb-btn ghost" onClick={() => toggleDraft('reply', false)}>收起</button></div>
+        <div className="wb-draft-acts"><button type="button" className="wb-btn primary" onClick={applyReply}><Sparkles aria-hidden="true" />擷取並重新規劃</button><button type="button" className="wb-btn" onClick={() => setReply(s.reply!.sample)}>從信箱帶入回覆</button><button type="button" className="wb-btn ghost" onClick={() => toggleDraft('reply', false)}>收起</button></div>
       </div>;
       case 'form': if (!s.form) return null; return <div className="wb-draft" key={draft}>
         <div className="wb-two">
@@ -337,7 +343,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
             <h1 id="wb-title" className="wb-title"><span>{projectTitle}</span></h1>
             <div className="wb-chips">
               {s.crunch
-                ? <button type="button" className={`wb-chip wb-chip-btn${threeDay ? ' is-active' : ''}`} aria-pressed={threeDay} title="點擊模擬期限縮短後的重排" onClick={() => applyCrunch(!threeDay)}>
+                ? <button type="button" className={`wb-chip wb-chip-btn${threeDay ? ' is-active' : ''}`} aria-pressed={threeDay} title="點擊查看期限縮短後的重排" onClick={() => applyCrunch(!threeDay)}>
                   <Clock aria-hidden="true" />{deadlineChipLabel}
                   <span className="wb-chip-action"><ArrowLeftRight aria-hidden="true" />{threeDay ? '還原期限' : s.crunch.toggle}</span>
                 </button>
@@ -350,7 +356,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           <div className="wb-head-acts">
             <button type="button" className="wb-btn" onClick={() => { setTodoOpen(true); window.setTimeout(() => todoInput.current?.focus(), 0); }}><Plus aria-hidden="true" />新增任務</button>
             <button type="button" className="wb-btn" onClick={publish}><Pin aria-hidden="true" />刊登到布告欄</button>
-            <button type="button" className="wb-btn primary" onClick={() => notify('專案已儲存（Demo，僅保留於本次頁面）')}><Save aria-hidden="true" />儲存專案</button>
+            <button type="button" className="wb-btn primary" onClick={() => notify('專案已儲存')}><Save aria-hidden="true" />儲存專案</button>
           </div>
         </div>
 
@@ -388,8 +394,6 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
             </div>}
           </div>
         </section>
-
-        {s.matching && <MatchingPanel matching={s.matching} flashing={flashKey === 'matching'} />}
 
         <section className="wb-compare-wrap" aria-label="做法比較">
           <div className="wb-compare-bar">
@@ -480,6 +484,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
             </section>;
           })}
         </div>
+
+        {s.matching && matchingOpen && <MatchingPanel matching={s.matching} flashing={flashKey === 'matching'} onClose={() => { setMatchingOpen(false); scrollToTarget('people'); }} />}
       </div>
 
       <aside className="wb-dock" aria-label="詢問 AI">
@@ -496,7 +502,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           </div>
           <div className="wb-dock-in">
             <button type="button" className="wb-btn" aria-label="附上文件" title="附上文件" onClick={() => chatFile.current?.click()}><Paperclip aria-hidden="true" /></button>
-            <input ref={chatFile} type="file" multiple hidden onChange={event => { const names = Array.from(event.target.files || []).map(file => file.name); event.target.value = ''; if (!names.length) return; push('me', `已附上文件：${names.join('、')}`); later(() => push('ai', `收到 ${names.length} 份文件，我會從裡面擷取規格、日期與費用，更新相關的資源格。\n（Demo 回覆）`)); }} />
+            <input ref={chatFile} type="file" multiple hidden onChange={event => { const names = Array.from(event.target.files || []).map(file => file.name); event.target.value = ''; if (!names.length) return; push('me', `已附上文件：${names.join('、')}`); later(() => push('ai', `收到 ${names.length} 份文件，我會從裡面擷取規格、日期與費用，更新相關的資源格。`)); }} />
             <textarea value={chat} aria-label="輸入給 AI 的訊息" placeholder={`例如：${s.quickPrompts[0]}`} onChange={event => setChat(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendChat(); } }} />
             <button type="button" className="wb-btn primary" onClick={() => sendChat()}><Send aria-hidden="true" />送出</button>
           </div>

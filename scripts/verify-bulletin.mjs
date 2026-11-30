@@ -59,7 +59,7 @@ try {
     assert.equal(await dialog.getByRole('heading', { name: title, exact: true }).isVisible(), true);
     if (isClosed) {
       for (const heading of ['實際用了什麼', '哪一步卡最久', '重做會怎麼改', '附件清單', '適用條件']) assert.equal(await dialog.getByRole('heading', { name: heading, exact: true }).isVisible(), true);
-      assert.equal(await dialog.getByText('以下為模擬檔案項目，未提供實際下載。').isVisible(), true);
+      assert.equal(await dialog.getByText('附件由原團隊上傳，可聯絡計畫人索取完整檔案。').isVisible(), true);
     } else {
       for (const heading of ['專案目標', '預期成果', '目前進度', '實作路徑與任務', '現有資源', '缺少的技能／資源', '需要協助的具體工作']) assert.equal(await dialog.getByRole('heading', { name: heading, exact: true }).isVisible(), true);
       assert.equal(await dialog.locator('.project-steps li').count(), 5);
@@ -84,9 +84,9 @@ try {
   await application.getByLabel(/我可以提供的協助/).fill('可以協助製作即時票數網頁。');
   await application.getByLabel(/可投入的時間/).fill('每週三晚上 2 小時');
   await application.getByLabel(/自我介紹或補充說明/).fill('有 React 經驗，這是模擬申請。');
-  await application.getByRole('button', { name: '確認送出模擬申請' }).click();
+  await application.getByRole('button', { name: '確認送出申請' }).click();
   await application.waitFor({ state: 'detached' });
-  assert.equal(await page.getByText('已送出模擬申請，等待團隊確認', { exact: true }).isVisible(), true);
+  assert.equal(await page.getByText('已送出申請，等待團隊確認', { exact: true }).isVisible(), true);
   assert.equal(await card(titles[0]).getByRole('button', { name: '等待確認' }).isDisabled(), true);
   await card(titles[0]).getByRole('button', { name: /^查看計畫/ }).click();
   assert.equal(await page.getByRole('dialog').getByRole('button', { name: '等待確認' }).isDisabled(), true);

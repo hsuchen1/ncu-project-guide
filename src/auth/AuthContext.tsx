@@ -43,14 +43,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!account || password !== DEMO_PASSWORD) return false;
     const stored = write(SESSION_KEY, account === 'partner' ? { version: 1, signedIn: true, account } : { version: 1, signedIn: true });
     setSession({ signedIn: true, account }); setLoginOpen(false);
-    const who = account === 'partner' ? `已用 Demo 同學帳號登入（${partner.name}）` : '登入成功，歡迎回來！';
+    const who = account === 'partner' ? `登入成功，歡迎回來，${partner.name}！` : '登入成功，歡迎回來！';
     setNotice(stored ? who : '登入成功；瀏覽器無法儲存狀態，重新整理後需再次登入。');
     return true;
   };
   const logout = () => {
     const stored = write(SESSION_KEY, { version: 1, signedIn: false });
     setSession({ signedIn: false, account: 'owner' }); setLoginOpen(false);
-    setNotice(stored ? '已登出，已儲存的 Demo 個人資料仍會保留。' : '本次頁面已登出；瀏覽器無法更新儲存的登入狀態。');
+    setNotice(stored ? '已登出，下次登入時會保留你的個人檔案。' : '本次頁面已登出；瀏覽器無法更新儲存的登入狀態。');
   };
   const saveProfile = (next: Profile) => {
     if (!session.signedIn || Object.keys(validateProfile(next)).length) return false;
@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!clean) return false;
     if (session.account === 'partner') {
       setPartner(clean);
-      setNotice('個人資料已更新（Demo 同學帳號只保留在本次頁面）');
+      setNotice('個人資料已更新');
       return true;
     }
     const stored = write(PROFILE_KEY, profileEnvelope(clean));

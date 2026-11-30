@@ -91,7 +91,7 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
       <div className="home-extras">
         {gate && <div ref={gateRef} className="home-gate" role="alert">
           <LockKeyhole aria-hidden="true" />
-          <p><strong>登入後才能使用 AI 拆解計畫。</strong><span>AI 會依你的身分（一般學生／社團）判斷能借的資源（Demo 帳號 <code>test</code>）。</span></p>
+          <p><strong>登入後才能使用 AI 拆解計畫。</strong><span>AI 會依你的身分（一般學生／社團）判斷能借的資源。</span></p>
           <button className="member-button primary" type="button" onClick={openLogin}>登入帳號</button>
         </div>}
         {signedIn && (exploreState.draft || exploreState.confirmed || plan.version > 0) && (

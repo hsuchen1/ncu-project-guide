@@ -1,6 +1,6 @@
 import { aiChallenge, clubInfo, clubVenueRules, courseItem, fromSource, ideaGrant, teacherItem } from '../ncu';
 import type { Info, ResGroup } from '../workbench';
-import type { Notice, Scenario } from './types';
+import type { Matching, Notice, Scenario } from './types';
 
 // Demo script 3: "I already have resources" — Arduino, Raspberry Pi, a laptop, simple web skills and a
 // classmate who designs surveys and events. Two weeks, NT$1,500. The three picked topics share these resources.
@@ -8,8 +8,23 @@ import type { Notice, Scenario } from './types';
 const screenRules: Info = {
   eyebrow: 'EQUIPMENT / BORROWING RULES', title: '系學會器材室｜借用規則',
   lines: ['借用身分：本系學生優先，跨系學生需經器材股長同意', '借期：最長 7 天，可續借一次', '押金：學生證或 NT$500', '不可攜出校外；損壞需照價賠償', '查核日期 2026/11/20，實際規則以器材室公告為準。'],
-  source: '系學會器材室公告（示例）',
+  source: '系學會器材室公告',
 };
+
+const kitMatching = (prefix: string, title: string): Matching => ({
+  roles: ['活動當天顧攤（必要）', '樹莓派故障排除（加分）'],
+  conditions: { minYear: 1, minHours: 2, hoursUnit: '當天', until: '12/14 活動當天', mode: '短時協助' },
+  teamLabel: '林〇〇等 2 人',
+  pitch: `你好！我們 12/14 中午要在校園辦「${title}」，想找能幫忙顧攤 2 小時的同學，會樹莓派更好。活動結束後會把照片和參與紀錄分享給你，想邀請你一起來！`,
+  candidates: [
+    { id: `${prefix}-chou`, name: '周品妤', dept: '企業管理學系', year: 2, skills: ['活動企劃', '擺攤經驗'], hours: 3, hoursLabel: '12/14 可 3 小時', reason: '辦過社團擺攤，12/14 中午有空，對上「活動當天顧攤」', email: 'chou.ba@example.com' },
+    { id: `${prefix}-lin`, name: '林冠廷', dept: '資訊工程學系', year: 2, skills: ['樹莓派', 'Linux', 'Python'], hours: 2, hoursLabel: '12/14 可 2 小時', reason: '會樹莓派，活動當天可協助排除故障', email: 'lin.csie@example.com' },
+    { id: `${prefix}-ho`, name: '何昀蓁', dept: '中國文學系', year: 3, skills: ['攝影', '短影音'], hours: 1, hoursLabel: '12/14 只能 1 小時', reason: '可拍活動照片與短影音，但當天只能待 1 小時', email: 'ho.cl@example.com' },
+  ],
+  applications: [
+    { id: `${prefix}-app-su`, name: '蘇柏翰', dept: '大氣科學學系', year: 1, skills: ['活動主持'], hours: 2, hoursLabel: '12/14 可 2 小時', email: 'su.atm@example.com', message: '我在系上活動當過主持，可以幫忙招呼同學、說明玩法。' },
+  ],
+});
 
 const kitGroups = (handoffTip: { title: string; meta: string; todo: string }): ResGroup[] => [
   { key: 'people', name: '人才與合作', countLabel: '5 筆・iTeacher 教師、社團、同學', items: [
@@ -20,7 +35,7 @@ const kitGroups = (handoffTip: { title: string; meta: string; todo: string }): R
     ] },
     { id: 'peer', title: '找同學・短時協助', meta: '「活動當天幫忙顧攤 2 小時」', actions: [
       { label: '刊登到布告欄', icon: 'pin', kind: 'publish' },
-      { label: '看推薦人選 (3)', icon: 'users', kind: 'info', info: { eyebrow: 'MATCHING / 3 CANDIDATES', title: '推薦人選｜活動當天顧攤', lines: ['周〇〇（企管二）・辦過社團擺攤・12/14 中午有空', '林〇〇（資工二）・會樹莓派・可協助排除故障', '何〇〇（中文三）・可拍活動照片與短影音', '同學資料為 Demo 示範；雙方接受後才交換聯絡方式。'] } },
+      { label: '前往找隊友', icon: 'users', kind: 'matching', primary: true },
     ] },
   ], more: [
     teacherItem('shih', '施皇嘉', '樹莓派與感測裝置串接、互動裝置怎麼展示'),
@@ -102,7 +117,7 @@ const kitBase = {
     groupKey: 'equip' as const, itemId: 'screen', sentLabel: '11/27 已寄出・系學會器材室',
     sent: '一般學生小組可否在 12/3 前借用 7 吋螢幕和 HDMI 線各 1 組？是否須受訓、可否攜出、需要多少費用或押金？',
     sample: '同學你好，7 吋螢幕和 HDMI 線跨系可借，12/3（四）下午可取件，需押學生證，免費，借期 7 天。',
-    status: ['ok', '12/3 可取件'] as ['ok', string], meta: '系學會器材室｜範例回覆（模擬）：跨系可借・押學生證・免費・借期 7 天',
+    status: ['ok', '12/3 可取件'] as ['ok', string], meta: '系學會器材室｜跨系可借・押學生證・免費・借期 7 天',
     ai: '我從回覆擷取到：**跨系可借、12/3 下午可取件、押學生證、免費、借期 7 天**。\n已把「7 吋螢幕＋HDMI 線」改為可借用，今天的第一步換成「12/3 到器材室取件」。',
     pendingFlag: '1 件等回覆',
     today: { title: '12/3 下午到器材室取螢幕與 HDMI 線', note: '取件後就能在樹莓派上測即時畫面；記得帶學生證押件' },
@@ -165,14 +180,14 @@ export const vote: Scenario = {
     crunchQuestion('好的，維持兩週的原計畫。'),
   ],
   chat: [
-    { pattern: /三天|3\s*天|縮短|期限/, question: 'crunch', reply: '如果期限縮成三天：樹莓派改用筆電顯示票數、外殼用紙箱，正式活動先改成課堂試投；擺攤若仍必要，就列為阻礙。\n（Demo 回覆）' },
+    { pattern: /三天|3\s*天|縮短|期限/, question: 'crunch', reply: '如果期限縮成三天：樹莓派改用筆電顯示票數、外殼用紙箱，正式活動先改成課堂試投；擺攤若仍必要，就列為阻礙。' },
     { pattern: /預算|省錢|500|花費/, effect: 'fast', reply: '若要把預算壓在 **NT$500 內**：按鈕改領前組剩料（NT$0）、外殼用紙箱（NT$50），螢幕向器材室借（NT$0），只需印立牌約 NT$150，總計約 **NT$200**。' },
     { pattern: /題目|問卷|議題|中立/, reply: '題目可以先讓同學讀「中立題目設計 10 個原則」，一題只問一件事、兩個選項說明一樣長，再加上「我還不確定」。需要的話我可以幫你寫信請教黃子菱老師（資管系，iTeacher 專長含 survey）。' },
     { pattern: /信|mail|老師|詢問/i, effect: 'mail', reply: '我幫你打開了「人才與合作」格裡寫給黃子菱老師的詢問信，請教題目怎麼問才中立。' },
   ],
   quickPrompts: ['期限縮成 3 天會怎樣？', '怎麼把預算壓到 500 元內？', '議題題目怎麼問才中立？'],
   crunch: {
-    toggle: '模擬改 3 天', chip: '期限 3 天（急件重排）',
+    toggle: '若改 3 天', chip: '期限 3 天（急件重排）',
     nodeNotes: { server: '改用筆電 ✎', trial: '課堂試投 ✎', event: '3 天後 ✎' },
     aiOn: '已切換為 **3 天急件重排**：票數改用筆電顯示、外殼用紙箱，正式活動先改成課堂試投；若擺攤仍是必要條件，場地格保留「擺攤場地未確認」阻礙。',
     aiOff: '已還原為 **兩週計畫**，恢復樹莓派現場投票站與 12/14 擺攤。',
@@ -194,9 +209,10 @@ export const vote: Scenario = {
   ],
   form: { venue: '志道樓一樓大活動室', name: '校園議題投票站', date: '2026/12/14（一）11:00–14:00', people: '約 150 人（流動）', setup: '桌子 1 張、插座 1 組、立牌 1 個', fileName: '志道樓大活動室借用申請草稿.txt' },
   notifications: kitNotices('校園議題投票台'),
+  matching: kitMatching('vt', '校園議題投票台'),
   resourceGroups: kitGroups({ title: '「先用鍵盤跑通計票，再換成實體按鈕」', meta: '2026 春・電機系 雙人反應挑戰機｜附判定程式、測試紀錄', todo: '先用鍵盤跑通計票，再換成實體按鈕' }),
   boardPost: {
-    team: '林小安等 2 人',
+    team: '林〇〇等 2 人',
     summary: '12/14 中午在志道樓辦現場按鈕投票；找活動當天能幫忙顧攤 2 小時的同學。',
     tags: [{ category: 'people', label: '活動顧攤' }, { category: 'space', label: '擺攤場地' }],
     date: '12/14', members: 2, targetMembers: 3, collaboration: 'help', commitment: '短時協助，活動當天約 2 小時',
@@ -246,6 +262,7 @@ export const reaction: Scenario = {
   ],
   form: { ...vote.form!, name: '雙人反應挑戰賽' },
   notifications: kitNotices('雙人反應挑戰'),
+  matching: kitMatching('rx', '雙人反應挑戰'),
   resourceGroups: kitGroups({ title: '「先用鍵盤跑通判定，再換成實體按鈕」', meta: '2026 春・電機系 雙人反應挑戰機｜附判定程式、同時按壓測試', todo: '先用鍵盤跑通判定，再換成實體按鈕' }),
   boardPost: { ...vote.boardPost, summary: '12/14 中午辦雙人反應挑戰賽；找活動當天能幫忙主持與顧攤的同學。', goal: '燈亮後讓兩位同學比誰先按，網頁即時更新排行榜。', outcome: '一座雙人挑戰機、排行榜網頁與活動紀錄。' },
   seedTodos: [
@@ -287,6 +304,7 @@ export const quiz: Scenario = {
   ],
   form: { ...vote.form!, name: '校園知識闖關站', setup: '桌子 3 張、插座 1 組、QR 立牌 3 個' },
   notifications: kitNotices('校園知識闖關站'),
+  matching: kitMatching('qz', '校園知識闖關站'),
   resourceGroups: kitGroups({ title: '「先用一關跑通，再擴成三關」', meta: '2026 春・電機系 雙人反應挑戰機｜分段測試的做法可參考', todo: '先用一關跑通答題與亮燈，再擴成三關' }),
   boardPost: { ...vote.boardPost, summary: '12/14 辦校園知識闖關活動；找能顧關卡 2 小時的同學。', goal: '讓同學掃碼答題、答對亮燈集點，走完 3 個關卡。', outcome: '3 個關卡的闖關原型、題庫網頁與活動紀錄。' },
   seedTodos: [

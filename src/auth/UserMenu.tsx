@@ -39,7 +39,7 @@ export default function UserMenu({ onProfile, onNavigate, onLogout }: { onProfil
       if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) { event.preventDefault(); buttons[event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length]?.focus(); }
       if (event.key === 'Escape') { event.preventDefault(); setOpen(false); trigger.current?.focus(); }
     }}>
-      <div className="user-menu-summary"><span className="member-avatar" aria-hidden="true">{Array.from(profile.name)[0]}</span><div><strong>{profile.name}</strong><p>{profile.department}</p><small>DEMO MEMBER</small></div></div>
+      <div className="user-menu-summary"><span className="member-avatar" aria-hidden="true">{Array.from(profile.name)[0]}</span><div><strong>{profile.name}</strong><p>{profile.department}</p><small>NCU MEMBER</small></div></div>
       <p className="user-menu-label">我的專案</p>
       {projects.length === 0 && <p className="user-menu-empty">還沒有加入的專案；接受邀請後會出現在這裡。</p>}
       {projects.map(project => <button key={project.scenario} role="menuitem" type="button" aria-current={project.scenario === scenario.id ? 'true' : undefined} className={`user-menu-project c-${lead[project.scenario]}`} onClick={() => select(() => { if (project.scenario !== scenario.id) setScenario(project.scenario); onNavigate('workbench'); })}>

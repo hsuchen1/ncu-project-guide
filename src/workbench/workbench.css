@@ -717,3 +717,6 @@
   .mt-person { grid-template-columns: 36px minmax(0, 1fr); }
   .mt-acts { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
 }
+.wb-res-grid + .mt-panel { margin-top: 20px; }
+.mt-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+@media (max-width: 900px) { .mt-head-side { align-items: flex-start; } }

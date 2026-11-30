@@ -2,6 +2,7 @@ import { Bell, Layers, Sparkles, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import UserMenu from '../auth/UserMenu';
+import { maskName } from '../data/names';
 import { scenarios, type Notice } from '../data/scenarios';
 import type { ScenarioId } from '../data/workbench';
 import { useDemo } from '../state/DemoContext';
@@ -25,7 +26,7 @@ function useNotifications(): Item[] {
     const items: Item[] = [];
     if (inviteStatus) items.push({
       id: `invite-${inviteStatus}`, category: 'people', page: 'workbench', invite: true,
-      title: inviteStatus === 'invited' ? `${accounts.owner.name}邀請你加入「${hakka}」` : inviteStatus === 'accepted' ? `你已加入「${hakka}」，可查看聯絡方式` : `你已婉拒「${hakka}」的邀請`,
+      title: inviteStatus === 'invited' ? `${maskName(accounts.owner.name)}邀請你加入「${hakka}」` : inviteStatus === 'accepted' ? `你已加入「${hakka}」，可查看聯絡方式` : `你已婉拒「${hakka}」的邀請`,
       meta: inviteStatus === 'invited' ? '程式與 AI 串接・符合你的技能・剛剛' : `${hakka}・剛剛`,
     });
     if (review) items.push({ id: `application-${review}`, category: 'people', page: review === 'accepted' ? 'workbench' : 'bulletin-board', scenario: review === 'accepted' ? 'hakka' : undefined, title: review === 'accepted' ? `${accounts.owner.name}接受了你的加入申請` : `「${hakka}」婉拒了你的加入申請`, meta: review === 'accepted' ? '已交換聯絡方式・剛剛' : '剛剛' });
@@ -38,9 +39,9 @@ function useNotifications(): Item[] {
   const matchingEvents: Item[] = [];
   if (inviteStatus === 'accepted' || inviteStatus === 'declined') matchingEvents.push({
     id: `owner-invite-${inviteStatus}`, category: 'people', page: 'workbench', scenario: 'hakka', target: { key: 'matching' },
-    title: inviteStatus === 'accepted' ? `${accounts.partner.name}接受了你的邀請，已交換聯絡方式` : `${accounts.partner.name}婉拒了你的邀請`, meta: `${hakka}・剛剛`,
+    title: inviteStatus === 'accepted' ? `${accounts.partner.name}接受了你的邀請，已交換聯絡方式` : `${maskName(accounts.partner.name)}婉拒了你的邀請`, meta: `${hakka}・剛剛`,
   });
-  if (application && !review) matchingEvents.push({ id: 'owner-application', category: 'people', page: 'workbench', scenario: 'hakka', target: { key: 'matching' }, title: `${application.name}申請加入「${hakka}」`, meta: `${application.dept}・剛剛` });
+  if (application && !review) matchingEvents.push({ id: 'owner-application', category: 'people', page: 'workbench', scenario: 'hakka', target: { key: 'matching' }, title: `${inviteStatus === 'accepted' ? application.name : maskName(application.name)}申請加入「${hakka}」`, meta: `${application.dept}・剛剛` });
   return [...matchingEvents, ...scenario.notifications];
 }
 

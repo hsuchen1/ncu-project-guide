@@ -19,7 +19,7 @@ export const hakka: Scenario = {
   afterMustQuestion: 'role',
   questions: [
     { id: 'role', text: '先確認一件會影響招募條件的事：\n**你們希望隊友負責哪一塊？**', options: [
-      { label: '程式與 AI 串接', reply: '好，招募角色設為「程式與 AI 串接」，推薦人選依 Python、API 經驗排序。陳柏宇（資工二）最符合。', nodeNotes: { team: '程式＋AI ✎' }, next: 'scope' },
+      { label: '程式與 AI 串接', reply: '好，招募角色設為「程式與 AI 串接」，推薦人選依 Python、API 經驗排序。陳〇〇（資工二）最符合。', nodeNotes: { team: '程式＋AI ✎' }, next: 'scope' },
       { label: '介面設計', reply: '好，招募角色設為「介面設計」，推薦人選改以 Figma 與 App 經驗排序；程式部分改用無程式碼工具。', nodeNotes: { team: '介面設計 ✎' }, next: 'scope' },
       { label: '兩個都需要', reply: '我會分兩個角色各招 1 人：程式與 AI 串接、介面設計。團隊上限 5 人，名額足夠。', nodeNotes: { team: '招 2 人 ✎' }, next: 'scope' },
     ] },
@@ -35,13 +35,13 @@ export const hakka: Scenario = {
   ],
   chat: [
     { pattern: /隊友|找人|合作|同學|招募/, effect: 'matching', reply: '我幫你捲到「找隊友」。符合「二年級以上、每週 5 小時」的有 2 位推薦人選，另有 1 份收到的申請；李〇〇是一年級、蔡〇〇每週只有 2 小時，程式已標為不符。' },
-    { pattern: /兩週|2\s*週|縮短|期限/, question: 'crunch', reply: '如果只剩兩週：原型改做可點擊畫面、使用者測試縮成 3 位；若技術隊友來不及加入，改用無程式碼工具自己完成。\n（Demo 回覆）' },
+    { pattern: /兩週|2\s*週|縮短|期限/, question: 'crunch', reply: '如果只剩兩週：原型改做可點擊畫面、使用者測試縮成 3 位；若技術隊友來不及加入，改用無程式碼工具自己完成。' },
     { pattern: /預算|費用|錢/, effect: 'fast', reply: '這個專案可以 **NT$0** 完成：AI 服務用 Azure for Students 免費額度，原型用校園授權清單內的工具，錄音先用手機，再問客家學院有沒有可借的錄音空間。' },
     { pattern: /信|老師|請教/, effect: 'mail', reply: '我幫你打開了「人才與合作」格裡寫給陳秀琪老師（客家系，iTeacher 專長：客語、客語復振）的詢問信，請教客語拼音與語料來源。' },
   ],
   quickPrompts: ['幫我找符合條件的隊友', '只剩兩週要怎麼調整？', '幫我寫信問客語老師'],
   crunch: {
-    toggle: '模擬只剩 2 週', chip: '期限 2 週（急件重排）',
+    toggle: '若只剩 2 週', chip: '期限 2 週（急件重排）',
     nodeNotes: { proto: '改可點擊畫面 ✎', test: '3 位使用者 ✎' },
     aiOn: '已切換為 **2 週急件重排**：原型改做可點擊畫面、使用者測試縮成 3 位；若技術隊友來不及加入，改用無程式碼工具自己完成。',
     aiOff: '已還原為 **12/30 提案** 的原定時程。',
@@ -86,7 +86,7 @@ export const hakka: Scenario = {
     groupKey: 'space', itemId: 'studio', sentLabel: '11/27 已寄出・客家學院',
     sent: '請問 12 月中旬可否借用客家學院錄音間 2 小時，錄製 10 篇客語短文朗讀？是否需要老師簽名？',
     sample: '同學好，錄音間 12/8（二）14:00–16:00 可借，需指導老師簽名，可另借錄音筆 2 支，免費。',
-    status: ['ok', '12/8 可借'], meta: '客家學院｜範例回覆（模擬）：12/8（二）14:00–16:00・需老師簽名・可借錄音筆',
+    status: ['ok', '12/8 可借'], meta: '客家學院｜12/8（二）14:00–16:00・需老師簽名・可借錄音筆',
     ai: '我從回覆擷取到：**12/8（二）14:00–16:00 可借、需指導老師簽名、可借錄音筆 2 支**。\n已把錄音排進第 2 週，並在待辦加入「請指導老師簽借用單」。',
     pendingFlag: '1 件等回覆',
   },
@@ -124,13 +124,13 @@ export const hakka: Scenario = {
     teamLabel: '客家系三年級 ×2',
     pitch: '你好！我們是兩位客家系三年級學生，要報名 Microsoft x NCU AI 創新應用主題挑戰賽，想做一套更好的客語導讀系統。我們負責客語內容與使用者訪談，想找會寫程式、能串接 AI 服務的夥伴，每週約 5 小時，到 12/30 提案前。你的技能很符合，想邀請你一起參加！',
     candidates: [
-      { id: 'hk-chen', name: '陳柏宇', dept: '資訊工程學系', year: 2, skills: ['Python', 'FastAPI', 'Azure AI 服務', 'React'], hours: 6, hoursLabel: '每週 6 小時', reason: 'Python 與語音 API 經驗對上「程式與 AI 串接」；自填興趣有「語言科技」', email: 'partner.ncu.student@example.com', account: 'partner' },
-      { id: 'hk-huang', name: '黃〇〇', dept: '資訊管理學系', year: 3, skills: ['UI/UX', 'Figma', '前端'], hours: 5, hoursLabel: '每週 5 小時', reason: '做過兩個 App 介面，可補上「介面設計」', email: 'huang.demo@example.com' },
-      { id: 'hk-lee', name: '李〇〇', dept: '資訊工程學系', year: 1, skills: ['Python', '機器學習'], hours: 8, hoursLabel: '每週 8 小時', reason: '技能符合，但年級未達「二年級以上」', email: 'lee.demo@example.com' },
-      { id: 'hk-tsai', name: '蔡〇〇', dept: '數學系', year: 3, skills: ['Python', '資料分析'], hours: 2, hoursLabel: '每週 2 小時', reason: '會 Python，但可投入時間少於每週 5 小時', email: 'tsai.demo@example.com' },
+      { id: 'hk-chen', name: '陳柏宇', dept: '資訊工程學系', year: 2, skills: ['Python', 'FastAPI', 'Azure AI 服務', 'React'], hours: 6, hoursLabel: '每週 6 小時', reason: 'Python 與語音 API 經驗對上「程式與 AI 串接」；自填興趣有「語言科技」', email: 'boyu.chen@example.com', account: 'partner' },
+      { id: 'hk-huang', name: '黃詩涵', dept: '資訊管理學系', year: 3, skills: ['UI/UX', 'Figma', '前端'], hours: 5, hoursLabel: '每週 5 小時', reason: '做過兩個 App 介面，可補上「介面設計」', email: 'huang.uiux@example.com' },
+      { id: 'hk-lee', name: '李承恩', dept: '資訊工程學系', year: 1, skills: ['Python', '機器學習'], hours: 8, hoursLabel: '每週 8 小時', reason: '技能符合，但年級未達「二年級以上」', email: 'lee.csie@example.com' },
+      { id: 'hk-tsai', name: '蔡宜庭', dept: '數學系', year: 3, skills: ['Python', '資料分析'], hours: 2, hoursLabel: '每週 2 小時', reason: '會 Python，但可投入時間少於每週 5 小時', email: 'tsai.math@example.com' },
     ],
     applications: [
-      { id: 'hk-app-wu', name: '吳〇〇', dept: '中國文學系', year: 3, skills: ['Python 入門', '文案企劃'], hours: 5, hoursLabel: '每週 5 小時', email: 'wu.demo@example.com', message: '我修過 Python 入門，也很喜歡客家文化，想負責對話內容設計與提案簡報。' },
+      { id: 'hk-app-wu', name: '吳佩珊', dept: '中國文學系', year: 3, skills: ['Python 入門', '文案企劃'], hours: 5, hoursLabel: '每週 5 小時', email: 'wu.chinese@example.com', message: '我修過 Python 入門，也很喜歡客家文化，想負責對話內容設計與提案簡報。' },
     ],
   },
   boardPost: {
@@ -151,7 +151,7 @@ export const hakka: Scenario = {
     { id: 'seed-nocode', text: '讀無程式碼 AI 對話工具入門（約 3 小時）', source: '學習與指導' },
   ],
   resourceGroups: [
-    { key: 'people', name: '人才與合作', countLabel: '5 筆・iTeacher 教師與社群（找隊友見上方）', items: [
+    { key: 'people', name: '人才與合作', countLabel: '5 筆・iTeacher 教師與社群', items: [
       teacherItem('liu', '陳秀琪', '腔調選擇、客語記音與拼音標註、可合法使用的語料', [{ label: '寫詢問信', icon: 'mail', kind: 'draft', draft: 'mail', primary: true }]),
       teacherItem('ailab', '王家慶', '客語語音辨識與合成的可行性、需要多少錄音資料', [{ label: '寫諮詢信', icon: 'mail', kind: 'draft', draft: 'club', primary: true }]),
       { id: 'gdg', title: 'Google Developer Groups on Campus NCU', status: ['wait', '可請教技術・待聯繫'], meta: '課外組 115 名冊・全校性技術社群｜找會寫程式的同學', actions: [

@@ -8,7 +8,7 @@ import type { Scenario } from './types';
 export const borrowRules: Info = {
   eyebrow: 'EQUIPMENT / BORROWING RULES', title: '系學會器材室｜借用規則',
   lines: ['借用身分：本系學生優先，跨系學生需經器材股長同意', '借期：最長 7 天，可續借一次', '押金：學生證或 NT$500', '不可攜出校外；損壞需照價賠償', '查核日期 2026/11/20，實際規則以器材室公告為準。'],
-  source: '系學會器材室公告（示例）',
+  source: '系學會器材室公告',
 };
 
 export const panel: Scenario = {
@@ -39,13 +39,13 @@ export const panel: Scenario = {
     ] },
   ],
   chat: [
-    { pattern: /三天|3\s*天|縮短|期限/, question: 'crunch', reply: '如果期限縮成三天：我會先把「單區桌面試玩」當交付成果，展板製作改用紙板；多區若仍必須，就標記為阻礙並列出待確認的器材交期。\n（Demo 回覆）' },
+    { pattern: /三天|3\s*天|縮短|期限/, question: 'crunch', reply: '如果期限縮成三天：我會先把「單區桌面試玩」當交付成果，展板製作改用紙板；多區若仍必須，就標記為阻礙並列出待確認的器材交期。' },
     { pattern: /預算|省錢|500|花費/, effect: 'fast', reply: '若要把預算壓在 **NT$500 內**：建議採「方案 A：先做出效果」，控制板向系學會器材室借用（NT$0）、LED 改領前組剩料（NT$0），只需自購壓電片 ×6（NT$210）與珍珠板（NT$80），總計約 **NT$290**。' },
     { pattern: /信|mail|老師|詢問/i, effect: 'mail', reply: '我幫你打開了「人才與合作」格裡寫給陳慶瀚老師（資工系・嵌入式系統）的詢問信，可以先改成更正式或更短的版本再複製。' },
   ],
   quickPrompts: ['期限縮成 3 天會怎樣？', '怎麼把預算壓到 500 元內？', '幫我寫信問老師觸發問題'],
   crunch: {
-    toggle: '模擬改 3 天', chip: '期限 3 天（急件重排）',
+    toggle: '若改 3 天', chip: '期限 3 天（急件重排）',
     nodeNotes: { board: '改用紙板 ✎', test: '桌面試玩 ✎', show: '3 天後 ✎' },
     aiOn: '已切換為 **3 天急件重排**：展板改用紙板試作、整合測試改為桌面試玩；若公開展出仍為必要條件，場地格將保留「場地尚未確認」阻礙。',
     aiOff: '已還原為 **原定期限計畫**，恢復原定展板製作與正式展示時程。',
@@ -129,8 +129,23 @@ export const panel: Scenario = {
     { id: 'n3', category: 'space', title: '12/11 展出要在 12/2 前送課外組場地單', meta: '活動 7 日前（不含例假日）・今天', page: 'workbench', target: { key: 'space' } },
     { id: 'n4', category: 'space', title: '游藝館展覽室：室內飲食需事前申請並付清潔費', meta: '你的專案正在用這筆資源・昨天', page: 'workbench', target: { key: 'space', draft: 'form' } },
   ],
+  matching: {
+    roles: ['接線檢查（必要）', '感測器除錯（加分）'],
+    conditions: { minYear: 1, minHours: 1, until: '12/11 成果展前', mode: '短時協助' },
+    teamLabel: '林〇〇等 2 人',
+    pitch: '你好！我們在做「敲擊式互動展板」，12/11 成果展要展出。想請你週三陪我們檢查接線約 30 分鐘，看看感測器為什麼會誤觸發。方便的話想邀請你來幫忙！',
+    candidates: [
+      { id: 'pn-wang', name: '王建宏', dept: '電機工程學系', year: 3, skills: ['LED 矩陣', '焊接'], hours: 2, hoursLabel: '每週 2 小時', reason: '做過 LED 矩陣，週三晚上有空，對上「接線檢查」', email: 'wang.ee@example.com' },
+      { id: 'pn-chang', name: '張書瑋', dept: '物理學系', year: 2, skills: ['Arduino', '社課助教'], hours: 1, hoursLabel: '每週 1 小時', reason: 'Arduino 社課助教，週三下午有空', email: 'chang.phy@example.com' },
+      { id: 'pn-wu', name: '吳俊廷', dept: '資訊工程學系', year: 3, skills: ['感測器', 'Python'], hours: 1, hoursLabel: '每週 1 小時', reason: '做過感測器專題，可線上協助除錯，對上「感測器除錯」', email: 'wu.csie@example.com' },
+      { id: 'pn-hsieh', name: '謝欣怡', dept: '光電科學與工程學系', year: 2, skills: ['電路學'], hours: 0, hoursLabel: '本週沒有空檔', reason: '技能符合，但成果展前沒有可用時間', email: 'hsieh.op@example.com' },
+    ],
+    applications: [
+      { id: 'pn-app-lai', name: '賴彥廷', dept: '電機工程學系', year: 1, skills: ['Arduino'], hours: 1, hoursLabel: '每週 1 小時', email: 'lai.ee@example.com', message: '我剛開始學 Arduino，想來幫忙順便學怎麼查接線問題。' },
+    ],
+  },
   boardPost: {
-    team: '林小安等 2 人',
+    team: '林〇〇等 2 人',
     summary: '由專案工作台刊登：正在找短時協助，詳細任務見完整計畫。',
     tags: [{ category: 'people', label: '短時協助' }, { category: 'space', label: '測試場地' }],
     date: '12/11', members: 2, targetMembers: 3, collaboration: 'help', commitment: '短時協助，約 30 分鐘',
@@ -154,7 +169,7 @@ export const panel: Scenario = {
       ] },
       { id: 'peer', title: '找同學・短時協助', meta: '「陪我們檢查接線，週三約 30 分鐘」', actions: [
         { label: '刊登到布告欄', icon: 'pin', kind: 'publish' },
-        { label: '看推薦人選 (3)', icon: 'users', kind: 'info', info: { eyebrow: 'MATCHING / 3 CANDIDATES', title: '推薦人選｜短時接線協助', lines: ['王〇〇（電機三）・曾做 LED 矩陣・週三晚上有空', '張〇〇（物理二）・Arduino 社課助教・週三下午有空', '吳〇〇（資工三）・做過感測器專題・可線上協助', '雙方接受後才交換聯絡方式；可隨時撤回邀請。'] } },
+        { label: '前往找隊友', icon: 'users', kind: 'matching', primary: true },
       ] },
     ], more: [
       { id: 'wang', title: '王〇〇 同學（電機三）', status: ['ok', '開放合作'], meta: '自填：LED 矩陣、焊接｜週三晚上 2 小時', actions: [{ label: '邀請協助', icon: 'users', kind: 'toast', message: '已送出邀請，對方接受後會交換聯絡方式', primary: true }] },
@@ -186,7 +201,7 @@ export const panel: Scenario = {
       ] },
       { id: 'room', title: '志道樓一樓大活動室', status: ['wait', '需社團主辦'], meta: '課外組場地（R06）・有附屬展板', actions: [{ label: '看借用規則', icon: 'eye', kind: 'info', info: clubVenueRules('志道樓一樓大活動室') }] },
     ], more: [
-      { id: 'activity', title: '志道樓大活動室附屬展板', status: ['wait', '數量與可用性待確認'], meta: '附屬於場地・限場內使用（R07）', actions: [{ label: '看來源', icon: 'eye', kind: 'info', info: fromSource('S15', { eyebrow: 'EQUIPMENT / R07', title: '志道樓一樓大活動室附屬展板', lines: ['課外組文件示例列展板，附屬於場地並限場內使用。', '依賴大活動室的場地申請；當天數量與可用性待確認。'] }) }] },
+      { id: 'activity', title: '志道樓大活動室附屬展板', status: ['wait', '數量與可用性待確認'], meta: '附屬於場地・限場內使用（R07）', actions: [{ label: '看來源', icon: 'eye', kind: 'info', info: fromSource('S15', { eyebrow: 'EQUIPMENT / R07', title: '志道樓一樓大活動室附屬展板', lines: ['課外組文件列出展板，附屬於場地並限場內使用。', '依賴大活動室的場地申請；當天數量與可用性待確認。'] }) }] },
       { id: 'maker', title: 'ideaNCU 創意空間', status: ['no', '需核定社群'], meta: '核定團隊於活動前 7 個工作日申請', actions: [{ label: '看借用條件', icon: 'eye', kind: 'info', info: ideaGrant }] },
     ] },
     { key: 'award', name: '競賽與補助', countLabel: '3 筆資源', items: [

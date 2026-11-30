@@ -33,7 +33,8 @@ export type Applicant = Omit<Candidate, 'reason' | 'account'> & { message: strin
 
 export type Matching = {
   roles: string[];
-  conditions: { minYear: number; minHours: number; until: string; mode: string };
+  /** minYear 1 means any year; hoursUnit defaults to 每週 (use 當天 for one-day help). */
+  conditions: { minYear: number; minHours: number; until: string; mode: string; hoursUnit?: string };
   teamLabel: string;
   pitch: string;
   candidates: Candidate[];

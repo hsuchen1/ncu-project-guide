@@ -61,9 +61,18 @@ try {
   assert.match(await page.getByRole('dialog').getByRole('link', { name: '開啟原始頁面' }).getAttribute('href'), /cis\.ncu\.edu\.tw\/iTeacher\/home\/0x/);
   await page.keyboard.press('Escape');
   assert.match(await main().locator('.wb-dock').innerText(), /可調整旋轉/);
+  // The teammate panel stays hidden until 前往找隊友 is pressed, then opens below the resource cards.
+  assert.equal(await main().locator('#wb-matching').count(), 0);
+  await main().locator('#r-people').getByRole('button', { name: '前往找隊友' }).click();
+  const ppMatching = main().locator('#wb-matching');
+  await ppMatching.waitFor();
+  assert.equal(await main().locator('.wb-res-grid + #wb-matching').count(), 1);
+  assert.match(await ppMatching.innerText(), /不限年級/);
+  assert.match(await ppMatching.locator('[data-candidate="pp-kao"]').innerText(), /條件不符/);
+  await ppMatching.getByRole('button', { name: '收起找隊友' }).click();
   assert.equal(await main().locator('#wb-matching').count(), 0);
   await main().locator('#r-people').getByRole('button', { name: '貼上回覆，重新規劃' }).click();
-  await main().locator('#r-people').getByRole('button', { name: '貼上範例回覆' }).click();
+  await main().locator('#r-people').getByRole('button', { name: '從信箱帶入回覆' }).click();
   await main().locator('#r-people').getByRole('button', { name: /擷取並重新規劃/ }).click();
   assert.match(await main().locator('.wb-today-title').innerText(), /12\/3/);
   await main().getByRole('button', { name: /期限 一年內/ }).click();
@@ -84,6 +93,8 @@ try {
   await page.waitForURL('**/#workbench');
   assert.equal(await main().locator('#wb-title').innerText(), '客語導讀系統');
   const matching = main().locator('#wb-matching');
+  assert.equal(await matching.count(), 0);
+  await main().getByRole('button', { name: '去找隊友' }).click();
   await matching.waitFor();
   assert.match(await main().locator('#r-award').innerText(), /12\/4（五）23:59/);
   assert.match(await main().locator('#r-people').innerText(), /陳秀琪 老師（客家系）[\s\S]*王家慶 老師（資工系）/);
@@ -94,9 +105,11 @@ try {
   await matching.locator('[data-candidate="hk-chen"]').getByRole('button', { name: '邀請加入' }).click();
   await page.getByRole('dialog').getByRole('button', { name: '送出邀請' }).click();
   await page.getByRole('dialog').waitFor({ state: 'detached' });
-  assert.match(await matching.locator('[data-candidate="hk-chen"]').innerText(), /已邀請/);
+  // Names stay masked (surname + 〇〇) until both sides agree; then the full name appears with the contact.
+  assert.match(await matching.locator('[data-candidate="hk-chen"]').innerText(), /陳〇〇[\s\S]*已邀請/);
+  assert.match(await matching.locator('[data-application="hk-app-wu"]').innerText(), /吳〇〇/);
   await matching.locator('[data-application="hk-app-wu"]').getByRole('button', { name: '接受', exact: true }).click();
-  assert.match(await matching.locator('[data-application="hk-app-wu"]').innerText(), /wu\.demo@example\.com/);
+  assert.match(await matching.locator('[data-application="hk-app-wu"]').innerText(), /吳佩珊[\s\S]*wu\.chinese@example\.com/);
   await page.screenshot({ path: '.local/demo-hakka-owner.png', fullPage: true });
   await page.getByRole('button', { name: '布告欄', exact: true }).click();
   const recruit = page.locator('.project-card').filter({ hasText: '客語導讀系統' });
@@ -110,9 +123,10 @@ try {
   await bell().click();
   await page.locator('.notify-item', { hasText: '邀請你加入「客語導讀系統」' }).click();
   const invite = page.getByRole('dialog');
-  await invite.getByRole('heading', { name: /邀請你加入/ }).waitFor();
+  await invite.getByRole('heading', { name: /^林〇〇 邀請你加入/ }).waitFor();
   await invite.getByRole('button', { name: '接受邀請' }).click();
-  assert.match(await invite.innerText(), /demo\.ncu\.student@example\.com/);
+  await invite.getByRole('heading', { name: /^林小安 邀請你加入/ }).waitFor();
+  assert.match(await invite.innerText(), /xiaoan\.lin@example\.com/);
   await page.screenshot({ path: '.local/demo-hakka-partner.png' });
   await invite.getByRole('button', { name: '關閉', exact: true }).click();
   await page.getByRole('button', { name: /，個人選單$/ }).click();
@@ -125,7 +139,7 @@ try {
   const apply = page.getByRole('dialog');
   await apply.locator('textarea[name="help"]').fill('我可以負責後端與語音 API 串接。');
   await apply.locator('input[name="availability"]').fill('每週 6 小時');
-  await apply.getByRole('button', { name: '確認送出模擬申請' }).click();
+  await apply.getByRole('button', { name: '確認送出申請' }).click();
   await apply.waitFor({ state: 'detached' });
 
   // Back to the project owner: both the accepted invitation and the new application are visible.
@@ -135,7 +149,8 @@ try {
   await page.locator('.notify-item', { hasText: '陳柏宇接受了你的邀請' }).click();
   await page.waitForURL('**/#workbench');
   await main().locator('#wb-matching').waitFor();
-  assert.match(await main().locator('[data-candidate="hk-chen"]').innerText(), /雙方已同意[\s\S]*partner\.ncu\.student@example\.com/);
+  assert.match(await main().locator('[data-candidate="hk-chen"]').innerText(), /雙方已同意[\s\S]*boyu\.chen@example\.com/);
+  // 陳柏宇 already agreed through the invitation, so the application shows the full name too.
   assert.match(await main().locator('[data-application="partner-app"]').innerText(), /陳柏宇[\s\S]*語音 API/);
   assert.match(await main().locator('.wb-chips').innerText(), /隊友 1 人/);
 
@@ -153,13 +168,18 @@ try {
   await page.waitForURL('**/#workbench');
   assert.equal(await main().locator('#wb-title').innerText(), '校園議題投票台');
   await main().locator('#r-equip').getByRole('button', { name: '貼上回覆，重新規劃' }).click();
-  await main().locator('#r-equip').getByRole('button', { name: '貼上範例回覆' }).click();
+  await main().locator('#r-equip').getByRole('button', { name: '從信箱帶入回覆' }).click();
   await main().locator('#r-equip').getByRole('button', { name: /擷取並重新規劃/ }).click();
   assert.match(await main().locator('.wb-today-title').innerText(), /12\/3/);
   await main().locator('#r-space').getByRole('button', { name: '學生會主辦', exact: true }).click();
   assert.match(await main().locator('#r-space .st').first().innerText(), /可走正式流程/);
   await main().locator('.wb-quick-prompts button', { hasText: '中立' }).click();
   await main().locator('.wb-dock').getByText(/中立題目設計/).last().waitFor();
+  await main().locator('#r-people').getByRole('button', { name: '前往找隊友' }).click();
+  const voteMatching = main().locator('#wb-matching');
+  await voteMatching.waitFor();
+  assert.match(await voteMatching.innerText(), /當天至少 2 小時/);
+  assert.match(await voteMatching.locator('[data-candidate="vt-ho"]').innerText(), /條件不符/);
   await page.screenshot({ path: '.local/demo-vote.png', fullPage: true });
 
   // The other two picked topics open their own workbench content too.
@@ -170,6 +190,9 @@ try {
   await page.waitForURL('**/#workbench');
   assert.equal(await main().locator('#wb-title').innerText(), '雙人反應挑戰');
   assert.match(await main().locator('.wb-flow').innerText(), /判定與計分/);
+  assert.equal(await main().locator('#wb-matching').count(), 0);
+  await main().locator('#r-people').getByRole('button', { name: '前往找隊友' }).click();
+  await main().locator('#wb-matching [data-candidate="rx-chou"]').waitFor();
 
   // Mobile layout stays within the viewport.
   for (const width of [768, 390]) {

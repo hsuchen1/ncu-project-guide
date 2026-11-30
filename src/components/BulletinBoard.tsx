@@ -71,7 +71,7 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
     const todoId = `board-${project.id}`;
     if (hasTodo(todoId)) return;
     addTodo(todoId, `參考交接卡：${project.title}`, '布告欄經驗');
-    setToast(`已將「${project.title}」加入我的待辦（模擬），可至專案工作台查看。`);
+    setToast(`已將「${project.title}」加入我的待辦，可至專案工作台查看。`);
   };
   const openContact = (project: BulletinProject) => setModal({ kind: 'contact', project });
   const submitContact = (project: BulletinProject) => {
@@ -90,7 +90,7 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
       const hours = Number.parseInt(profile.weeklyHours, 10) || 0;
       addApplication({ id: PARTNER_APPLICATION_ID, projectTitle: project.title, name: profile.name, dept: profile.department, year: 2, skills: profile.skills.slice(0, 4), hours, hoursLabel: `每週 ${profile.weeklyHours || '未填'}`, email: profile.email, message: values.help || values.introduction });
     }
-    setToast('已送出模擬申請，等待團隊確認');
+    setToast('已送出申請，等待團隊確認');
   };
 
   return (
@@ -98,7 +98,7 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
       <div className="board-container">
         <div className="board-head">
           <div><p className="board-eyebrow"><span aria-hidden="true">//</span> NCU / BULLETIN BOARD</p><h1 id="board-title" className="board-title">校園<span>布告欄</span></h1><p className="board-subtitle">進行中的專案可以加入；已結案的留下經驗，讓下一組接得起。</p></div>
-          <aside className="board-archive" aria-label={`展示用模擬資料，共 ${boardProjects.length} 筆；不代表真實招募資訊`}><span>PROJECT ARCHIVE / 02</span><span>DEMO DATA · {formatCount(boardProjects.length)} RECORDS</span></aside>
+          <aside className="board-archive" aria-label={`共 ${boardProjects.length} 筆專案`}><span>PROJECT ARCHIVE / 02</span><span>ALL PROJECTS · {formatCount(boardProjects.length)} RECORDS</span></aside>
         </div>
         <BoardFilters projects={boardProjects} filter={filter} onFilter={setFilter} resFilter={resFilter} onResFilter={setResFilter} search={search} onSearch={setSearch} />
         <span className="sr-only" role="status">目前顯示 {projects.length} 個專案</span>

@@ -100,7 +100,7 @@ try {
   assert.equal(await page.locator('.wb-collapse-all').isVisible(), true);
 
   // Equipment reply paste -> re-plan updates Today card & status.
-  await page.locator('#r-equip').getByRole('button', { name: '貼上範例回覆' }).click();
+  await page.locator('#r-equip').getByRole('button', { name: '從信箱帶入回覆' }).click();
   await page.locator('#r-equip').getByRole('button', { name: /擷取並重新規劃/ }).click();
   assert.match(await page.locator('.wb-today-title').innerText(), /12\/4 下午到器材室取控制板/);
 

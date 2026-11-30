@@ -61,7 +61,7 @@ export const bulletinProjects: BulletinProject[] = [
     resourceCounts: { people: 3, learn: 2, equip: 4, space: 2, award: 1, exp: 2 },
   },
   {
-    id: '02', status: 'open', title: '敲擊式互動展板', team: '林小安等 2 人', mine: true,
+    id: '02', status: 'open', title: '敲擊式互動展板', team: '林〇〇等 2 人', mine: true,
     summary: '單區亮燈已完成，需要協助檢查多區觸發問題。',
     tags: [{ category: 'equip', label: '多區觸發除錯' }, { category: 'space', label: '成果展場地' }],
     date: '12/11', members: 2, targetMembers: 3, collaboration: 'help', commitment: '短時技術協助，約 30 分鐘',
@@ -106,12 +106,12 @@ export const bulletinProjects: BulletinProject[] = [
     date: '2026/05', members: 3,
     outcome: '完成可供雙人挑戰的反應時間裝置，包含燈號提示、搶按判定與結果顯示。',
     handoff: {
-      used: '控制板、兩顆大型按鈕、LED 燈與木板外殼。先用鍵盤驗證判定程式，再接上實體按鈕；設備借用流程另整理為示例。',
+      used: '控制板、兩顆大型按鈕、LED 燈與木板外殼。先用鍵盤驗證判定程式，再接上實體按鈕；設備借用流程另整理在附件。',
       challenge: '兩人幾乎同時按下時，原本的判定順序會偏向先讀取的按鈕；另外，按鈕彈跳也會產生重複訊號。',
       improve: '先寫好同時按壓與誤觸的測試案例，以時間戳記判定，再逐顆加入硬體並測試去彈跳；最後才固定外殼。',
       conditions: '適合有基礎程式與控制板接線經驗的小組，以室內、低電壓的按鈕互動原型為前提。',
       attachments: ['接線圖.pdf', '材料清單.csv', '雙按鈕測試紀錄.pdf', '控制板借用經驗.md'],
-      checkedAt: '2026/05/30', remaining: '示例剩料：按鈕、短導線與木板邊料。僅作 Demo，不代表目前可領取。',
+      checkedAt: '2026/05/30', remaining: '剩料：按鈕、短導線與木板邊料，可聯絡計畫人領取。',
     },
   },
   {
@@ -126,7 +126,7 @@ export const bulletinProjects: BulletinProject[] = [
       improve: '場勘時先畫出電源與人流路徑，向場地管理單位確認供電方式；防水與夜間亮度至少預留兩天測試。',
       conditions: '適合短期戶外展覽規劃參考；現場供電、天候與使用規範需向管理單位重新確認。',
       attachments: ['場地申請範例.pdf', '燈籠材料清單.csv', '戶外測試紀錄.pdf', '電源配置示意.pdf'],
-      checkedAt: '2025/12/22', remaining: '示例資源：燈籠骨架尺寸與燈條裁切紀錄；不提供實際器材借用。',
+      checkedAt: '2025/12/22', remaining: '可參考資源：燈籠骨架尺寸與燈條裁切紀錄。',
     },
   },
   {
@@ -141,7 +141,7 @@ export const bulletinProjects: BulletinProject[] = [
       improve: '先請老師審閱內容並記錄圖片授權，再向總務處確認可放置位置與固定方式，核可後才批次印製。',
       conditions: '適合靜態資訊導覽，須有植物知識審閱者；使用照片、文字及校園空間前應另行確認授權與申請。',
       attachments: ['植物解說網頁模板.zip', '內容審閱清單.pdf', '樣牌尺寸圖.pdf'],
-      checkedAt: '2025/11/28', remaining: '示例資源：網頁模板與樣牌尺寸；沒有可下載的真實檔案或可領材料。',
+      checkedAt: '2025/11/28', remaining: '可參考資源：網頁模板與樣牌尺寸。',
     },
   },
   {
@@ -156,7 +156,7 @@ export const bulletinProjects: BulletinProject[] = [
       improve: '先測一區、確認穩定再擴到多區；每擴一區就重跑一次測試清單，並把線長控制在 30 公分內。',
       conditions: '適合室內、低電壓的敲擊互動展板；借用器材與展覽場地前請先確認申請身分。',
       attachments: ['接線圖.pdf', '材料清單.csv', '多區測試紀錄.pdf', '場地申請範例.pdf'],
-      checkedAt: '2026/05/30', remaining: '示例剩料：LED 燈條 ×2（雙人反應挑戰組另留）。僅作 Demo，不代表目前可領取。',
+      checkedAt: '2026/05/30', remaining: '剩料：LED 燈條 ×2（雙人反應挑戰組另留），可聯絡計畫人領取。',
     },
   },
   {
@@ -171,7 +171,7 @@ export const bulletinProjects: BulletinProject[] = [
       improve: '先用公式估算轉速與扭力再買馬達；單輪穩定後才做雙輪，每次只改一個變數並記錄落點。',
       conditions: '適合一學期以上、有指導老師的機構專題；使用工廠前需完成安全講習。',
       attachments: ['馬達選型表.xlsx', '機構草圖.pdf', '落點測試影片清單.pdf'],
-      checkedAt: '2025/06/30', remaining: '示例剩料：鋁擠型 20×20 ×4、無刷馬達 ×1。僅作 Demo。',
+      checkedAt: '2025/06/30', remaining: '剩料：鋁擠型 20×20 ×4、無刷馬達 ×1，可聯絡計畫人領取。',
     },
   },
   {
@@ -186,7 +186,7 @@ export const bulletinProjects: BulletinProject[] = [
       improve: '先確定腔調與拼音方案，再從 10 篇短文做起；第一週就找到技術隊友，分工會順很多。',
       conditions: '適合短期提案或競賽原型；語料與錄音的使用需先取得授權並標註出處。',
       attachments: ['客語短文語料表.xlsx', '使用者訪談紀錄.pdf', '錄音流程說明.pdf'],
-      checkedAt: '2025/12/20', remaining: '示例資源：30 篇已標拼音的短文語料，使用需標註出處。僅作 Demo。',
+      checkedAt: '2025/12/20', remaining: '可參考資源：30 篇已標拼音的短文語料，使用需標註出處。',
     },
   },
 ];

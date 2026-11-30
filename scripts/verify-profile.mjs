@@ -74,7 +74,7 @@ try {
   assert.equal(await profilePage.locator('.profile-section').count(), 7);
   assert.equal(await profilePage.locator('input').count(), 0);
   assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'), '100');
-  assert.equal(await page.getByText('demo.ncu.student@example.com', { exact: true }).isVisible(), true);
+  assert.equal(await page.getByText('xiaoan.lin@example.com', { exact: true }).isVisible(), true);
   assert.equal(await profilePage.getByText('僅本人可見', { exact: true }).count(), 2);
   await page.evaluate(() => document.fonts.ready);
   await page.locator('.member-toast.visible').waitFor({ state: 'hidden', timeout: 6000 });
