@@ -23,14 +23,7 @@ export function createRequirement(input: string, profile?: Profile, topic = ''):
   if (/機械手臂/.test(text) && /分類|辨識/.test(text)) direction = 'sort';
   else if (/機械手臂/.test(text) && /手勢/.test(text)) direction = 'gesture';
   const answers: Requirement['answers'] = {};
-  const deadline = input.match(/(?:[一二三四五六七八九十兩\d]+\s*(?:週|周|天|個月))(?:內|時間)?/);
-  const budget = input.match(/(?:預算\s*)([\d,]+)\s*元/);
-  if (deadline) answers.deadline = deadline[0];
-  if (budget) answers.budget = `NT$${budget[1]}`;
-  if (direction === 'panel' && /敲|亮/.test(input)) { answers.goal = '讓觀眾敲擊區塊觸發燈光'; answers.outcome = '可在成果展試玩的敲擊亮燈展板'; }
-  if (/場地已有安排|已有場地/.test(input)) answers.venue = '已有安排，使用規則待查';
-  if (/社團成果展/.test(input)) answers.scene = '社團成果展觀眾試玩';
-  if (/不同區塊|多區/.test(input)) answers.must = '不同區塊敲擊時分別亮燈（多區互動）';
+  // Choices remain empty until the user explicitly selects or enters an answer.
   const resources: Requirement['resources'] = [];
   for (const label of ['控制板', '按鈕', '筆電', '相機', '三腳架', 'LED 燈條', '木板']) if (input.includes(label) && /手上|有一|已有|我們有|留下/.test(input)) resources.push({ label, source: '使用者已確認', active: true });
   if (/會.*程式/.test(input)) resources.push({ label: /沒接過電路/.test(input) ? '基礎程式能力；無接線經驗' : '程式能力', source: '使用者已確認', active: true });
