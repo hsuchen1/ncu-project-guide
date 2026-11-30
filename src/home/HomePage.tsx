@@ -5,6 +5,7 @@ import { resourceCategories, type ResourceCategory } from '../data/bulletinProje
 import { examplePrompts, placeholders, resourceDescriptions } from '../data/workbench';
 import { useDemo } from '../state/DemoContext';
 import type { Page } from '../components/Header';
+import CampusIllustration from '../components/CampusIllustration';
 import './home.css';
 
 type Mode = 'idea' | 'res';
@@ -36,7 +37,7 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
         <h1 id="hero-title">有點子，就<span className="highlight">開工</span>。</h1>
         <p className="subtitle">從想法、資源到合作夥伴，找到你的實作路徑。</p>
       </section>
-      <div className="campus-art" aria-hidden="true"><i className="crosshair campus-cross" /><img src={`${import.meta.env.BASE_URL}assets/ncu-gate.png`} alt="" /></div>
+      <CampusIllustration />
       <section className="project-panel" aria-label="專案規劃輸入區">
         <svg className="panel-frame" viewBox="0 0 1093 410" preserveAspectRatio="none" aria-hidden="true">
           <defs><pattern id="hatching" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 3 3 0" stroke="#202020" strokeWidth=".55" /></pattern></defs>

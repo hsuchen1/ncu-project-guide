@@ -57,7 +57,7 @@ export default function Header({ page, onNavigate, onLogout }: { page: Page; onN
   return (
     <header className="header">
       <div className="brand" aria-label="中大開工指南 NCU Innovation Hub">
-        <img className="brand-mark" src={`${import.meta.env.BASE_URL}assets/ncu-logo.png`} alt="" />
+        <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
         <div><div className="brand-name">中大開工指南</div><div className="brand-english">NCU Innovation Hub</div></div>
       </div>
       <span className="header-slash" aria-hidden="true" />
