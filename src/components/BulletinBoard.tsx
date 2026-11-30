@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { resourceCategories, type BulletinProject, type OpenProject, type ResourceCategory } from '../data/bulletinProjects';
+import { useAuth } from '../auth/AuthContext';
+import { PARTNER_APPLICATION_ID } from './InviteModal';
 import { useDemo } from '../state/DemoContext';
 import ProjectCard from './ProjectCard';
-import { ContactModal, HandoffModal, JoinApplicationModal, ProjectDetailModal } from './ProjectModals';
+import { ContactModal, HandoffModal, JoinApplicationModal, ProjectDetailModal, type ApplicationValues } from './ProjectModals';
 import './bulletin-board.css';
 
 type Filter = 'all' | 'open' | 'closed';
@@ -41,7 +43,11 @@ function BoardFilters({ projects, filter, onFilter, resFilter, onResFilter, sear
 }
 
 export default function BulletinBoard({ hidden }: { hidden: boolean }) {
-  const { boardProjects, hasTodo, addTodo } = useDemo();
+  const { boardProjects: storedProjects, hasTodo, addTodo, addApplication } = useDemo();
+  const { account, profile } = useAuth();
+  // "Mine" belongs to the main demo login; the second login (test2) sees those posts as someone else's.
+  const ownerTitles = new Set(storedProjects.filter(project => project.status === 'open' && project.mine).map(project => project.title));
+  const boardProjects = account === 'partner' ? storedProjects.map(project => project.status === 'open' ? { ...project, mine: false } : project) : storedProjects;
   const [filter, setFilter] = useState<Filter>('all');
   const [resFilter, setResFilter] = useState<ResFilter>('all');
   const [search, setSearch] = useState('');
@@ -75,10 +81,15 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
   const apply = (project: BulletinProject) => {
     if (project.status === 'open' && !project.mine && !pending.has(project.id)) setModal({ kind: 'application', project });
   };
-  const submit = (project: OpenProject) => {
+  const submit = (project: OpenProject, values: ApplicationValues) => {
     if (project.mine || pending.has(project.id)) return;
     setPending(previous => new Set(previous).add(project.id));
     setModal(null);
+    // A test2 application to the main account's project shows up in that project's matching panel.
+    if (account === 'partner' && ownerTitles.has(project.title)) {
+      const hours = Number.parseInt(profile.weeklyHours, 10) || 0;
+      addApplication({ id: PARTNER_APPLICATION_ID, projectTitle: project.title, name: profile.name, dept: profile.department, year: 2, skills: profile.skills.slice(0, 4), hours, hoursLabel: `每週 ${profile.weeklyHours || '未填'}`, email: profile.email, message: values.help || values.introduction });
+    }
     setToast('已送出模擬申請，等待團隊確認');
   };
 
@@ -99,7 +110,7 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
       {modal?.kind === 'detail' && (modal.project.status === 'open'
         ? <ProjectDetailModal project={modal.project} pending={pending.has(modal.project.id)} onClose={() => setModal(null)} onApply={() => apply(modal.project)} onContact={() => openContact(modal.project)} />
         : <HandoffModal project={modal.project} saved={hasTodo(`board-${modal.project.id}`)} onClose={() => setModal(null)} onSave={() => save(modal.project)} onContact={() => openContact(modal.project)} />)}
-      {modal?.kind === 'application' && <JoinApplicationModal project={modal.project} onClose={() => setModal(null)} onSubmit={() => submit(modal.project)} />}
+      {modal?.kind === 'application' && <JoinApplicationModal project={modal.project} onClose={() => setModal(null)} onSubmit={values => submit(modal.project, values)} />}
       {modal?.kind === 'contact' && <ContactModal project={modal.project} onClose={() => setModal(null)} onSubmit={() => submitContact(modal.project)} />}
     </main>
   );

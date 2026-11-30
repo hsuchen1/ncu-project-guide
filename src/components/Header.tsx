@@ -2,16 +2,54 @@ import { Bell, Layers, Sparkles, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import UserMenu from '../auth/UserMenu';
-import { notifications } from '../data/workbench';
+import { scenarios, type Notice } from '../data/scenarios';
+import type { ScenarioId } from '../data/workbench';
 import { useDemo } from '../state/DemoContext';
+import InviteModal, { PARTNER_APPLICATION_ID, partnerCandidate } from './InviteModal';
 
 export type Page = 'project-plan' | 'explore' | 'pick' | 'workbench' | 'bulletin-board' | 'profile';
 export const planPages: Page[] = ['project-plan', 'explore', 'pick', 'workbench'];
 
+type Item = Notice & { scenario?: ScenarioId; invite?: boolean };
+
+
+/** Builds the bell list for whichever demo login is active; matching events appear on both sides. */
+function useNotifications(): Item[] {
+  const { account, accounts } = useAuth();
+  const { scenario, invites, reviews, boardApplications } = useDemo();
+  const hakka = scenarios.hakka.title;
+  const inviteStatus = invites[partnerCandidate.id];
+  const application = boardApplications.find(item => item.id === PARTNER_APPLICATION_ID);
+  const review = application ? reviews[application.id] : undefined;
+  if (account === 'partner') {
+    const items: Item[] = [];
+    if (inviteStatus) items.push({
+      id: `invite-${inviteStatus}`, category: 'people', page: 'workbench', invite: true,
+      title: inviteStatus === 'invited' ? `${accounts.owner.name}邀請你加入「${hakka}」` : inviteStatus === 'accepted' ? `你已加入「${hakka}」，可查看聯絡方式` : `你已婉拒「${hakka}」的邀請`,
+      meta: inviteStatus === 'invited' ? '程式與 AI 串接・符合你的技能・剛剛' : `${hakka}・剛剛`,
+    });
+    if (review) items.push({ id: `application-${review}`, category: 'people', page: review === 'accepted' ? 'workbench' : 'bulletin-board', scenario: review === 'accepted' ? 'hakka' : undefined, title: review === 'accepted' ? `${accounts.owner.name}接受了你的加入申請` : `「${hakka}」婉拒了你的加入申請`, meta: review === 'accepted' ? '已交換聯絡方式・剛剛' : '剛剛' });
+    items.push(
+      { id: 'partner-skill', category: 'people', page: 'bulletin-board', title: '布告欄有專案正在找「Python」與 AI 串接', meta: '依你的個人檔案推薦・今天' },
+      { id: 'partner-contest', category: 'award', page: 'bulletin-board', title: 'AI 創新應用挑戰賽 12/30 提案截止', meta: '可跨系組隊・昨天' },
+    );
+    return items;
+  }
+  const matchingEvents: Item[] = [];
+  if (inviteStatus === 'accepted' || inviteStatus === 'declined') matchingEvents.push({
+    id: `owner-invite-${inviteStatus}`, category: 'people', page: 'workbench', scenario: 'hakka', target: { key: 'matching' },
+    title: inviteStatus === 'accepted' ? `${accounts.partner.name}接受了你的邀請，已交換聯絡方式` : `${accounts.partner.name}婉拒了你的邀請`, meta: `${hakka}・剛剛`,
+  });
+  if (application && !review) matchingEvents.push({ id: 'owner-application', category: 'people', page: 'workbench', scenario: 'hakka', target: { key: 'matching' }, title: `${application.name}申請加入「${hakka}」`, meta: `${application.dept}・剛剛` });
+  return [...matchingEvents, ...scenario.notifications];
+}
+
 function NotificationMenu({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const { signedIn } = useAuth();
-  const { jumpToResource } = useDemo();
+  const { jumpToResource, setScenario, scenario } = useDemo();
+  const notifications = useNotifications();
   const [open, setOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -38,6 +76,8 @@ function NotificationMenu({ onNavigate }: { onNavigate: (page: Page) => void }) 
             return <button type="button" key={item.id} className={`notify-item c-${item.category}${isUnread ? ' is-unread' : ''}`} onClick={() => {
               setReadIds(previous => new Set(previous).add(item.id));
               setOpen(false);
+              if (item.invite) { setInviteOpen(true); return; }
+              if (item.scenario && item.scenario !== scenario.id) setScenario(item.scenario);
               if (item.target) jumpToResource(item.target.key, item.target.draft);
               onNavigate(item.page);
             }}>
@@ -47,6 +87,7 @@ function NotificationMenu({ onNavigate }: { onNavigate: (page: Page) => void }) 
             </button>;
           })}
       </div>}
+      {inviteOpen && <InviteModal onClose={() => setInviteOpen(false)} />}
     </div>
   );
 }

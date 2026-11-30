@@ -3,6 +3,7 @@ import { Check, ChevronDown, ChevronUp, ListChecks, RotateCcw, SlidersHorizontal
 import type { Page } from '../components/Header';
 import WorkflowStepper from '../components/WorkflowStepper';
 import { answer, requirementChoices, type Field } from '../data/exploration';
+import { scenarioForDirection } from '../data/scenarios';
 import { useExploration } from '../state/ExplorationContext';
 import { useDemo } from '../state/DemoContext';
 import { useAuth } from '../auth/AuthContext';
@@ -63,7 +64,7 @@ function RequirementField({ label, value, choices, confirmed, onChange }: {
 
 export default function Exploration({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const { state, update, confirm, reset } = useExploration();
-  const { setProjectTitle, startPlan, plan } = useDemo();
+  const { setScenario, startPlan, plan } = useDemo();
   const { notify, signedIn } = useAuth();
   const [showAllResources, setShowAllResources] = useState(false);
   const draft = state.draft;
@@ -95,7 +96,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   />;
   const saveDirection = () => {
     confirm();
-    setProjectTitle(draft.title);
+    setScenario(scenarioForDirection(draft.direction), draft.title);
     startPlan({ mode: plan.mode, prompt: draft.input, files: plan.files });
     notify('已儲存方向。');
     onNavigate('workbench');

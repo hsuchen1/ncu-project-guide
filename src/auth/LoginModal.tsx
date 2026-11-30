@@ -19,7 +19,7 @@ export default function LoginModal() {
       {error && <p className="member-error" role="alert">{error}</p>}
       <button className="member-button primary login-submit" type="submit">登入</button>
     </form>
-    <div className="login-demo-account"><span>DEMO ACCOUNT</span><p>帳號 <code>test</code> ／ 密碼 <code>299792458</code></p></div>
+    <div className="login-demo-account"><span>DEMO ACCOUNT</span><p>發起人：帳號 <code>test</code>（林小安）</p><p>受邀同學：帳號 <code>test2</code>（陳柏宇・資工二）</p><p>密碼皆為 <code>299792458</code></p></div>
     <p className="member-fineprint">僅限虛擬資料展示，非正式身分驗證。請勿輸入真實帳號、密碼或私人聯絡資訊。</p>
   </Modal>;
 }

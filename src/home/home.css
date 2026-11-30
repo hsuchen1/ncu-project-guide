@@ -101,3 +101,5 @@
 @media (max-width: 900px) {
   .workspace { padding-bottom: 430px; }
 }
+.user-menu-empty { margin: 2px 12px 8px; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+.user-menu > button.user-menu-project[aria-current="true"] { background: #f2ebe0; }

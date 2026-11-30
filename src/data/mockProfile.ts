@@ -16,3 +16,18 @@ export const mockProfile: Profile = {
   portfolio: [{ id: 'demo-portfolio', title: '校園議題投票台 Demo', description: '虛擬展示作品，暫未提供外部連結。', url: '' }],
   links: [], notes: '平日晚間及週末較方便合作，希望優先參與具有明確實作目標的專案。',
 };
+
+// Second demo login (test2): the classmate who receives the Hakka-reader invitation.
+// Kept in memory only, so it never touches the stored profile of the main demo account.
+export const partnerProfile: Profile = {
+  name: '陳柏宇', department: '資訊工程學系', email: 'partner.ncu.student@example.com', contact: '',
+  bio: '資工系二年級，喜歡用 AI 做語言相關的應用，想找跨領域的隊友一起參加競賽。',
+  skills: ['Python', 'FastAPI', 'Azure AI 服務', 'React'], tools: ['VS Code', 'GitHub', 'Postman'],
+  interests: ['語言科技', '人工智慧', '黑客松'],
+  availability: 'open', weeklyHours: '6 小時', startDate: '2026-12-01', endDate: '2027-01-31',
+  equipment: ['筆記型電腦'], software: ['VS Code', 'Azure for Students'],
+  experiences: [
+    { id: 'partner-project', kind: 'project', title: '課程助教聊天機器人', description: '用 Python 串接語言模型 API，回答課程常見問題。' },
+  ],
+  portfolio: [], links: [], notes: '平日晚上可以線上討論。',
+};

@@ -15,7 +15,7 @@ export function ProjectDetailModal({ project, pending, onClose, onApply, onConta
   return (
     <Modal title={project.title} eyebrow={`PROJECT PLAN / ${project.id} · DEMO DATA`} onClose={onClose}>
       <p className="dialog-byline">{project.team} {project.mine && <span className="project-mine">我的專案</span>}</p>
-      <div className="document-meta"><span>截止 {project.date}</span><span>團隊 {project.members} / {project.targetMembers} 人</span><span>{project.collaboration === 'help' ? '短時技術協助' : '正式組隊'}</span></div>
+      <div className="document-meta"><span>截止 {project.date}</span><span>團隊 {project.members} / {project.targetMembers} 人</span><span>{project.collaboration === 'help' ? '短時技術協助' : '正式組隊'}</span>{project.conditions && <span>條件：{project.conditions.join('・')}</span>}</div>
       <div className="document-columns">
         <section className="document-section"><h3>專案目標</h3><p>{project.goal}</p></section>
         <section className="document-section"><h3>預期成果</h3><p>{project.outcome}</p></section>
@@ -65,14 +65,16 @@ export function HandoffModal({ project, saved, onClose, onSave, onContact, close
   );
 }
 
+export type ApplicationValues = { help: string; availability: string; introduction: string };
 export function JoinApplicationModal({ project, onClose, onSubmit }: {
-  project: OpenProject; onClose: () => void; onSubmit: () => void;
+  project: OpenProject; onClose: () => void; onSubmit: (values: ApplicationValues) => void;
 }) {
   return (
     <Modal title="申請加入" eyebrow={`APPLICATION / ${project.id} · DEMO ONLY`} onClose={onClose}>
       <p className="application-project">{project.title}<span>{project.team}</span></p>
       <p className="demo-note application-notice">此為前端模擬申請。內容不會傳送至團隊，也不會交換聯絡方式；重新整理後狀態會重設。</p>
-      <form className="application-form" onSubmit={event => { event.preventDefault(); onSubmit(); }}>
+      <form className="application-form" onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget); onSubmit({ help: String(data.get('help') || ''), availability: String(data.get('availability') || ''), introduction: String(data.get('introduction') || '') }); }}>
+        {project.conditions && <p className="demo-note">招募條件：{project.conditions.join('・')}；程式會依你的個人檔案核對。</p>}
         <label>我可以提供的協助 <span>必填</span><textarea name="help" required maxLength={1000} rows={3} placeholder="例如：製作前端畫面、協助接線或活動宣傳" /></label>
         <label>可投入的時間 <span>必填</span><input name="availability" required maxLength={150} placeholder="例如：每週三晚上 2 小時" /></label>
         <label>自我介紹或補充說明 <span>選填</span><textarea name="introduction" maxLength={1500} rows={3} placeholder="簡單介紹你的相關經驗或想一起嘗試的事" /></label>

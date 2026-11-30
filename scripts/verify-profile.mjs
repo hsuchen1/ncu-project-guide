@@ -59,7 +59,7 @@ try {
   await page.getByLabel('密碼', { exact: true }).press('Enter');
   await user().waitFor();
   assert.ok(page.url().endsWith('#bulletin-board'));
-  assert.equal(await page.getByRole('article').count(), 8);
+  assert.equal(await page.getByRole('article').count(), 10);
   assert.equal(await page.evaluate(() => JSON.stringify(localStorage).includes('299792458')), false);
   await page.reload(); await user().waitFor();
   await user().click();

@@ -34,3 +34,4 @@
 .user-menu > button > span { margin-left: auto; font: 10px/1 var(--font-mono); color: #7b7369; }
 @media (max-width: 900px) { .member-trigger { width: 150px; height: 40px; padding: 4px 9px; gap: 7px; } }
 @media (max-width: 540px) { .member-trigger { width: 118px; min-width: 0; height: 35px; font-size: 12px; padding: 4px 7px; gap: 5px; } .member-avatar.small { width: 24px; height: 24px; font-size: 13px; } }
+.login-demo-account p + p { margin-top: 2px; }

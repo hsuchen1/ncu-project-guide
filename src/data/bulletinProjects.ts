@@ -27,6 +27,8 @@ export type OpenProject = ProjectBase & {
   existingResources: string[];
   helpNeeded: string;
   resourceCounts?: Partial<Record<ResourceCategory, number>>;
+  /** Hard requirements the matching program checks (year, weekly hours, deadline). */
+  conditions?: string[];
 };
 export type ClosedProject = ProjectBase & {
   status: 'closed';
@@ -155,6 +157,36 @@ export const bulletinProjects: BulletinProject[] = [
       conditions: '適合室內、低電壓的敲擊互動展板；借用器材與展覽場地前請先確認申請身分。',
       attachments: ['接線圖.pdf', '材料清單.csv', '多區測試紀錄.pdf', '場地申請範例.pdf'],
       checkedAt: '2026/05/30', remaining: '示例剩料：LED 燈條 ×2（雙人反應挑戰組另留）。僅作 Demo，不代表目前可領取。',
+    },
+  },
+  {
+    id: '09', status: 'closed', title: '羽球自動發球機', team: '2025・機械系專題',
+    summary: '先做單輪驗證轉速與落點，再升級雙輪做出旋轉；馬達選型先算再買。',
+    tags: [{ category: 'exp', label: '交接卡' }, { category: 'equip', label: '鋁擠型剩料' }, { category: 'learn', label: '馬達選型' }],
+    date: '2025/06', members: 3,
+    outcome: '完成可調頻率的單輪羽球發球機，並在系上成果展供觀眾試打。',
+    handoff: {
+      used: '鋁擠型 20×20 骨架、無刷馬達 ×2、3D 列印輪座，先用單輪驗證轉速，再試做雙輪。',
+      challenge: '一開始馬達扭力估太小，換了兩次馬達；雙輪轉速差太大時落點很不穩定。',
+      improve: '先用公式估算轉速與扭力再買馬達；單輪穩定後才做雙輪，每次只改一個變數並記錄落點。',
+      conditions: '適合一學期以上、有指導老師的機構專題；使用工廠前需完成安全講習。',
+      attachments: ['馬達選型表.xlsx', '機構草圖.pdf', '落點測試影片清單.pdf'],
+      checkedAt: '2025/06/30', remaining: '示例剩料：鋁擠型 20×20 ×4、無刷馬達 ×1。僅作 Demo。',
+    },
+  },
+  {
+    id: '10', status: 'closed', title: '客語繪本有聲導讀', team: '2025・客家系＋資工系',
+    summary: '先用 10 篇短文做原型，比整本書可行；母語者錄音比合成語音更自然。',
+    tags: [{ category: 'exp', label: '交接卡' }, { category: 'learn', label: '客語語料' }, { category: 'people', label: '跨系組隊' }],
+    date: '2025/12', members: 4,
+    outcome: '完成 10 篇客語短文的有聲導讀原型，並訪談 8 位客語初學者。',
+    handoff: {
+      used: '客家學院錄音間、10 篇自編短文、拼音標註表；網頁由資工系隊友製作。',
+      challenge: '一開始想做整本繪本，兩週只完成 3 頁；不同腔調的拼音標註也來回修改多次。',
+      improve: '先確定腔調與拼音方案，再從 10 篇短文做起；第一週就找到技術隊友，分工會順很多。',
+      conditions: '適合短期提案或競賽原型；語料與錄音的使用需先取得授權並標註出處。',
+      attachments: ['客語短文語料表.xlsx', '使用者訪談紀錄.pdf', '錄音流程說明.pdf'],
+      checkedAt: '2025/12/20', remaining: '示例資源：30 篇已標拼音的短文語料，使用需標註出處。僅作 Demo。',
     },
   },
 ];

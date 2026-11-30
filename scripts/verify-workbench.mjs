@@ -41,7 +41,11 @@ try {
   assert.match(await page.locator('.pick-prompt').innerText(), /控制板/);
   assert.match(await page.locator('.idea').first().innerText(), /約 10 天/);
   await page.screenshot({ path: '.local/pick-desktop.png', fullPage: true });
-  await page.locator('.idea').nth(2).getByRole('button', { name: /選這題/ }).click();
+  // The interactive-panel case is now reached from the idea examples on the home page.
+  await page.getByRole('button', { name: '開工', exact: true }).click();
+  await page.getByRole('button', { name: '我有一個點子' }).click();
+  await page.getByRole('button', { name: '兩週做互動展板', exact: true }).click();
+  await page.getByRole('button', { name: '開始規劃' }).click();
   await page.waitForURL('**/#explore');
   await page.screenshot({ path: '.local/explore-desktop.png', fullPage: true });
   await page.getByRole('button', { name: '儲存方向', exact: true }).click();
@@ -92,7 +96,7 @@ try {
   await page.locator('#r-space').getByRole('button', { name: '社團主辦', exact: true }).click();
   assert.match(await page.locator('#r-space .st').first().innerText(), /可走正式流程/);
   await page.locator('#r-space').getByRole('button', { name: '幫我填借用單' }).click();
-  assert.equal(await page.locator('#r-space input').nth(1).inputValue(), '電子研究社');
+  assert.equal(await page.locator('#r-space input').nth(1).inputValue(), '機器人研究社');
   assert.equal(await page.locator('.wb-collapse-all').isVisible(), true);
 
   // Equipment reply paste -> re-plan updates Today card & status.
@@ -131,7 +135,7 @@ try {
   const spaceCount = await page.locator('.project-card').count();
   assert.ok(spaceCount > 0 && spaceCount < 8);
   await page.getByRole('group', { name: '資源類別篩選' }).getByRole('button', { name: '全部資源' }).click();
-  assert.equal(await page.locator('.project-card').count(), 8);
+  assert.equal(await page.locator('.project-card').count(), 10);
   await page.locator('.project-card').nth(4).getByRole('button', { name: '聯絡計畫人' }).click();
   await page.getByRole('dialog').getByRole('heading', { name: '聯絡計畫人', exact: true }).waitFor();
   await page.keyboard.press('Escape');
