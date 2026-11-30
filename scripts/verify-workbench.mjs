@@ -43,7 +43,7 @@ try {
   await page.screenshot({ path: '.local/pick-desktop.png', fullPage: true });
   await page.locator('.idea').nth(2).getByRole('button', { name: /選這題/ }).click();
   await page.waitForURL('**/#explore');
-  await page.getByRole('button', { name: '確認需求，前往實作路徑' }).click();
+  await page.getByRole('button', { name: '儲存方向', exact: true }).click();
   await page.waitForURL('**/#workbench');
   assert.equal(await page.locator('#wb-title').innerText(), '敲擊式互動展板');
 

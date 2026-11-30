@@ -3,6 +3,14 @@ import { directions, EXPLORATION_KEY, type Requirement } from '../data/explorati
 
 type State = { draft: Requirement | null; confirmed: Requirement | null; revision: number };
 const emptyState = (): State => ({ draft: null, confirmed: null, revision: 0 });
+function normalize(requirement: Requirement): Requirement {
+  return {
+    ...requirement,
+    answers: Object.fromEntries(Object.entries(requirement.answers).filter(([, value]) =>
+      value?.trim() && value !== '待確認' && value !== '尚未確定')),
+    explicit: requirement.explicit.filter(value => value !== '待確認' && value !== '尚未確定'),
+  };
+}
 function valid(value: unknown): value is Requirement {
   if (!value || typeof value !== 'object') return false;
   const r = value as Requirement;
@@ -16,7 +24,7 @@ function read(): State {
   try {
     const stored = JSON.parse(sessionStorage.getItem(EXPLORATION_KEY) || 'null');
     if (valid(stored?.draft)) return {
-      draft: stored.draft, confirmed: valid(stored.confirmed) ? stored.confirmed : null,
+      draft: normalize(stored.draft), confirmed: valid(stored.confirmed) ? normalize(stored.confirmed) : null,
       revision: Number.isSafeInteger(stored.revision) ? stored.revision : 0,
     };
   } catch { /* Storage unavailable: keep the flow in memory. */ }

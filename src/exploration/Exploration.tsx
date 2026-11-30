@@ -1,7 +1,7 @@
 ﻿import { useId, useState } from 'react';
-import { ArrowRight, ClipboardCheck, ListChecks, SlidersHorizontal } from 'lucide-react';
+import { ListChecks, SlidersHorizontal } from 'lucide-react';
 import type { Page } from '../components/Header';
-import { answer, createRequirement, PANEL_EXAMPLE, requirementChoices, type Field } from '../data/exploration';
+import { answer, requirementChoices, type Field } from '../data/exploration';
 import { useExploration } from '../state/ExplorationContext';
 import { useDemo } from '../state/DemoContext';
 import { useAuth } from '../auth/AuthContext';
@@ -27,7 +27,6 @@ function RequirementField({ label, value, choices, confirmed, onChange }: {
   const selected = showOther ? customOption : hasValue ? value : '';
   const options = [
     ...choices.map(choice => ({ value: choice, label: choice })),
-    { value: '', label: '待確認' },
     { value: customOption, label: '其他' },
   ];
 
@@ -45,6 +44,7 @@ function RequirementField({ label, value, choices, confirmed, onChange }: {
             const custom = option.value === customOption;
             setEditingOther(custom);
             if (!custom) onChange(option.value);
+            else if (choices.includes(value)) onChange('');
           }} />
           <span>{option.label}</span>
         </label>)}
@@ -60,7 +60,7 @@ function RequirementField({ label, value, choices, confirmed, onChange }: {
 export default function Exploration({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const { state, update, confirm, reset } = useExploration();
   const { setProjectTitle, startPlan, plan } = useDemo();
-  const { notify, profile, signedIn } = useAuth();
+  const { notify, signedIn } = useAuth();
   const draft = state.draft;
 
   if (hidden) return null;
@@ -68,21 +68,17 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   if (!draft) return <main className="wb-page"><div className="wb-container"><h1>尚未開始探索</h1><button className="wb-btn" onClick={() => onNavigate('project-plan')}>回首頁輸入構想</button></div></main>;
 
   const choices = requirementChoices(draft);
-  const isPanel = draft.direction === 'panel';
   const confirmed = state.confirmed;
   const field = (key: Field) => <RequirementField
     key={key} label={labels[key]} value={draft.answers[key] || ''} choices={choices[key]}
     confirmed={confirmed?.input === draft.input && confirmed?.answers[key] === draft.answers[key]}
     onChange={value => update(answer(draft, key, value))}
   />;
-  const generate = () => {
+  const saveDirection = () => {
     confirm();
-    if (!isPanel) {
-      notify('已儲存方向草稿，可繼續修改需求。');
-      return;
-    }
-    setProjectTitle(draft.title.trim() || '敲擊式互動展板');
+    setProjectTitle(draft.title);
     startPlan({ mode: plan.mode, prompt: draft.input, files: plan.files });
+    notify('已儲存方向。');
     onNavigate('workbench');
   };
 
@@ -101,7 +97,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
           <button className="wb-btn ghost" onClick={() => onNavigate('project-plan')}>返回構想輸入</button>
         </section>
 
-        <p className="explore-instructions">已有的資訊會先帶入。選擇符合需求的項目，或選「其他」自行輸入。還沒決定的項目可留在「待確認」。</p>
+        <p className="explore-instructions">所有欄位皆為選填，未選擇的項目會顯示「待確認」。可以選擇選項或用「其他」自行輸入，也可以直接儲存方向，前往下一步。</p>
         <div className="explore-grid" key={draft.input}>
           <section className="explore-card explore-card--goals" aria-labelledby="explore-goals-heading">
             <div className="explore-card-heading"><ListChecks aria-hidden="true" /><h2 id="explore-goals-heading">目標與成果</h2></div>
@@ -113,16 +109,9 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
           </section>
         </div>
 
-        <section className="explore-card explore-card--confirm" aria-labelledby="explore-confirm-heading">
-          <div className="explore-card-heading"><ClipboardCheck aria-hidden="true" /><h2 id="explore-confirm-heading">確認專案需求</h2></div>
-          <p>{isPanel ? '確認後會儲存這份需求並開啟互動展板的示範實作路徑。' : '本方向可儲存為草稿。完整實作路徑以互動展板為示例。'}</p>
-          <div className="explore-actions">
-            <button className="wb-btn primary explore-continue" onClick={generate}>
-              {isPanel ? '確認需求，前往實作路徑' : '儲存方向草稿'}<ArrowRight aria-hidden="true" />
-            </button>
-            {!isPanel && <button className="wb-btn" onClick={() => update(createRequirement(PANEL_EXAMPLE, profile))}>體驗互動展板完整流程</button>}
-          </div>
-        </section>
+        <div className="explore-actions">
+          <button className="wb-btn primary explore-continue" onClick={saveDirection}>儲存方向</button>
+        </div>
         <button className="wb-btn ghost" onClick={() => {
           if (!window.confirm('重設本次探索？個人檔案、布告欄與其他專案資料會保留。')) return;
           reset();
