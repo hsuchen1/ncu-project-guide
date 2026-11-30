@@ -41,15 +41,17 @@ try {
   assert.match(await page.locator('.pick-prompt').innerText(), /控制板/);
   assert.match(await page.locator('.idea').first().innerText(), /約 10 天/);
   await page.screenshot({ path: '.local/pick-desktop.png', fullPage: true });
-  await page.locator('.idea').first().getByRole('button', { name: /選這題/ }).click();
+  await page.locator('.idea').nth(2).getByRole('button', { name: /選這題/ }).click();
+  await page.waitForURL('**/#explore');
+  await page.getByRole('button', { name: '確認需求，前往實作路徑' }).click();
   await page.waitForURL('**/#workbench');
-  assert.equal(await page.locator('#wb-title').innerText(), '校園議題投票台');
+  assert.equal(await page.locator('#wb-title').innerText(), '敲擊式互動展板');
 
   // Notification deep-link jumps directly to equipment reply draft & marks only that item read.
   await page.getByRole('button', { name: /^通知/ }).click();
   assert.equal(await page.locator('.notify-item.is-unread').count(), 4);
   await page.locator('.notify-item').first().click();
-  assert.equal(await page.locator('#r-equip textarea').isVisible(), true);
+  await page.locator('#r-equip textarea').waitFor();
   await page.getByRole('button', { name: /^通知/ }).click();
   assert.equal(await page.locator('.notify-item.is-unread').count(), 3);
   await page.keyboard.press('Escape');

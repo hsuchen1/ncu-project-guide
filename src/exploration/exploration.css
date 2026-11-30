@@ -1,0 +1,106 @@
+﻿.explore { max-width: 1080px; }
+.explore-card {
+  min-width: 0;
+  border: 1px solid var(--explore-border, var(--line));
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow: 3px 3px 0 #25252514;
+  overflow-wrap: anywhere;
+}
+.explore-idea {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  background: #f1f6fb;
+  --explore-border: #99afc4;
+}
+.explore-idea > div { flex: 1 1 300px; min-width: 0; }
+.explore-idea h2 { color: #345473; font-size: 15px; margin: 0 0 6px; }
+.explore-idea p { margin: 0; white-space: pre-wrap; line-height: 1.7; }
+.explore-instructions { margin: 18px 0 12px; color: #57544e; font-size: 14px; line-height: 1.7; }
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.explore-card--goals { --explore-border: #d6ac8c; --explore-tint: #fff0e2; --explore-ink: #73370e; }
+.explore-card--conditions { --explore-border: #a6b7cb; --explore-tint: #e9f0f8; --explore-ink: #304d69; }
+.explore-card--confirm { --explore-border: #99b8a9; --explore-tint: #e9f5ee; --explore-ink: #245b45; margin-top: 16px; }
+.explore-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border-radius: 5px 5px 0 0;
+  border-bottom: 1px solid var(--explore-border);
+  color: var(--explore-ink);
+  background: var(--explore-tint);
+}
+.explore-card-heading svg { flex-shrink: 0; width: 20px; height: 20px; }
+.explore-card-heading h2 { margin: 0; font-size: 17px; }
+.requirement-field { padding: 11px 16px 13px; }
+.requirement-field + .requirement-field { border-top: 1px solid #e6e1db; }
+.requirement-field-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 700; font-size: 14px; }
+.requirement-status { padding: 1px 6px; border-radius: 3px; background: #f8edcf; color: #6a490a; font-size: 11px; white-space: nowrap; }
+.requirement-status.is-filled { background: #e3efe7; color: #275842; }
+.requirement-options { display: flex; flex-wrap: wrap; gap: 7px; }
+.requirement-choice { position: relative; display: inline-flex; max-width: 100%; cursor: pointer; }
+.requirement-choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.requirement-choice span {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 13px;
+  border: 1.5px solid #383634;
+  border-radius: 999px;
+  background: #fffdfa;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+@media (hover: hover) {
+  .requirement-choice:hover span { background: #f3e9dc; }
+}
+.requirement-choice input:checked + span { background: #201e1b; border-color: #201e1b; color: #ffe08a; }
+.requirement-choice input:focus-visible + span { outline: 2px solid #aa480f; outline-offset: 2px; }
+.requirement-other input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid #978e84;
+  border-radius: 4px;
+  padding: 8px 10px;
+  background: #fffdfa;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+.requirement-other { display: grid; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600; }
+.explore :focus-visible { outline: 2px solid #aa480f; outline-offset: 2px; }
+.explore button { white-space: normal; }
+.explore-card--confirm > p { margin: 14px 16px 10px; line-height: 1.7; }
+.explore-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+.explore-continue.wb-btn.primary { gap: 12px; min-height: 44px; background: #245b45; border-color: #245b45; }
+.explore-continue svg { flex-shrink: 0; }
+.explore > .wb-btn.ghost { margin-top: 8px; }
+@media (max-width: 740px) {
+  .explore-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .explore .wb-title { font-size: 30px; }
+  .requirement-other input { font-size: 16px; }
+  .requirement-choice span { min-height: 44px; }
+  .explore-continue { width: 100%; }
+}

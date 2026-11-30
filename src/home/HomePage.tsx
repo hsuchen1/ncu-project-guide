@@ -4,6 +4,8 @@ import { useAuth } from '../auth/AuthContext';
 import { resourceCategories, type ResourceCategory } from '../data/bulletinProjects';
 import { examplePrompts, placeholders, resourceDescriptions } from '../data/workbench';
 import { useDemo } from '../state/DemoContext';
+import { useExploration } from '../state/ExplorationContext';
+import { createRequirement } from '../data/exploration';
 import type { Page } from '../components/Header';
 import CampusIllustration from '../components/CampusIllustration';
 import './home.css';
@@ -11,8 +13,9 @@ import './home.css';
 type Mode = 'idea' | 'res';
 
 export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
-  const { signedIn, openLogin } = useAuth();
+  const { signedIn, openLogin, profile } = useAuth();
   const { startPlan } = useDemo();
+  const { update } = useExploration();
   const [mode, setMode] = useState<Mode>('idea');
   const [prompt, setPrompt] = useState('');
   const [files, setFiles] = useState<string[]>([]);
@@ -25,7 +28,12 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
   const submit = () => {
     if (!signedIn) { setGate(true); return; }
     startPlan({ mode, prompt: prompt.trim(), files });
-    onNavigate(mode === 'res' ? 'pick' : 'workbench');
+    if (mode === 'res') {
+      onNavigate('pick');
+      return;
+    }
+    update(createRequirement(prompt.trim(), profile));
+    onNavigate('explore');
   };
 
   return (
