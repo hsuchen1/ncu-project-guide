@@ -25,6 +25,21 @@
 }
 
 * { box-sizing: border-box; }
+.generation-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: generation-turn .85s linear infinite;
+}
+.generation-message .generation-spinner { margin-inline-end: .55em; vertical-align: -.12em; }
+@keyframes generation-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .generation-spinner { animation: none; }
+}
 body { margin: 0; min-width: 360px; }
 button, textarea { font: inherit; }
 button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -95,6 +110,15 @@ textarea:focus-visible { outline-offset: -5px; }
 .attachment svg { width: calc(37 * var(--u)); height: calc(37 * var(--u)); }
 .plan-button { display: flex; align-items: center; justify-content: center; gap: calc(23 * var(--u)); background: linear-gradient(115deg, #ff7e0c, #ff6b00); color: white; border: 1px solid #fff; box-shadow: 0 0 0 .5px #ff7b0d; border-radius: calc(12 * var(--u)); width: calc(220 * var(--u)); height: calc(60 * var(--u)); font-size: calc(25 * var(--u)); font-weight: 700; letter-spacing: .04em; }
 .plan-button svg { width: calc(29 * var(--u)); height: calc(29 * var(--u)); }
+.plan-button:disabled {
+  flex-shrink: 0;
+  gap: .5em;
+  padding-inline: .65em;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.plan-button .generation-spinner { width: .8em; height: .8em; }
 .left-cross { position: absolute; left: calc(52 * var(--u)); top: calc(477 * var(--u)); width: calc(34 * var(--u)); height: calc(23 * var(--u)); }
 .blueprint-footer { position: absolute; left: calc(18 * var(--u)); right: calc(30 * var(--u)); bottom: calc(39 * var(--u)); height: calc(148 * var(--u)); border-bottom: 1px solid var(--line); }
 .blueprint-footer::before { content: ''; position: absolute; left: 0; top: 0; height: calc(166 * var(--u)); border-left: 1px solid var(--line); }

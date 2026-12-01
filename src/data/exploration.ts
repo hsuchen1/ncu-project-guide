@@ -37,10 +37,14 @@ function detectDirection(text: string): Requirement['direction'] {
 }
 
 function deriveCustomTitle(input: string): string {
-  const firstClause = input.trim().split(/[，,。！？!?\n；;]/)[0]?.trim() || '';
-  const cleaned = firstClause
-    .replace(/^(我們?想在.+?內|我想|我們想|希望能夠?|想要|計畫|預計|參加)/, match => match === '參加' ? '參加' : '')
-    .replace(/^(做出?一個|做出?一套|做出?一台|做一個|做一套|做一塊|辦一場|設計一個)/, '')
+  const clauses = input.trim().split(/[，,。！？!?\n；;]+/).map(part => part.trim()).filter(Boolean);
+  const intentClause = clauses.find(part => /想做|想辦|要做|做出|設計|開發|建立|打造|舉辦|參加/.test(part))
+    || clauses.find(part => !/^(我們有|我手上有|手上有|目前有|我們是|我是|我想在.+?內$)/.test(part))
+    || clauses[0]
+    || '';
+  const cleaned = intentClause
+    .replace(/^(我們?想在.+?內|我想|我們想|希望能夠?|想要|計畫|預計)/, '')
+    .replace(/^想?(做出?一個|做出?一套|做出?一台|做一個|做一套|做一塊|辦一場|舉辦一場|開發一套|開發一個|設計一個|打造一個|建立一個)/, '')
     .trim();
   if (cleaned.length >= 2 && cleaned.length <= 18) return cleaned;
   if (cleaned.length > 18) return `${cleaned.slice(0, 16)}…`;
@@ -127,7 +131,7 @@ export function requirementChoices(r: Requirement): Record<Field, string[]> {
     scene: ['社團成果展觀眾試玩', '課堂桌面展示', '校園活動觀眾試玩'],
     outcome: [panel ? '可在成果展試玩的敲擊亮燈展板' : preset.outcome, '可操作的功能原型', '操作流程影片與測試紀錄'].filter(Boolean),
     must: panel
-      ? ['不同區塊敲擊時分別亮燈（多區互動）', '單區敲擊後亮燈']
+      ? ['不同區塊敲擊時分別亮燈（多區互動）', '防止單次敲擊重複誤觸（去抖動）', '敲擊即時燈光回饋']
       : [preset.goal, '核心功能可重複操作', '提供操作結果或回饋'].filter(Boolean),
     deadline: ['一週內', '兩週內', '一個月內'],
     budget: ['NT$500', 'NT$1,000', 'NT$1,500', 'NT$2,000'],
@@ -138,6 +142,24 @@ export function requirementChoices(r: Requirement): Record<Field, string[]> {
     risk: ['先完成核心功能，再整合其他功能', '各部分並行，最後一起測試', '保留原目標，列出風險'],
   };
   return { ...base, ...(r.direction ? choiceOverrides[r.direction] : undefined) };
+}
+
+export function mustSelection(r: Requirement): string[] {
+  if (r.explicit.length > 0) return r.explicit;
+  const raw = r.answers.must?.trim();
+  if (!raw || raw === '待確認' || raw === '尚未確定') return [];
+  return raw.split('、').map(item => item.trim()).filter(Boolean);
+}
+
+export function setMustAnswers(r: Requirement, items: string[]): Requirement {
+  const unique = [...new Set(items.map(item => item.trim()).filter(item => item && item !== '待確認' && item !== '尚未確定'))];
+  const joined = unique.join('、');
+  return {
+    ...r,
+    answers: { ...r.answers, must: joined || undefined },
+    explicit: unique,
+    reconfirmMust: false,
+  };
 }
 
 export function answer(r: Requirement, field: Field, value: string): Requirement {
@@ -151,7 +173,7 @@ export function answer(r: Requirement, field: Field, value: string): Requirement
     return { ...r, answers, direction: armDirection, title };
   }
   if (field === 'must') {
-    return { ...r, answers, explicit: value ? [value] : [], reconfirmMust: false };
+    return setMustAnswers(r, value ? [value] : []);
   }
   return { ...r, answers };
 }

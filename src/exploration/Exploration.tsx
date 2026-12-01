@@ -2,11 +2,12 @@ import { useId, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, ListChecks, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Page } from '../components/Header';
 import WorkflowStepper from '../components/WorkflowStepper';
-import { answer, requirementChoices, suggestAnswersFromInput, type Field } from '../data/exploration';
+import { answer, mustSelection, requirementChoices, setMustAnswers, suggestAnswersFromInput, type Field } from '../data/exploration';
 import { scenarioForDirection } from '../data/scenarios';
 import { useExploration } from '../state/ExplorationContext';
 import { useDemo } from '../state/DemoContext';
 import { useAuth } from '../auth/AuthContext';
+import { useGeneration } from '../components/useGeneration';
 import LockedPanel from '../workbench/LockedPanel';
 import '../workbench/workbench.css';
 import './exploration.css';
@@ -69,12 +70,98 @@ function RequirementField({ label, value, choices, suggested, confirmed, onChang
   );
 }
 
+function MultiRequirementField({ label, values, choices, suggested, confirmed, onChange }: {
+  label: string; values: string[]; choices: string[]; suggested?: string; confirmed: boolean; onChange: (values: string[]) => void;
+}) {
+  const id = useId();
+  const presetSelected = values.filter(item => choices.includes(item));
+  const customSelected = values.find(item => !choices.includes(item)) || '';
+  const [otherOpen, setOtherOpen] = useState(() => !!customSelected);
+  const [otherText, setOtherText] = useState(() => customSelected);
+  const showOther = otherOpen || !!customSelected;
+  const hasValue = values.length > 0;
+  const hasSuggested = !!suggested && !values.includes(suggested);
+
+  const emit = (nextPresets: string[], nextCustom: string, keepOther: boolean) => {
+    const trimmed = nextCustom.trim();
+    const combined = keepOther && trimmed ? [...nextPresets, trimmed] : nextPresets;
+    onChange(combined);
+  };
+
+  return (
+    <div className={`requirement-field${hasValue ? ' is-filled-field' : hasSuggested ? ' has-ai-suggestion' : ''}`}>
+      <div className="requirement-field-heading">
+        <span className="requirement-field-title">
+          <span id={id}>{label}</span>
+          <small className="requirement-multi-tag">可複選</small>
+        </span>
+        <span className="requirement-heading-meta">
+          {hasSuggested && (
+            <button type="button" className="ai-suggest-badge" title="點擊套用此建議" onClick={() => emit([...presetSelected, suggested!], otherText, showOther)}>
+              <Sparkles aria-hidden="true" />AI 讀到：{suggested}
+            </button>
+          )}
+          <span className={`requirement-status${hasValue ? ' is-filled' : ''}`} id={`${id}-status`}>
+            {hasValue ? (confirmed ? `使用者已確認（${values.length} 項）` : `已選 ${values.length} 項`) : '待確認'}
+          </span>
+        </span>
+      </div>
+      <div className="requirement-options" role="group" aria-labelledby={id} aria-describedby={`${id}-status`}>
+        {choices.map(choice => {
+          const checked = presetSelected.includes(choice);
+          return (
+            <label className={`requirement-choice requirement-choice--multi${!checked && choice === suggested ? ' is-ai-suggested' : ''}`} key={choice}>
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => {
+                  const nextPresets = checked ? presetSelected.filter(item => item !== choice) : [...presetSelected, choice];
+                  emit(nextPresets, otherText, showOther);
+                }}
+              />
+              <span><i className="requirement-check-box" aria-hidden="true"><Check /></i>{choice}</span>
+            </label>
+          );
+        })}
+        <label className="requirement-choice requirement-choice--multi">
+          <input
+            type="checkbox"
+            checked={showOther}
+            onChange={() => {
+              const nextOpen = !showOther;
+              setOtherOpen(nextOpen);
+              if (!nextOpen) {
+                setOtherText('');
+                emit(presetSelected, '', false);
+              }
+            }}
+          />
+          <span><i className="requirement-check-box" aria-hidden="true"><Check /></i>其他</span>
+        </label>
+      </div>
+      {showOther && <label className="requirement-other">
+        其他{label}
+        <input
+          value={customSelected || otherText}
+          placeholder={`請輸入其他${label}`}
+          onChange={event => {
+            const nextText = event.target.value;
+            setOtherText(nextText);
+            emit(presetSelected, nextText, true);
+          }}
+        />
+      </label>}
+    </div>
+  );
+}
+
 export default function Exploration({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const { state, update, confirm, reset } = useExploration();
   const { setScenario, startPlan, plan } = useDemo();
   const { notify, signedIn } = useAuth();
   const [showAllResources, setShowAllResources] = useState(false);
   const draft = state.draft;
+  const generation = useGeneration(signedIn && !hidden);
 
   if (hidden) return null;
   if (!signedIn) return <main className="wb-page"><div className="wb-container"><LockedPanel /></div></main>;
@@ -83,8 +170,10 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   const choices = requirementChoices(draft);
   const suggestions = suggestAnswersFromInput(draft);
   const pendingSuggestions = (Object.entries(suggestions) as [Field, string][]).filter(([key, val]) => {
+    if (!val) return false;
+    if (key === 'must') return !mustSelection(draft).includes(val);
     const current = draft.answers[key] || '';
-    return !!val && (!current.trim() || current === '待確認' || current === '尚未確定');
+    return !current.trim() || current === '待確認' || current === '尚未確定';
   });
   const confirmed = state.confirmed;
   const filledCount = allFields.filter(key => {
@@ -96,7 +185,9 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
 
   const applyAllSuggestions = () => {
     let next = draft;
-    for (const [key, val] of pendingSuggestions) next = answer(next, key, val);
+    for (const [key, val] of pendingSuggestions) {
+      next = key === 'must' ? setMustAnswers(next, [...mustSelection(next), val]) : answer(next, key, val);
+    }
     update(next);
     notify(`已帶入 ${pendingSuggestions.length} 項從描述讀到的建議條件。`);
   };
@@ -108,18 +199,28 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
     });
   };
 
-  const field = (key: Field) => <RequirementField
-    key={key} label={labels[key]} value={draft.answers[key] || ''} choices={choices[key]} suggested={suggestions[key]}
-    confirmed={confirmed?.input === draft.input && confirmed?.answers[key] === draft.answers[key]}
-    onChange={value => update(answer(draft, key, value))}
-  />;
-  const saveDirection = () => {
+  const field = (key: Field) => key === 'must'
+    ? <MultiRequirementField
+        key={key}
+        label={labels[key]}
+        values={mustSelection(draft)}
+        choices={choices[key]}
+        suggested={suggestions[key]}
+        confirmed={confirmed?.input === draft.input && confirmed?.answers.must === draft.answers.must}
+        onChange={items => update(setMustAnswers(draft, items))}
+      />
+    : <RequirementField
+        key={key} label={labels[key]} value={draft.answers[key] || ''} choices={choices[key]} suggested={suggestions[key]}
+        confirmed={confirmed?.input === draft.input && confirmed?.answers[key] === draft.answers[key]}
+        onChange={value => update(answer(draft, key, value))}
+      />;
+  const saveDirection = () => generation.start(['比對專案資源', '編排任務步驟', '準備工作台'], 700, () => {
     confirm();
     setScenario(scenarioForDirection(draft.direction), draft.title);
     startPlan({ mode: plan.mode, prompt: draft.input, files: plan.files });
     notify('已儲存方向。');
     onNavigate('workbench');
-  };
+  });
 
   return (
     <main className="wb-page wb-page--explore">
@@ -141,7 +242,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
           {draft.resources.length > 0 && (
             <div className="explore-resources">
               <span className="explore-res-label">已帶入資源與技能（點選可暫時排除）：</span>
-              <div className="explore-res-list">
+              <div className="explore-res-list" inert={!!generation.status}>
                 {visibleResources.map(resource => (
                   <button
                     key={resource.label}
@@ -166,7 +267,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
         </section>
 
         {pendingSuggestions.length > 0 && (
-          <div className="explore-ai-banner">
+          <div className="explore-ai-banner" inert={!!generation.status}>
             <p>
               <Sparkles aria-hidden="true" />
               <strong>AI 已從你的描述標出 {pendingSuggestions.length} 項條件建議</strong>
@@ -176,7 +277,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
           </div>
         )}
         <p className="explore-instructions">所有欄位皆為選填，未選擇的項目會顯示「待確認」。可以選擇選項或用「其他」自行輸入，也可以直接儲存方向，前往下一步。</p>
-        <div className="explore-grid" key={draft.input}>
+        <div className="explore-grid" inert={!!generation.status} key={draft.input}>
           <section className="explore-card explore-card--goals" aria-labelledby="explore-goals-heading">
             <div className="explore-card-heading"><ListChecks aria-hidden="true" /><h2 id="explore-goals-heading">目標與成果</h2><span className="explore-sec-code">01 / GOALS</span></div>
             {goalFields.map(field)}
@@ -198,7 +299,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
             onNavigate('project-plan');
           }}><RotateCcw aria-hidden="true" />重設本次探索</button>
           <div className="explore-actions">
-            <button className="wb-btn primary explore-continue" onClick={saveDirection}>儲存方向</button>
+            <button className="wb-btn primary explore-continue" disabled={!!generation.status} onClick={saveDirection}>{generation.status && <i className="generation-spinner" aria-hidden="true" />}<span aria-live="polite">{generation.status || '儲存方向'}</span></button>
           </div>
         </div>
       </div>

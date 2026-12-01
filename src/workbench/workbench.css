@@ -672,6 +672,34 @@
     border-width: 0 0 0 2px;
     border-radius: 0;
   }
+  .wb-fab--mobile, .wb-dock-backdrop { display: none; }
+}
+@media (max-width: 1040px) {
+  .wb-fab--desktop { display: none; }
+  .wb-layout:not(.mobile-dock-open) .wb-dock { display: none; }
+  .wb-dock-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 48;
+    background: #20201e70;
+    backdrop-filter: blur(2px);
+  }
+  .wb-layout.mobile-dock-open .wb-dock {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    height: min(76dvh, 560px);
+    border-radius: 12px 12px 0 0;
+    border-width: 1.5px 1px 0;
+    box-shadow: 0 -8px 28px #2021213d;
+  }
+  .wb-fab--mobile {
+    right: 16px;
+    bottom: 16px;
+  }
 }
 .wb-fab {
   position: fixed;

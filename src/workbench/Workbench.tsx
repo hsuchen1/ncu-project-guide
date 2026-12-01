@@ -1,3 +1,4 @@
+import { useGeneration } from '../components/useGeneration';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeftRight, BookMarked, Bookmark, BookOpen, Building2, Check, ChevronDown, ChevronUp,
@@ -117,6 +118,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const [threeDay, setThreeDay] = useState(false);
   const [ident, setIdent] = useState<Identity>('group');
   const [mailVariant, setMailVariant] = useState<MailVariant>('default');
+  const [mailDirty, setMailDirty] = useState(false);
+  const [textsDirty, setTextsDirty] = useState<Set<string>>(new Set());
   const [mail, setMail] = useState(() => ({
     subject: s.teacherMail?.subject || '',
     body: personalizeDraft(s.teacherMail?.default || '', profile),
@@ -125,11 +128,16 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     Object.entries(s.textDrafts || {}).map(([key, val]) => [key, val ? { subject: val.subject, body: personalizeDraft(val.body, profile) } : val]),
   ) as typeof s.textDrafts & Record<string, { subject: string; body: string }>);
   const [form, setForm] = useState(() => ({ name: s.form?.name || '', org: s.identities?.group.org || '', date: s.form?.date || '', people: s.form?.people || '', setup: s.form?.setup || '' }));
+  const generationScope = [plan.version, exploreState.revision].join(':');
+  const chatGeneration = useGeneration(generationScope);
+  const replyGeneration = useGeneration(hidden ? 'hidden' : generationScope);
   const reply = replyState.text;
   const replyApplied = replyState.applied;
   const setReply = (text: string) => setReplyState({ ...replyState, text });
   const [nodeNotes, setNodeNotes] = useState<Record<string, string>>({});
   const [dockOpen, setDockOpen] = useState(true);
+  const [mobileDockOpen, setMobileDockOpen] = useState(false);
+  const [isNarrow, setIsNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 1040px)').matches);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [chat, setChat] = useState('');
   const [todoOpen, setTodoOpen] = useState(false);
@@ -157,7 +165,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
 
   const question = (id?: string): AiQuestion | undefined => s.questions.find(item => item.id === id);
   const push = (role: Msg['role'], text: string, options?: string[], step?: string) => setMessages(previous => [...previous, { id: ++msgId.current, role, text, options, step }]);
-  const later = (fn: () => void, delay = 450) => window.setTimeout(fn, delay);
+  const later = (fn: () => void) => chatGeneration.start(['正在整理回答'], 1100, fn);
   const flash = (key: WorkbenchTarget['key'], duration = 1600) => { setFlashKey(key); window.setTimeout(() => setFlashKey(null), duration); };
   const scrollToTarget = (key: WorkbenchTarget['key']) => window.setTimeout(() => document.getElementById(key === 'matching' ? 'wb-matching' : `r-${key}`)?.scrollIntoView({ behavior: 'smooth', block: key === 'matching' ? 'start' : 'center' }), 60);
 
@@ -178,8 +186,38 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     // Reset only when a new plan or confirmed exploration snapshot is published.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan.version, exploreState.revision]);
-  useEffect(() => { if (aiQueue.length) { aiQueue.forEach(text => push('ai', text)); consumeAi(); setDockOpen(true); } }, [aiQueue]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { msgList.current?.scrollTo({ top: msgList.current.scrollHeight }); }, [messages]);
+  // Re-personalize unedited email/inquiry drafts whenever the user updates their profile name or department.
+  useEffect(() => {
+    if (!mailDirty && s.teacherMail) {
+      setMail(previous => ({ ...previous, body: personalizeDraft(s.teacherMail![mailVariant], profile) }));
+    }
+    if (s.textDrafts) {
+      setTexts(previous => {
+        const next = { ...previous };
+        for (const [key, val] of Object.entries(s.textDrafts!)) {
+          if (val && !textsDirty.has(key)) next[key] = { ...next[key], body: personalizeDraft(val.body, profile) };
+        }
+        return next;
+      });
+    }
+  }, [profile.name, profile.department]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1040px)');
+    const onChange = (event: MediaQueryListEvent) => setIsNarrow(event.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileDockOpen) return;
+    const onEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileDockOpen(false); };
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [mobileDockOpen]);
+
+  useEffect(() => { if (aiQueue.length) { aiQueue.forEach(text => push('ai', text)); consumeAi(); setDockOpen(true); setMobileDockOpen(true); } }, [aiQueue]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { msgList.current?.scrollTo({ top: msgList.current.scrollHeight }); }, [messages, chatGeneration.status, dockOpen, mobileDockOpen]);
 
   // Deep-link from header notifications to a resource card, a draft, or the matching panel.
   useEffect(() => {
@@ -236,7 +274,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     });
   };
   const sendChat = (preset?: string) => {
-    const text = (preset ?? chat).trim(); if (!text) return;
+    const text = (preset ?? chat).trim(); if (!text || chatGeneration.status) return;
     push('me', text);
     if (preset === undefined) setChat('');
     later(() => {
@@ -252,10 +290,14 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const applyReply = () => {
     if (!s.reply) return;
     if (!reply.trim()) { notify('請先貼上收到的回覆內容'); return; }
-    setReplyState({ text: reply, applied: true });
-    toggleDraft('reply', false);
-    push('ai', s.reply.ai);
-    setDockOpen(true);
+    const response = s.reply.ai;
+    replyGeneration.start(['整理回覆內容', '更新任務順序'], 800, () => {
+      setReplyState({ text: reply, applied: true });
+      toggleDraft('reply', false);
+      push('ai', response);
+      setDockOpen(true);
+      setMobileDockOpen(true);
+    });
   };
   const jumpTo = (key: ResourceCategory, draft?: DraftId) => {
     document.getElementById(`r-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -315,6 +357,10 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const confirmedSummary = (Object.keys(confirmedFieldLabels) as Field[])
     .filter(key => !!confirmedAnswers[key])
     .map(key => ({ label: confirmedFieldLabels[key]!, value: confirmedAnswers[key]! }));
+  const activeCarriedResources = (confirmed?.resources || []).filter(item => item.active).map(item => item.label);
+  const resourceSummaryText = activeCarriedResources.length > 5
+    ? `${activeCarriedResources.slice(0, 5).join('、')} 等 ${activeCarriedResources.length} 項`
+    : activeCarriedResources.join('、');
 
   const visibleItems = s.resourceGroups.flatMap(group => revealed.has(group.key) ? [...group.items, ...group.more] : group.items);
   const confirmedResourceCount = visibleItems.filter(item => statusOf(item)?.[0] === 'ok').length;
@@ -322,24 +368,24 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const renderDraft = (draft: DraftId) => {
     switch (draft) {
       case 'mail': if (!s.teacherMail) return null; return <div className="wb-draft" key={draft}>
-        <label>主旨<input value={mail.subject} onChange={event => setMail({ ...mail, subject: event.target.value })} /></label>
-        <label>內容（可直接修改）<textarea value={mail.body} onChange={event => setMail({ ...mail, body: event.target.value })} /></label>
+        <label>主旨<input value={mail.subject} onChange={event => { setMailDirty(true); setMail({ ...mail, subject: event.target.value }); }} /></label>
+        <label>內容（可直接修改）<textarea value={mail.body} onChange={event => { setMailDirty(true); setMail({ ...mail, body: event.target.value }); }} /></label>
         <div className="wb-draft-acts">
           <button type="button" className="wb-btn primary" onClick={() => copy(`${mail.subject}\n\n${mail.body}`)}><Copy aria-hidden="true" />複製到 Gmail</button>
           <a className="wb-btn" href={gmailUrl(mail.subject, mail.body)} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden="true" />在 Gmail 開啟</a>
-          {(['formal', 'short', 'default'] as const).filter(variant => variant !== mailVariant).map(variant => <button type="button" className="wb-btn" key={variant} onClick={() => { setMailVariant(variant); setMail({ ...mail, body: personalizeDraft(s.teacherMail![variant], profile) }); }}>{variant === 'formal' ? '更正式一點' : variant === 'short' ? '更短' : '還原原稿'}</button>)}
+          {(['formal', 'short', 'default'] as const).filter(variant => variant !== mailVariant).map(variant => <button type="button" className="wb-btn" key={variant} onClick={() => { setMailDirty(false); setMailVariant(variant); setMail({ ...mail, body: personalizeDraft(s.teacherMail![variant], profile) }); }}>{variant === 'formal' ? '更正式一點' : variant === 'short' ? '更短' : '還原原稿'}</button>)}
           <button type="button" className="wb-btn ghost" onClick={() => toggleDraft('mail', false)}>收起</button>
         </div>
       </div>;
       case 'club': case 'audit': case 'quote': { const value = texts[draft]; if (!value) return null; return <div className="wb-draft" key={draft}>
-        <label>主旨<input value={value.subject} onChange={event => setTexts({ ...texts, [draft]: { ...value, subject: event.target.value } })} /></label>
-        <label>內容（可直接修改）<textarea className="short" value={value.body} onChange={event => setTexts({ ...texts, [draft]: { ...value, body: event.target.value } })} /></label>
+        <label>主旨<input value={value.subject} onChange={event => { setTextsDirty(previous => new Set(previous).add(draft)); setTexts({ ...texts, [draft]: { ...value, subject: event.target.value } }); }} /></label>
+        <label>內容（可直接修改）<textarea className="short" value={value.body} onChange={event => { setTextsDirty(previous => new Set(previous).add(draft)); setTexts({ ...texts, [draft]: { ...value, body: event.target.value } }); }} /></label>
         <div className="wb-draft-acts"><button type="button" className="wb-btn primary" onClick={() => copy(`${value.subject}\n\n${value.body}`)}><Copy aria-hidden="true" />複製內容</button><button type="button" className="wb-btn ghost" onClick={() => toggleDraft(draft, false)}>收起</button></div>
       </div>; }
       case 'sent': if (!s.reply) return null; return <div className="wb-draft" key={draft}><p className="wb-draft-label">{s.reply.sentLabel}</p><p className="wb-sent">{s.reply.sent}</p>{replyApplied && <><p className="wb-draft-label">收到的回覆</p><p className="wb-sent">{reply}</p></>}<div className="wb-draft-acts"><button type="button" className="wb-btn ghost" onClick={() => toggleDraft('sent', false)}>收起</button></div></div>;
       case 'reply': if (!s.reply) return null; return <div className="wb-draft" key={draft}>
-        <label>貼上收到的回覆<textarea className="short" value={reply} placeholder="把老師、窗口或店家的回覆貼在這裡" onChange={event => setReply(event.target.value)} /></label>
-        <div className="wb-draft-acts"><button type="button" className="wb-btn primary" onClick={applyReply}><Sparkles aria-hidden="true" />擷取並重新規劃</button><button type="button" className="wb-btn" onClick={() => setReply(s.reply!.sample)}>從信箱帶入回覆</button><button type="button" className="wb-btn ghost" onClick={() => toggleDraft('reply', false)}>收起</button></div>
+        <label>貼上收到的回覆<textarea className="short" readOnly={!!replyGeneration.status} value={reply} placeholder="把老師、窗口或店家的回覆貼在這裡" onChange={event => setReply(event.target.value)} /></label>
+        <div className="wb-draft-acts"><button type="button" className="wb-btn primary" disabled={!!replyGeneration.status} onClick={applyReply}>{replyGeneration.status ? <i className="generation-spinner" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}<span aria-live="polite">{replyGeneration.status || '擷取並重新規劃'}</span></button><button type="button" className="wb-btn" disabled={!!replyGeneration.status} onClick={() => setReply(s.reply!.sample)}>帶入回信範例</button><button type="button" className="wb-btn ghost" onClick={() => toggleDraft('reply', false)}>收起</button></div>
       </div>;
       case 'form': if (!s.form) return null; return <div className="wb-draft" key={draft}>
         <div className="wb-two">
@@ -408,9 +454,14 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     }
   };
 
+  const closeDock = () => {
+    if (window.matchMedia('(max-width: 1040px)').matches) setMobileDockOpen(false);
+    else setDockOpen(false);
+  };
+
   return <>
     <WorkflowStepper current="workbench" onNavigate={onNavigate} />
-    <div className={`wb-layout${dockOpen ? '' : ' dock-off'}`}>
+    <div className={`wb-layout${dockOpen ? '' : ' dock-off'}${mobileDockOpen ? ' mobile-dock-open' : ''}`}>
       <div className="wb-main">
         <div className="wb-head">
           <div>
@@ -448,11 +499,12 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           </div>
         )}
 
-        {confirmedSummary.length > 0 && (
+        {(confirmedSummary.length > 0 || activeCarriedResources.length > 0) && (
           <div className="wb-confirmed-bar">
             <span className="wb-code">CONFIRMED /</span>
             <div className="wb-confirmed-items">
               {confirmedSummary.map(item => <span key={item.label}><b>{item.label}</b>：{item.value}</span>)}
+              {activeCarriedResources.length > 0 && <span><b>已投入資源</b>：{resourceSummaryText}</span>}
             </div>
             <button type="button" className="wb-btn ghost" onClick={() => onNavigate('explore')}><PencilLine aria-hidden="true" />修改方向</button>
           </div>
@@ -579,28 +631,38 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
         {s.matching && matchingOpen && <MatchingPanel matching={s.matching} flashing={flashKey === 'matching'} onClose={() => { setMatchingOpen(false); scrollToTarget('people'); }} onOpenBoard={() => openBoard(publishedPostId)} />}
       </div>
 
+      {mobileDockOpen && <div className="wb-dock-backdrop" aria-hidden="true" onClick={() => setMobileDockOpen(false)} />}
       <aside className="wb-dock" aria-label="詢問 AI">
         <div className="wb-dock-body">
-          <div className="wb-dock-head"><Sparkles aria-hidden="true" /><h2>詢問 AI</h2><button type="button" className="wb-btn ghost" onClick={() => setDockOpen(false)}>收合<ChevronsRight aria-hidden="true" /></button></div>
+          <div className="wb-dock-head"><Sparkles aria-hidden="true" /><h2>詢問 AI</h2><button type="button" className="wb-btn ghost" onClick={closeDock}>收合<ChevronsRight aria-hidden="true" /></button></div>
           <div className="wb-msgs" ref={msgList} aria-live="polite">
             {messages.map(message => <div key={message.id} className={`wb-msg ${message.role}`}>
               {rich(message.text)}
-              {message.options && <div className={`wb-opts${message.used ? ' used' : ''}`}>{message.options.map(option => <button type="button" key={option} disabled={message.used} onClick={() => pick(message, option)}>{option}</button>)}</div>}
+              {message.options && <div className={`wb-opts${message.used ? ' used' : ''}`}>{message.options.map(option => <button type="button" key={option} disabled={message.used || !!chatGeneration.status} onClick={() => pick(message, option)}>{option}</button>)}</div>}
             </div>)}
+            {chatGeneration.status && <div className="wb-msg ai generation-message"><i className="generation-spinner" aria-hidden="true" />{chatGeneration.status}</div>}
           </div>
           <div className="wb-quick-prompts" aria-label="快速提問">
-            {s.quickPrompts.map(text => <button type="button" key={text} onClick={() => sendChat(text)}>{text}</button>)}
+            {s.quickPrompts.map(text => <button type="button" key={text} disabled={!!chatGeneration.status} onClick={() => sendChat(text)}>{text}</button>)}
           </div>
           <div className="wb-dock-in">
-            <button type="button" className="wb-btn" aria-label="附上文件" title="附上文件" onClick={() => chatFile.current?.click()}><Paperclip aria-hidden="true" /></button>
+            <button type="button" className="wb-btn" aria-label="附上文件" title="附上文件" disabled={!!chatGeneration.status} onClick={() => chatFile.current?.click()}><Paperclip aria-hidden="true" /></button>
             <input ref={chatFile} type="file" multiple hidden onChange={event => { const names = Array.from(event.target.files || []).map(file => file.name); event.target.value = ''; if (!names.length) return; push('me', `已附上文件：${names.join('、')}`); later(() => push('ai', `收到 ${names.length} 份文件，我會從裡面擷取規格、日期與費用，更新相關的資源格。`)); }} />
-            <textarea value={chat} aria-label="輸入給 AI 的訊息" placeholder={`例如：${s.quickPrompts[0]}`} onChange={event => setChat(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendChat(); } }} />
-            <button type="button" className="wb-btn primary" onClick={() => sendChat()}><Send aria-hidden="true" />送出</button>
+            <textarea value={chat} aria-label="輸入給 AI 的訊息" placeholder={`例如：${s.quickPrompts[0]}`} onChange={event => setChat(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && !event.shiftKey) { event.preventDefault(); sendChat(); } }} />
+            <button type="button" className="wb-btn primary" disabled={!!chatGeneration.status} onClick={() => sendChat()}><Send aria-hidden="true" />送出</button>
           </div>
         </div>
       </aside>
     </div>
-    {!dockOpen && <button type="button" className="wb-btn primary wb-fab" onClick={() => setDockOpen(true)}><Sparkles aria-hidden="true" />詢問 AI</button>}
+    {(isNarrow ? !mobileDockOpen : !dockOpen) && (
+      <button
+        type="button"
+        className={`wb-btn primary wb-fab${isNarrow ? ' wb-fab--mobile' : ''}`}
+        onClick={() => isNarrow ? setMobileDockOpen(true) : setDockOpen(true)}
+      >
+        <Sparkles aria-hidden="true" />{isNarrow ? `詢問 AI（${messages.length}）` : '詢問 AI'}
+      </button>
+    )}
     {info && <InfoModal info={info} onClose={() => setInfo(null)} />}
     {handoff && <HandoffModal project={handoff} saved={hasTodo(`board-${handoff.id}`)} onClose={() => setHandoff(null)} onSave={() => todo(`board-${handoff.id}`, `參考交接卡：${handoff.title}`, '作品與經驗')} onContact={() => { setContactProject(handoff); setHandoff(null); }} closeLabel="返回工作台" />}
     {handoffModalOpen && (

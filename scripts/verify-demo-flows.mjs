@@ -14,7 +14,9 @@ page.on('console', message => { if (message.type() === 'error') errors.push(mess
 
 const main = () => page.locator('main:visible');
 const click = name => main().getByRole('button', { name, exact: true }).click();
-const choice = (field, name) => main().getByRole('radiogroup', { name: field, exact: true }).getByRole('radio', { name, exact: true });
+const choice = (field, name) => field === '必要功能'
+  ? main().getByRole('group', { name: field, exact: true }).getByRole('checkbox', { name, exact: true })
+  : main().getByRole('radiogroup', { name: field, exact: true }).getByRole('radio', { name, exact: true });
 const draft = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('ncu.demo.exploration.v1')));
 const bell = () => page.getByRole('button', { name: /^通知/ });
 async function login(account) {
@@ -44,6 +46,7 @@ try {
   await startIdea('一年做桌球發球機');
   await page.waitForURL('**/#explore');
   await choice('必要功能', '可調整旋轉（上旋／下旋）').check();
+  await choice('必要功能', '有安全停止按鈕').check();
   await choice('期限', '一年內').check();
   assert.ok((await draft()).draft.resources.some(resource => resource.label === '機構、電路、控制需從基礎學起'));
   await click('儲存方向');
@@ -72,8 +75,9 @@ try {
   await ppMatching.getByRole('button', { name: '收起找隊友' }).click();
   assert.equal(await main().locator('#wb-matching').count(), 0);
   await main().locator('#r-people').getByRole('button', { name: '貼上回覆，重新規劃' }).click();
-  await main().locator('#r-people').getByRole('button', { name: '從信箱帶入回覆' }).click();
+  await main().locator('#r-people').getByRole('button', { name: '帶入回信範例' }).click();
   await main().locator('#r-people').getByRole('button', { name: /擷取並重新規劃/ }).click();
+  await main().getByLabel('貼上收到的回覆').waitFor({ state: 'hidden' });
   assert.match(await main().locator('.wb-today-title').innerText(), /12\/3/);
   await main().getByRole('button', { name: /期限 一年內/ }).click();
   assert.match(await main().locator('.wb-chips').innerText(), /3 個月/);
@@ -168,8 +172,9 @@ try {
   await page.waitForURL('**/#workbench');
   assert.equal(await main().locator('#wb-title').innerText(), '校園議題投票台');
   await main().locator('#r-equip').getByRole('button', { name: '貼上回覆，重新規劃' }).click();
-  await main().locator('#r-equip').getByRole('button', { name: '從信箱帶入回覆' }).click();
+  await main().locator('#r-equip').getByRole('button', { name: '帶入回信範例' }).click();
   await main().locator('#r-equip').getByRole('button', { name: /擷取並重新規劃/ }).click();
+  await main().getByLabel('貼上收到的回覆').waitFor({ state: 'hidden' });
   assert.match(await main().locator('.wb-today-title').innerText(), /12\/3/);
   await main().locator('#r-space').getByRole('button', { name: '學生會主辦', exact: true }).click();
   assert.match(await main().locator('#r-space .st').first().innerText(), /可走正式流程/);

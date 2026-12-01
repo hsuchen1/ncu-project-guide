@@ -1,5 +1,5 @@
-﻿import assert from 'node:assert/strict';
-import { answer, createRequirement, PANEL_EXAMPLE, requirementChoices } from '../src/data/exploration.ts';
+import assert from 'node:assert/strict';
+import { answer, createRequirement, mustSelection, PANEL_EXAMPLE, requirementChoices, setMustAnswers } from '../src/data/exploration.ts';
 import { mockProfile } from '../src/data/mockProfile.ts';
 
 let arm = createRequirement('我想做一個機械手臂。', mockProfile);
@@ -25,6 +25,9 @@ assert.equal(updated.answers.operation, '由同學引導輪流試玩');
 const replaced = answer(updated, 'must', '單區敲擊後亮燈');
 assert.equal(replaced.answers.must, '單區敲擊後亮燈');
 assert.deepEqual(replaced.explicit, [replaced.answers.must]);
+const multiMust = setMustAnswers(updated, ['不同區塊敲擊時分別亮燈（多區互動）', '敲擊即時燈光回饋']);
+assert.deepEqual(mustSelection(multiMust), ['不同區塊敲擊時分別亮燈（多區互動）', '敲擊即時燈光回饋']);
+assert.equal(multiMust.answers.must, '不同區塊敲擊時分別亮燈（多區互動）、敲擊即時燈光回饋');
 assert.equal(answer(replaced, 'venue', '').answers.venue, undefined);
 
 const resources = createRequirement('我手上有一塊控制板，有兩週時間。', undefined, '校園議題投票台');
