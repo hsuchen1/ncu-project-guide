@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, ListChecks, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Page } from '../components/Header';
 import WorkflowStepper from '../components/WorkflowStepper';
-import { answer, requirementChoices, type Field } from '../data/exploration';
+import { answer, requirementChoices, suggestAnswersFromInput, type Field } from '../data/exploration';
 import { scenarioForDirection } from '../data/scenarios';
 import { useExploration } from '../state/ExplorationContext';
 import { useDemo } from '../state/DemoContext';
@@ -22,8 +22,8 @@ const customOption = '__other__';
 // Show the first few carried-over resources; the rest stay one click away.
 const RESOURCE_PREVIEW = 6;
 
-function RequirementField({ label, value, choices, confirmed, onChange }: {
-  label: string; value: string; choices: string[]; confirmed: boolean; onChange: (value: string) => void;
+function RequirementField({ label, value, choices, suggested, confirmed, onChange }: {
+  label: string; value: string; choices: string[]; suggested?: string; confirmed: boolean; onChange: (value: string) => void;
 }) {
   const id = useId();
   const [editingOther, setEditingOther] = useState(false);
@@ -36,15 +36,22 @@ function RequirementField({ label, value, choices, confirmed, onChange }: {
   ];
 
   return (
-    <div className={`requirement-field${hasValue ? ' is-filled-field' : ''}`}>
+    <div className={`requirement-field${hasValue ? ' is-filled-field' : suggested ? ' has-ai-suggestion' : ''}`}>
       <div className="requirement-field-heading">
         <span id={id}>{label}</span>
-        <span className={`requirement-status${hasValue ? ' is-filled' : ''}`} id={`${id}-status`}>
-          {hasValue ? confirmed ? '使用者已確認' : '已填寫' : '待確認'}
+        <span className="requirement-heading-meta">
+          {!hasValue && suggested && (
+            <button type="button" className="ai-suggest-badge" title="點擊套用此建議" onClick={() => { setEditingOther(false); onChange(suggested); }}>
+              <Sparkles aria-hidden="true" />AI 讀到：{suggested}
+            </button>
+          )}
+          <span className={`requirement-status${hasValue ? ' is-filled' : ''}`} id={`${id}-status`}>
+            {hasValue ? confirmed ? '使用者已確認' : '已填寫' : '待確認'}
+          </span>
         </span>
       </div>
       <div className="requirement-options" role="radiogroup" aria-labelledby={id} aria-describedby={`${id}-status`}>
-        {options.map(option => <label className="requirement-choice" key={option.value}>
+        {options.map(option => <label className={`requirement-choice${!hasValue && option.value === suggested ? ' is-ai-suggested' : ''}`} key={option.value}>
           <input type="radio" name={id} value={option.value} checked={option.value === selected} onChange={() => {
             const custom = option.value === customOption;
             setEditingOther(custom);
@@ -74,6 +81,11 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   if (!draft) return <main className="wb-page"><div className="wb-container"><h1>尚未開始探索</h1><button className="wb-btn" onClick={() => onNavigate('project-plan')}>回首頁輸入構想</button></div></main>;
 
   const choices = requirementChoices(draft);
+  const suggestions = suggestAnswersFromInput(draft);
+  const pendingSuggestions = (Object.entries(suggestions) as [Field, string][]).filter(([key, val]) => {
+    const current = draft.answers[key] || '';
+    return !!val && (!current.trim() || current === '待確認' || current === '尚未確定');
+  });
   const confirmed = state.confirmed;
   const filledCount = allFields.filter(key => {
     const val = draft.answers[key] || '';
@@ -81,6 +93,13 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   }).length;
 
   const visibleResources = showAllResources ? draft.resources : draft.resources.slice(0, RESOURCE_PREVIEW);
+
+  const applyAllSuggestions = () => {
+    let next = draft;
+    for (const [key, val] of pendingSuggestions) next = answer(next, key, val);
+    update(next);
+    notify(`已帶入 ${pendingSuggestions.length} 項從描述讀到的建議條件。`);
+  };
 
   const toggleResource = (label: string) => {
     update({
@@ -90,7 +109,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   };
 
   const field = (key: Field) => <RequirementField
-    key={key} label={labels[key]} value={draft.answers[key] || ''} choices={choices[key]}
+    key={key} label={labels[key]} value={draft.answers[key] || ''} choices={choices[key]} suggested={suggestions[key]}
     confirmed={confirmed?.input === draft.input && confirmed?.answers[key] === draft.answers[key]}
     onChange={value => update(answer(draft, key, value))}
   />;
@@ -146,6 +165,16 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
           )}
         </section>
 
+        {pendingSuggestions.length > 0 && (
+          <div className="explore-ai-banner">
+            <p>
+              <Sparkles aria-hidden="true" />
+              <strong>AI 已從你的描述標出 {pendingSuggestions.length} 項條件建議</strong>
+              <span>（下方橘色虛線框選項，可逐一確認或一次帶入）</span>
+            </p>
+            <button type="button" className="wb-btn" onClick={applyAllSuggestions}>採用 AI 讀到的建議（{pendingSuggestions.length} 項）</button>
+          </div>
+        )}
         <p className="explore-instructions">所有欄位皆為選填，未選擇的項目會顯示「待確認」。可以選擇選項或用「其他」自行輸入，也可以直接儲存方向，前往下一步。</p>
         <div className="explore-grid" key={draft.input}>
           <section className="explore-card explore-card--goals" aria-labelledby="explore-goals-heading">

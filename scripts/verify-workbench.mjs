@@ -52,13 +52,13 @@ try {
   await page.waitForURL('**/#workbench');
   assert.equal(await page.locator('#wb-title').innerText(), '敲擊式互動展板');
 
-  // Notification deep-link jumps directly to equipment reply draft & marks only that item read.
-  await page.getByRole('button', { name: /^通知/ }).click();
-  assert.equal(await page.locator('.notify-item.is-unread').count(), 4);
-  await page.locator('.notify-item').first().click();
-  await page.locator('#r-equip textarea').waitFor();
+  // Notification deep-link jumps directly to matching panel / resource card & marks only that item read.
   await page.getByRole('button', { name: /^通知/ }).click();
   assert.equal(await page.locator('.notify-item.is-unread').count(), 3);
+  await page.locator('.notify-item').nth(1).click();
+  await page.locator('#r-space.is-flash').waitFor();
+  await page.getByRole('button', { name: /^通知/ }).click();
+  assert.equal(await page.locator('.notify-item.is-unread').count(), 2);
   await page.keyboard.press('Escape');
 
   // Switch back to main project via UserMenu "我的專案".
@@ -100,6 +100,7 @@ try {
   assert.equal(await page.locator('.wb-collapse-all').isVisible(), true);
 
   // Equipment reply paste -> re-plan updates Today card & status.
+  await page.locator('#r-equip').getByRole('button', { name: '貼上回覆，重新規劃' }).click();
   await page.locator('#r-equip').getByRole('button', { name: '從信箱帶入回覆' }).click();
   await page.locator('#r-equip').getByRole('button', { name: /擷取並重新規劃/ }).click();
   assert.match(await page.locator('.wb-today-title').innerText(), /12\/4 下午到器材室取控制板/);

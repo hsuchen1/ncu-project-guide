@@ -90,13 +90,12 @@ const kitGroups = (handoffTip: { title: string; meta: string; todo: string }): R
     ] },
     { id: 'leftover', title: '剩料：木板外殼 ×1、短導線一包', status: ['ok', '經同意可領'], meta: '雙人反應挑戰組留下・領取期限 12/20', actions: [{ label: '列入領取待辦', icon: 'plus', kind: 'todo', todo: '12/20 前向雙人反應挑戰組領取木板外殼' }] },
   ], more: [
-    { id: 'lantern', title: '「戶外先問電源」', meta: '2025 秋・光影社 中大夜市互動燈籠', actions: [{ label: '看交接卡', icon: 'book', kind: 'handoff', project: '06' }] },
+    { id: 'lantern', title: '「戶外先問電源」', meta: '2025 秋・機器人研究社 中大夜市互動燈籠', actions: [{ label: '看交接卡', icon: 'book', kind: 'handoff', project: '06' }] },
   ] },
 ];
 
 const kitNotices = (title: string): Notice[] => [
-  { id: 'kit1', category: 'equip', title: '系學會器材室回覆了你的螢幕借用詢問', meta: `${title}・10 分鐘前`, page: 'workbench', target: { key: 'equip', draft: 'reply' } },
-  { id: 'kit2', category: 'people', title: '學生會想了解你的活動', meta: '可能共同主辦・1 小時前', page: 'workbench', target: { key: 'people' } },
+  { id: 'kit2', category: 'people', title: `蘇〇〇（大氣系一年級）申請協助「${title}」`, meta: '活動當天顧攤・1 小時前', page: 'workbench', target: { key: 'matching' } },
   { id: 'kit3', category: 'space', title: '12/14 活動要在 12/4 前送課外組場地單', meta: '活動 7 日前（不含例假日）・今天', page: 'workbench', target: { key: 'space' } },
   { id: 'kit4', category: 'space', title: '課外組場地：預約成功仍需活動申請核准', meta: '你的專案正在用這筆資源・昨天', page: 'workbench', target: { key: 'space', draft: 'form' } },
 ];

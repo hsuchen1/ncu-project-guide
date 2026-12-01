@@ -2,7 +2,9 @@
 .workspace { padding-bottom: calc(215 * var(--u)); }
 .input-toolbar { gap: calc(14 * var(--u)); }
 .input-meta { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; }
-.input-hint { font-size: clamp(12px, calc(17 * var(--u)), 15px); color: #858583; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.input-hint { font-size: clamp(12.5px, calc(17 * var(--u)), 15px); color: #78746f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.input-hint.is-warn { color: #b54500; font-weight: 650; }
+.input-box.is-empty-warn { border-color: var(--orange); box-shadow: 0 0 0 2px #ff73082e; }
 .file-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 220px; flex-shrink: 0; padding: 3px 4px 3px 8px; border: 1px solid var(--line); border-radius: 3px; font-size: 12.5px; background: var(--card); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .file-chip svg { width: 14px; height: 14px; }
 .file-chip button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; background: transparent; }

@@ -31,7 +31,10 @@ export default function App() {
     if (nextPage === currentPage.current) return;
     if (!allowLeave()) return;
     dirty.current = false;
+    currentPage.current = nextPage;
+    setPage(nextPage);
     window.location.hash = nextPage;
+    window.scrollTo(0, 0);
   };
   useEffect(() => {
     const updatePage = () => {
@@ -56,7 +59,7 @@ export default function App() {
       <PickPage hidden={page !== 'pick'} onNavigate={navigate} />
       <Exploration hidden={page !== 'explore'} onNavigate={navigate} />
       <Workbench hidden={page !== 'workbench'} onNavigate={navigate} />
-      <BulletinBoard hidden={page !== 'bulletin-board'} />
+      <BulletinBoard hidden={page !== 'bulletin-board'} onNavigate={navigate} />
       <ProfilePage hidden={page !== 'profile'} onDirtyChange={onDirtyChange} />
       {loginOpen && <LoginModal />}
     </div>

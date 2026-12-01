@@ -64,6 +64,80 @@ export const ideas: Idea[] = [
     meter: { time: [80, '約 12 天'], cost: [55, '約 NT$800'], difficulty: [60, '中等'] } },
 ];
 
+const cameraIdeas: Idea[] = [
+  { title: '成果展光影故事展板', scenario: 'panel', result: '將單眼拍攝作品結合觸發燈光背板，觀眾靠近或輕敲展區時點亮對應攝影故事', recommended: true,
+    uses: [{ category: 'equip', label: '單眼與腳架拍素材' }, { category: 'people', label: '3 位攝影社同學分工策展' }, { category: 'space', label: '游藝館展覽室佈展' }],
+    gap: { status: 'wait', label: '待確認', text: '控制板借用與展場插座位置' },
+    meter: { time: [68, '約 14 天'], cost: [48, '約 NT$650'], difficulty: [40, '入門'] } },
+  { title: '觀展人氣即時投票站', scenario: 'vote', result: '展場出口設置實體雙鍵投票盒，即時統計並投影觀眾最有共鳴的攝影系列',
+    uses: [{ category: 'people', label: '社團同學設計題目與顧展' }, { category: 'equip', label: '借用控制板與螢幕顯示' }, { category: 'space', label: '成果展動線出口' }],
+    gap: { status: 'wait', label: '待確認', text: '顯示螢幕與計票控制板借用' },
+    meter: { time: [55, '約 10 天'], cost: [35, '約 NT$350'], difficulty: [38, '入門'] } },
+  { title: '校園攝影點位尋寶闖關', scenario: 'quiz', result: '串聯 3 個中大取景地標，觀眾手機掃碼比對實景答題並回主展場領明信片',
+    uses: [{ category: 'equip', label: '單眼拍攝取景對照圖' }, { category: 'people', label: '3 位同學分駐關卡引導' }, { category: 'award', label: '明信片小獎品印製' }],
+    gap: { status: 'wait', label: '待確認', text: '戶外立牌固定規範與題庫網頁' },
+    meter: { time: [62, '約 12 天'], cost: [50, '約 NT$500'], difficulty: [45, '中等'] } },
+];
+
+const leftoverIdeas: Idea[] = [
+  { title: '敲擊式互動展板', scenario: 'panel', result: '直接利用木板邊料與前組 LED 燈條做四區敲擊亮燈裝置，只需補壓電片與借控制板', recommended: true,
+    uses: [{ category: 'exp', label: '前組 LED 燈條 ×2' }, { category: 'equip', label: '木板邊料裁切底座' }, { category: 'equip', label: '補借控制板＋壓電片' }],
+    gap: { status: 'wait', label: '待確認', text: '系學會控制板跨系借用與多區共地測試' },
+    meter: { time: [60, '約 10 天'], cost: [22, '約 NT$290'], difficulty: [40, '入門'] } },
+  { title: '雙人反應挑戰', scenario: 'reaction', result: 'LED 燈條隨機亮起後雙人搶按比反應速度，木板邊料直接做成桌面機台外殼',
+    uses: [{ category: 'exp', label: 'LED 燈條做倒數燈號' }, { category: 'equip', label: '木板邊料做雙鍵底座' }, { category: 'learn', label: '時間戳記防搶跑判定' }],
+    gap: { status: 'wait', label: '待確認', text: '大型按鈕 ×2 與控制板借用' },
+    meter: { time: [48, '約 7 天'], cost: [25, '約 NT$300'], difficulty: [50, '中等'] } },
+  { title: '校園議題投票台', scenario: 'vote', result: '兩條 LED 燈條即時顯示正反方票數高度比例，擺在公共空間讓路過同學按鈕表態',
+    uses: [{ category: 'exp', label: '雙燈條顯示票數比例' }, { category: 'equip', label: '木板立牌外殼' }, { category: 'space', label: '室內外擺放位置與電源' }],
+    gap: { status: 'wait', label: '待確認', text: '擺攤申請身分與行動電源續航' },
+    meter: { time: [65, '約 10 天'], cost: [28, '約 NT$350'], difficulty: [42, '入門'] } },
+];
+
+export function resolveResourcePick(prompt: string): { summary: string; chips: string[]; ideas: Idea[] } {
+  const text = prompt.trim();
+  if (/單眼相機|三腳架|攝影社/.test(text)) {
+    return {
+      summary: 'AI 依你的單眼相機、3 位攝影社同學、下個月成果展與 NT$1,000 預算提出 3 個題目。選一題，就能進一步確認需求。',
+      chips: ['單眼相機 ×1', '三腳架 ×1', '攝影社同學 ×3', '下個月社團成果展', '預算上限 NT$1,000'],
+      ideas: cameraIdeas,
+    };
+  }
+  if (/LED\s*燈條|木板邊料|剩料/.test(text)) {
+    return {
+      summary: 'AI 依你手上的前組剩料 LED 燈條、木板邊料與兩週低預算條件提出 3 個題目。選一題，就能進一步確認需求。',
+      chips: ['前組剩料 LED 燈條 ×2', '木板邊料', '兩週時間', '低預算自製'],
+      ideas: leftoverIdeas,
+    };
+  }
+  if (/控制板.*兩顆按鈕|兩顆按鈕/.test(text)) {
+    return {
+      summary: 'AI 依你的控制板、兩顆按鈕、筆電、網頁協作同學與兩週時間提出 3 個題目。選一題，就能進一步確認需求。',
+      chips: ['控制板 ×1', '按鈕 ×2', '筆電 ×1', '同學：網頁製作', '兩週時間'],
+      ideas: ideas.map((item, idx) => idx === 0
+        ? { ...item, uses: [{ category: 'equip', label: '控制板讀雙按鈕' }, { category: 'equip', label: '筆電顯示即時票數' }, { category: 'people', label: '同學協作網頁與擺攤' }, { category: 'space', label: '需要擺攤地點' }] }
+        : item),
+    };
+  }
+  if (!text || /Arduino|樹莓派/.test(text)) {
+    return {
+      summary: 'AI 依你的器材、技能、兩週時間和 NT$1,500 預算提出 3 個題目。選一題，就能進一步確認需求。',
+      chips: haveChips,
+      ideas,
+    };
+  }
+  const parsedChips = text
+    .split(/[，,、。；;！？!?\n＋+]+/)
+    .map(part => part.replace(/^(我們有|我手上有|手上有|目前有|還有|可以做什麼)/, '').trim())
+    .filter(part => part.length >= 2 && part.length <= 18)
+    .slice(0, 6);
+  return {
+    summary: 'AI 依你盤點的現有器材、技能與時間條件，反推 3 個可在校內快速落地的題目。選一題，就能進一步確認需求。',
+    chips: parsedChips.length ? parsedChips : haveChips,
+    ideas,
+  };
+}
+
 export type ApproachId = 'fast' | 'durable';
 export type Approach = {
   id: ApproachId; badge: string; title: string; summary: string;

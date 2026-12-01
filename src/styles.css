@@ -1,21 +1,21 @@
 :root {
-  --paper: #fdf7f1;
+  --paper: #faf6f0;
   --ink: #202121;
   --orange: #ff7308;
   --line: #30363a;
   --font-sans: 'Noto Sans TC Variable', 'Microsoft JhengHei', sans-serif;
   --font-mono: Consolas, 'Liberation Mono', monospace;
-  --u: calc(100vw / 1672);
-  --muted: #73716f;
-  --card: #fffcf8;
-  --rule: #bfb5a9;
-  /* Resource palette (from design/style-compare.html) */
-  --people: #E0664F; --people-soft: #FBE1DA;
-  --learn: #3F82C9; --learn-soft: #DCE9F7;
-  --equip: #E39B2D; --equip-soft: #FBEBCD;
-  --space: #4E9D5E; --space-soft: #DCEFDD;
-  --award: #8E63BF; --award-soft: #EADFF5;
-  --exp: #8F7E6C; --exp-soft: #ECE5DC;
+  --u: clamp(0.72px, calc(100vw / 1672), 1.05px);
+  --muted: #6c6863;
+  --card: #ffffff;
+  --rule: #d5cdc1;
+  /* Unified 6-category resource palette (exp uses cool slate grey to stand apart from warm paper) */
+  --people: #E0664F; --people-soft: #f6ddd6;
+  --learn: #3F82C9; --learn-soft: #dce8f6;
+  --equip: #E39B2D; --equip-soft: #f4e7bf;
+  --space: #4E9D5E; --space-soft: #dcecd9;
+  --award: #8E63BF; --award-soft: #e7ddf4;
+  --exp: #5c6873; --exp-soft: #d9dfe1;
   font-family: var(--font-sans);
   color: var(--ink);
   background: var(--paper);
@@ -105,7 +105,7 @@ textarea:focus-visible { outline-offset: -5px; }
 .footer-brand { position: absolute; right: calc(46 * var(--u)); bottom: calc(13 * var(--u)); display: flex; align-items: center; gap: calc(47 * var(--u)); font-family: var(--font-mono); font-weight: 700; font-size: calc(15 * var(--u)); letter-spacing: .015em; }
 
 @media (min-width: 1900px) {
-  :root { --u: calc(1900px / 1672); }
+  :root { --u: 1.05px; }
   .site-shell { max-width: 1900px; margin-inline: auto; border-inline: 1px solid #30363a22; }
 }
 

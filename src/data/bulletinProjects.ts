@@ -13,6 +13,7 @@ type ProjectBase = {
   tags: ResourceTag[];
   date: string;
   members: number;
+  mine?: boolean;
 };
 export type OpenProject = ProjectBase & {
   status: 'open';
@@ -115,7 +116,7 @@ export const bulletinProjects: BulletinProject[] = [
     },
   },
   {
-    id: '06', status: 'closed', title: '中大夜市互動燈籠', team: '2025 秋・光影社',
+    id: '06', status: 'closed', title: '中大夜市互動燈籠', team: '2025 秋・機器人研究社',
     summary: '戶外展出先確認場地電源，燈條防水預留兩天測試。',
     tags: [{ category: 'exp', label: '交接卡' }, { category: 'space', label: '場地申請範例' }],
     date: '2025/12', members: 5,
@@ -145,7 +146,7 @@ export const bulletinProjects: BulletinProject[] = [
     },
   },
   {
-    id: '08', status: 'closed', title: 'LED 敲擊互動牆', team: '2026 春・光影社',
+    id: '08', status: 'closed', title: 'LED 敲擊互動牆', team: '2026 春・IEEE 中央大學學生分會',
     summary: '先測一區，確認穩定再擴到多區；每擴一區就重跑一次測試清單。',
     tags: [{ category: 'exp', label: '交接卡' }, { category: 'equip', label: '壓電感測片' }, { category: 'space', label: '展覽室試展' }],
     date: '2026/05', members: 4,

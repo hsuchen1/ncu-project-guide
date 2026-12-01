@@ -121,7 +121,6 @@ export const pingpong: Scenario = {
     quote: { subject: '詢問直流馬達與驅動板報價', body: '您好，想詢問 12V 直流馬達（約 3000 RPM）×2 與雙路馬達驅動板 ×1 是否有現貨？請問建議型號、含稅總價與最快取貨方式？謝謝！\n〔林小安〕' },
   },
   notifications: [
-    { id: 'pp1', category: 'people', title: '伊泰龍老師回覆了你的指導詢問', meta: '桌球發球機・10 分鐘前', page: 'workbench', target: { key: 'people', draft: 'reply' } },
     { id: 'pp2', category: 'learn', title: '找到 115-1「機構學」「自動控制 I」的課綱', meta: '課程查詢系統・1 小時前', page: 'workbench', target: { key: 'learn' } },
     { id: 'pp3', category: 'award', title: 'ideaNCU 創意社群 115-2 收件前，先找好指導老師', meta: '115-1 核定 NT$6,000–10,000・今天', page: 'workbench', target: { key: 'award' } },
     { id: 'pp4', category: 'space', title: '體育室「運動場地借用申請單」為 115/6/17 新版', meta: '你的專案正在用這筆資源・昨天', page: 'workbench', target: { key: 'space', draft: 'form' } },

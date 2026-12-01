@@ -71,7 +71,7 @@ function NotificationMenu({ onNavigate }: { onNavigate: (page: Page) => void }) 
           <p className="notify-head"><span>//</span> NOTIFICATIONS</p>
           {unread > 0 && <button type="button" className="notify-clear" onClick={() => setReadIds(new Set(notifications.map(item => item.id)))}>全部已讀</button>}
         </div>
-        {!signedIn ? <p className="notify-empty">登入後可收到借用回覆、加入申請與截止提醒。</p>
+        {!signedIn ? <p className="notify-empty">登入後可收到組隊邀請、加入申請與時程截止提醒。</p>
           : notifications.map(item => {
             const isUnread = !readIds.has(item.id);
             return <button type="button" key={item.id} className={`notify-item c-${item.category}${isUnread ? ' is-unread' : ''}`} onClick={() => {

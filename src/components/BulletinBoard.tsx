@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { resourceCategories, type BulletinProject, type OpenProject, type ResourceCategory } from '../data/bulletinProjects';
+import { scenarioIds, scenarios } from '../data/scenarios';
 import { useAuth } from '../auth/AuthContext';
+import type { Page } from './Header';
 import { PARTNER_APPLICATION_ID } from './InviteModal';
 import { useDemo } from '../state/DemoContext';
 import ProjectCard from './ProjectCard';
@@ -42,12 +44,12 @@ function BoardFilters({ projects, filter, onFilter, resFilter, onResFilter, sear
   );
 }
 
-export default function BulletinBoard({ hidden }: { hidden: boolean }) {
-  const { boardProjects: storedProjects, hasTodo, addTodo, addApplication } = useDemo();
-  const { account, profile } = useAuth();
+export default function BulletinBoard({ hidden, onNavigate }: { hidden: boolean; onNavigate?: (page: Page) => void }) {
+  const { boardProjects: storedProjects, hasTodo, addTodo, addApplication, setScenario, highlightedBoardId, setHighlightedBoardId } = useDemo();
+  const { signedIn, account, profile } = useAuth();
   // "Mine" belongs to the main demo login; the second login (test2) sees those posts as someone else's.
   const ownerTitles = new Set(storedProjects.filter(project => project.status === 'open' && project.mine).map(project => project.title));
-  const boardProjects = account === 'partner' ? storedProjects.map(project => project.status === 'open' ? { ...project, mine: false } : project) : storedProjects;
+  const boardProjects = account === 'partner' ? storedProjects.map(project => ({ ...project, mine: false })) : storedProjects;
   const [filter, setFilter] = useState<Filter>('all');
   const [resFilter, setResFilter] = useState<ResFilter>('all');
   const [search, setSearch] = useState('');
@@ -60,6 +62,25 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
     return () => window.clearTimeout(timeout);
   }, [toast]);
   useEffect(() => { if (hidden) { setModal(null); setToast(''); } }, [hidden]);
+  useEffect(() => {
+    if (hidden || !highlightedBoardId) return;
+    setFilter('all');
+    setResFilter('all');
+    setSearch('');
+    const scrollTimer = window.setTimeout(() => {
+      document.getElementById(`board-card-${highlightedBoardId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+    const clearTimer = window.setTimeout(() => setHighlightedBoardId(null), 2600);
+    return () => { window.clearTimeout(scrollTimer); window.clearTimeout(clearTimer); };
+  }, [hidden, highlightedBoardId, setHighlightedBoardId]);
+
+  const openWorkbench = (project: BulletinProject) => {
+    if (!onNavigate) return;
+    const matched = scenarioIds.find(id => scenarios[id].title === project.title) ?? 'panel';
+    setScenario(matched, project.title);
+    setModal(null);
+    onNavigate('workbench');
+  };
 
   const query = search.trim().toLocaleLowerCase();
   const projects = boardProjects.filter(project =>
@@ -102,13 +123,13 @@ export default function BulletinBoard({ hidden }: { hidden: boolean }) {
         </div>
         <BoardFilters projects={boardProjects} filter={filter} onFilter={setFilter} resFilter={resFilter} onResFilter={setResFilter} search={search} onSearch={setSearch} />
         <span className="sr-only" role="status">目前顯示 {projects.length} 個專案</span>
-        <div className="project-grid">{projects.map(project => <ProjectCard key={project.id} project={project} pending={pending.has(project.id)} saved={hasTodo(`board-${project.id}`)} onDetail={() => setModal({ kind: 'detail', project })} onApply={() => apply(project)} onSave={() => save(project)} onContact={() => openContact(project)} />)}</div>
+        <div className="project-grid">{projects.map(project => <ProjectCard key={project.id} project={project} pending={pending.has(project.id)} saved={hasTodo(`board-${project.id}`)} highlighted={highlightedBoardId === project.id} onDetail={() => setModal({ kind: 'detail', project })} onApply={() => apply(project)} onSave={() => save(project)} onContact={() => openContact(project)} onOpenWorkbench={signedIn && project.mine && onNavigate ? () => openWorkbench(project) : undefined} />)}</div>
         {projects.length === 0 && <div className="board-empty"><p>找不到符合條件的專案</p><span>試試其他關鍵字，或重設篩選條件。</span><button className="board-button" type="button" onClick={() => { setFilter('all'); setResFilter('all'); setSearch(''); }}>顯示全部專案</button></div>}
         <footer className="board-footer"><span>IDEA / RESOURCE / COLLABORATION / EXPERIENCE</span><span>////&nbsp; NCU INNOVATION HUB</span></footer>
       </div>
       <div className={`board-toast${toast ? ' is-visible' : ''}`} role="status">{toast}</div>
       {modal?.kind === 'detail' && (modal.project.status === 'open'
-        ? <ProjectDetailModal project={modal.project} pending={pending.has(modal.project.id)} onClose={() => setModal(null)} onApply={() => apply(modal.project)} onContact={() => openContact(modal.project)} />
+        ? <ProjectDetailModal project={modal.project} pending={pending.has(modal.project.id)} onClose={() => setModal(null)} onApply={() => apply(modal.project)} onContact={() => openContact(modal.project)} onOpenWorkbench={signedIn && modal.project.mine && onNavigate ? () => openWorkbench(modal.project) : undefined} />
         : <HandoffModal project={modal.project} saved={hasTodo(`board-${modal.project.id}`)} onClose={() => setModal(null)} onSave={() => save(modal.project)} onContact={() => openContact(modal.project)} />)}
       {modal?.kind === 'application' && <JoinApplicationModal project={modal.project} onClose={() => setModal(null)} onSubmit={values => submit(modal.project, values)} />}
       {modal?.kind === 'contact' && <ContactModal project={modal.project} onClose={() => setModal(null)} onSubmit={() => submitContact(modal.project)} />}
