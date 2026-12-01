@@ -75,7 +75,7 @@ try {
   await ppMatching.getByRole('button', { name: '收起找隊友' }).click();
   assert.equal(await main().locator('#wb-matching').count(), 0);
   await main().locator('#r-people').getByRole('button', { name: '貼上回覆，重新規劃' }).click();
-  await main().locator('#r-people').getByRole('button', { name: '從信箱帶入回覆' }).click();
+  await main().locator('#r-people').getByRole('button', { name: '帶入回信範例' }).click();
   await main().locator('#r-people').getByRole('button', { name: /擷取並重新規劃/ }).click();
   await main().getByLabel('貼上收到的回覆').waitFor({ state: 'hidden' });
   assert.match(await main().locator('.wb-today-title').innerText(), /12\/3/);
@@ -172,7 +172,7 @@ try {
   await page.waitForURL('**/#workbench');
   assert.equal(await main().locator('#wb-title').innerText(), '校園議題投票台');
   await main().locator('#r-equip').getByRole('button', { name: '貼上回覆，重新規劃' }).click();
-  await main().locator('#r-equip').getByRole('button', { name: '從信箱帶入回覆' }).click();
+  await main().locator('#r-equip').getByRole('button', { name: '帶入回信範例' }).click();
   await main().locator('#r-equip').getByRole('button', { name: /擷取並重新規劃/ }).click();
   await main().getByLabel('貼上收到的回覆').waitFor({ state: 'hidden' });
   assert.match(await main().locator('.wb-today-title').innerText(), /12\/3/);

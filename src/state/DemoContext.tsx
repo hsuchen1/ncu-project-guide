@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { bulletinProjects, type BulletinProject, type ClosedProject, type OpenProject } from '../data/bulletinProjects';
-import { scenarioIds, scenarios, type Applicant, type Scenario, type WorkbenchTarget } from '../data/scenarios';
+import { ownerProjects, scenarioIds, scenarios, type Applicant, type Scenario, type WorkbenchTarget } from '../data/scenarios';
 import type { ApproachId, DraftId, ScenarioId } from '../data/workbench';
 
 export type Todo = { id: string; text: string; source: string; done: boolean };
@@ -9,6 +9,7 @@ export type ResourceTarget = WorkbenchTarget & { version: number };
 export type InviteStatus = 'invited' | 'accepted' | 'declined';
 export type ReviewStatus = 'accepted' | 'declined';
 export type ReplyProgress = { text: string; applied: boolean };
+export type UserProjectEntry = { key: string; scenario: ScenarioId; title: string; state: string };
 export type HandoffInput = {
   team: string;
   outcome: string;
@@ -32,9 +33,46 @@ type StoredWorkbenchState = {
   savedAtByScenario: Partial<Record<ScenarioId, string>>;
   approachesByScenario: Partial<Record<ScenarioId, ApproachId>>;
   repliesByScenario: Partial<Record<ScenarioId, ReplyProgress>>;
+  userProjects?: UserProjectEntry[];
+};
+
+type SharedCollabState = {
+  version: 1;
+  customBoardPosts: BulletinProject[];
+  invites: Record<string, InviteStatus>;
+  inviteMessages: Record<string, string>;
+  reviews: Record<string, ReviewStatus>;
+  boardApplications: Applicant[];
 };
 
 const WORKBENCH_STORAGE_KEY = 'ncu.demo.workbench.v1';
+export const SHARED_COLLAB_KEY = 'ncu.demo.collab.v1';
+
+const defaultUserProjects = (): UserProjectEntry[] => ownerProjects.map(item => ({
+  key: `${item.scenario}:${scenarios[item.scenario].title}`,
+  scenario: item.scenario,
+  title: scenarios[item.scenario].title,
+  state: item.state,
+}));
+
+function loadSharedCollab(): SharedCollabState | null {
+  try {
+    const raw = localStorage.getItem(SHARED_COLLAB_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SharedCollabState>;
+    if (parsed?.version !== 1) return null;
+    return {
+      version: 1,
+      customBoardPosts: Array.isArray(parsed.customBoardPosts) ? parsed.customBoardPosts : [],
+      invites: parsed.invites && typeof parsed.invites === 'object' ? parsed.invites : {},
+      inviteMessages: parsed.inviteMessages && typeof parsed.inviteMessages === 'object' ? parsed.inviteMessages : {},
+      reviews: parsed.reviews && typeof parsed.reviews === 'object' ? parsed.reviews : {},
+      boardApplications: Array.isArray(parsed.boardApplications) ? parsed.boardApplications : [],
+    };
+  } catch {
+    return null;
+  }
+}
 
 type DemoValue = {
   scenario: Scenario;
@@ -57,6 +95,7 @@ type DemoValue = {
   setHighlightedBoardId: (id: string | null) => void;
   savedAt: string | null;
   saveProject: () => string;
+  userProjects: UserProjectEntry[];
   approach: ApproachId;
   setApproach: (id: ApproachId) => void;
   replyState: ReplyProgress;
@@ -108,6 +147,7 @@ function loadStoredWorkbench(): StoredWorkbenchState | null {
       savedAtByScenario: parsed.savedAtByScenario && typeof parsed.savedAtByScenario === 'object' ? parsed.savedAtByScenario : {},
       approachesByScenario: parsed.approachesByScenario && typeof parsed.approachesByScenario === 'object' ? parsed.approachesByScenario : {},
       repliesByScenario: parsed.repliesByScenario && typeof parsed.repliesByScenario === 'object' ? parsed.repliesByScenario : {},
+      userProjects: Array.isArray(parsed.userProjects) && parsed.userProjects.length > 0 ? parsed.userProjects : defaultUserProjects(),
     };
   } catch {
     return null;
@@ -116,25 +156,40 @@ function loadStoredWorkbench(): StoredWorkbenchState | null {
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [initial] = useState(loadStoredWorkbench);
+  const [sharedInitial] = useState(loadSharedCollab);
   const [scenarioId, setScenarioId] = useState<ScenarioId>(() => initial?.scenarioId ?? 'pingpong');
   const [projectTitle, setProjectTitle] = useState(() => initial?.projectTitle ?? scenarios.pingpong.title);
   const [todoLists, setTodoLists] = useState<Record<ScenarioId, Todo[]>>(() => initial?.todoLists ?? seedTodos());
-  const [customBoardPosts, setCustomBoardPosts] = useState<BulletinProject[]>(() => initial?.customBoardPosts ?? []);
+  const [customBoardPosts, setCustomBoardPosts] = useState<BulletinProject[]>(() => sharedInitial?.customBoardPosts ?? initial?.customBoardPosts ?? []);
   const [plan, setPlan] = useState<PlanRequest>(() => initial?.plan ?? { version: 0, mode: 'idea', prompt: '', files: [] });
   const [aiQueue, setAiQueue] = useState<string[]>([]);
   const [resourceTarget, setResourceTarget] = useState<ResourceTarget | null>(null);
-  const [invites, setInvites] = useState<Record<string, InviteStatus>>(() => initial?.invites ?? {});
-  const [inviteMessages, setInviteMessages] = useState<Record<string, string>>(() => initial?.inviteMessages ?? {});
-  const [reviews, setReviews] = useState<Record<string, ReviewStatus>>(() => initial?.reviews ?? {});
-  const [boardApplications, setBoardApplications] = useState<Applicant[]>(() => initial?.boardApplications ?? []);
+  const [invites, setInvites] = useState<Record<string, InviteStatus>>(() => sharedInitial?.invites ?? initial?.invites ?? {});
+  const [inviteMessages, setInviteMessages] = useState<Record<string, string>>(() => sharedInitial?.inviteMessages ?? initial?.inviteMessages ?? {});
+  const [reviews, setReviews] = useState<Record<string, ReviewStatus>>(() => sharedInitial?.reviews ?? initial?.reviews ?? {});
+  const [boardApplications, setBoardApplications] = useState<Applicant[]>(() => sharedInitial?.boardApplications ?? initial?.boardApplications ?? []);
   const [savedAtByScenario, setSavedAtByScenario] = useState<Partial<Record<ScenarioId, string>>>(() => initial?.savedAtByScenario ?? {});
   const [approachesByScenario, setApproachesByScenario] = useState<Partial<Record<ScenarioId, ApproachId>>>(() => initial?.approachesByScenario ?? {});
   const [repliesByScenario, setRepliesByScenario] = useState<Partial<Record<ScenarioId, ReplyProgress>>>(() => initial?.repliesByScenario ?? {});
+  const [userProjects, setUserProjects] = useState<UserProjectEntry[]>(() => initial?.userProjects ?? defaultUserProjects());
   const [highlightedBoardId, setHighlightedBoardId] = useState<string | null>(null);
 
   const boardProjects = [...customBoardPosts, ...bulletinProjects];
   const scenario = scenarios[scenarioId];
   const todos = todoLists[scenarioId];
+
+  const upsertUserProject = (id: ScenarioId, title: string, stateText?: string) => {
+    const cleanTitle = title || scenarios[id].title;
+    const key = `${id}:${cleanTitle}`;
+    setUserProjects(previous => {
+      const existing = previous.find(item => item.key === key);
+      if (existing) {
+        if (!stateText || existing.state === stateText) return previous;
+        return previous.map(item => item.key === key ? { ...item, state: stateText } : item);
+      }
+      return [{ key, scenario: id, title: cleanTitle, state: stateText || `進行中・${scenarios[id].sceneChip}` }, ...previous];
+    });
+  };
 
   useEffect(() => {
     try {
@@ -152,14 +207,45 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         savedAtByScenario,
         approachesByScenario,
         repliesByScenario,
+        userProjects,
       };
       sessionStorage.setItem(WORKBENCH_STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Storage may be disabled in privacy-restricted contexts; continue in memory.
     }
-  }, [scenarioId, projectTitle, todoLists, customBoardPosts, plan, invites, inviteMessages, reviews, boardApplications, savedAtByScenario, approachesByScenario, repliesByScenario]);
+  }, [scenarioId, projectTitle, todoLists, customBoardPosts, plan, invites, inviteMessages, reviews, boardApplications, savedAtByScenario, approachesByScenario, repliesByScenario, userProjects]);
 
-  const setScenario = (id: ScenarioId, title?: string) => { setScenarioId(id); setProjectTitle(title || scenarios[id].title); };
+  // Sync shared matching & bulletin board state across browser tabs/windows via localStorage.
+  useEffect(() => {
+    try {
+      const shared: SharedCollabState = { version: 1, customBoardPosts, invites, inviteMessages, reviews, boardApplications };
+      localStorage.setItem(SHARED_COLLAB_KEY, JSON.stringify(shared));
+    } catch {
+      // Ignore storage write failures when blocked.
+    }
+  }, [customBoardPosts, invites, inviteMessages, reviews, boardApplications]);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== SHARED_COLLAB_KEY) return;
+      const incoming = loadSharedCollab();
+      if (!incoming) return;
+      setCustomBoardPosts(incoming.customBoardPosts);
+      setInvites(incoming.invites);
+      setInviteMessages(incoming.inviteMessages);
+      setReviews(incoming.reviews);
+      setBoardApplications(incoming.boardApplications);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const setScenario = (id: ScenarioId, title?: string) => {
+    const resolvedTitle = title || scenarios[id].title;
+    setScenarioId(id);
+    setProjectTitle(resolvedTitle);
+    upsertUserProject(id, resolvedTitle);
+  };
   const updateTodos = (update: (list: Todo[]) => Todo[]) => setTodoLists(previous => ({ ...previous, [scenarioId]: update(previous[scenarioId]) }));
   const hasTodo = (id: string) => todos.some(todo => todo.id === id);
   const addTodo = (id: string, text: string, source: string) => {
@@ -211,6 +297,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     };
     setCustomBoardPosts(previous => [next, ...previous.filter(item => item.id !== id)]);
     setHighlightedBoardId(id);
+    upsertUserProject(scenarioId, projectTitle, '已結案・交接卡已發');
     return next;
   };
 
@@ -219,6 +306,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     const now = new Date();
     const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     setSavedAtByScenario(previous => ({ ...previous, [scenarioId]: stamp }));
+    upsertUserProject(scenarioId, projectTitle, `進行中・已儲存 ${stamp}`);
     return stamp;
   };
 
@@ -241,7 +329,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   return <DemoContext.Provider value={{
     scenario, setScenario, projectTitle, setProjectTitle, todos, hasTodo, addTodo, toggleTodo, removeTodo,
     boardProjects, publishProject, isPublished, publishedPostId, publishHandoff, publishedHandoff,
-    highlightedBoardId, setHighlightedBoardId, savedAt, saveProject, approach, setApproach, replyState, setReplyState,
+    highlightedBoardId, setHighlightedBoardId, savedAt, saveProject, userProjects, approach, setApproach, replyState, setReplyState,
     plan, startPlan, aiQueue, askAi, consumeAi,
     resourceTarget, jumpToResource, clearResourceTarget,
     invites, invite, inviteMessages, withdrawInvite, respondInvite, reviews, reviewApplication, boardApplications, addApplication,

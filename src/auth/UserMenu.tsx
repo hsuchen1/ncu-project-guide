@@ -2,21 +2,20 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, LogOut, UserRound } from 'lucide-react';
 import { useAuth } from './AuthContext';
 import type { Page } from '../components/Header';
-import { ownerProjects, scenarios } from '../data/scenarios';
 import type { ScenarioId } from '../data/workbench';
 import { PARTNER_APPLICATION_ID, partnerCandidate } from '../components/InviteModal';
-import { useDemo } from '../state/DemoContext';
+import { useDemo, type UserProjectEntry } from '../state/DemoContext';
 
 const lead: Record<ScenarioId, string> = { pingpong: 'equip', hakka: 'people', vote: 'learn', reaction: 'learn', quiz: 'learn', panel: 'equip' };
 
 export default function UserMenu({ onProfile, onNavigate, onLogout }: { onProfile: () => void; onNavigate: (page: Page) => void; onLogout: () => void }) {
   const { profile, account } = useAuth();
-  const { setScenario, scenario, invites, reviews } = useDemo();
+  const { setScenario, scenario, projectTitle, invites, reviews, userProjects } = useDemo();
   // The invited classmate only sees the project after joining it.
   const joined = invites[partnerCandidate.id] === 'accepted' || reviews[PARTNER_APPLICATION_ID] === 'accepted';
-  const projects = account === 'partner'
-    ? joined ? [{ scenario: 'hakka' as ScenarioId, state: '已加入・程式與 AI 串接' }] : []
-    : ownerProjects;
+  const projects: UserProjectEntry[] = account === 'partner'
+    ? joined ? [{ key: 'hakka:客語導讀系統', scenario: 'hakka', title: '客語導讀系統', state: '已加入・程式與 AI 串接' }] : []
+    : userProjects;
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -42,8 +41,8 @@ export default function UserMenu({ onProfile, onNavigate, onLogout }: { onProfil
       <div className="user-menu-summary"><span className="member-avatar" aria-hidden="true">{Array.from(profile.name)[0]}</span><div><strong>{profile.name}</strong><p>{profile.department}</p><small>NCU MEMBER</small></div></div>
       <p className="user-menu-label">我的專案</p>
       {projects.length === 0 && <p className="user-menu-empty">還沒有加入的專案；接受邀請後會出現在這裡。</p>}
-      {projects.map(project => <button key={project.scenario} role="menuitem" type="button" aria-current={project.scenario === scenario.id ? 'true' : undefined} className={`user-menu-project c-${lead[project.scenario]}`} onClick={() => select(() => { if (project.scenario !== scenario.id) setScenario(project.scenario); onNavigate('workbench'); })}>
-        <span className="res-dot" aria-hidden="true" /><span>{scenarios[project.scenario].title}<small>{project.state}</small></span>
+      {projects.map(project => <button key={project.key} role="menuitem" type="button" aria-current={project.scenario === scenario.id && project.title === projectTitle ? 'true' : undefined} className={`user-menu-project c-${lead[project.scenario]}`} onClick={() => select(() => { setScenario(project.scenario, project.title); onNavigate('workbench'); })}>
+        <span className="res-dot" aria-hidden="true" /><span>{project.title}<small>{project.state}</small></span>
       </button>)}
       <hr className="user-menu-rule" />
       <button role="menuitem" type="button" onClick={() => select(onProfile)}><UserRound size={18} aria-hidden="true" />個人檔案</button>

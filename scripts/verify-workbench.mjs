@@ -103,7 +103,7 @@ try {
 
   // Equipment reply paste -> re-plan updates Today card & status.
   await page.locator('#r-equip').getByRole('button', { name: '貼上回覆，重新規劃' }).click();
-  await page.locator('#r-equip').getByRole('button', { name: '從信箱帶入回覆' }).click();
+  await page.locator('#r-equip').getByRole('button', { name: '帶入回信範例' }).click();
   await page.locator('#r-equip').getByRole('button', { name: /擷取並重新規劃/ }).click();
   await page.getByRole('button', { name: '整理回覆內容' }).waitFor();
   await page.getByLabel('貼上收到的回覆').waitFor({ state: 'hidden' });

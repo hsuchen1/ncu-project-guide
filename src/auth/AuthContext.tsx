@@ -4,6 +4,7 @@ import { parseProfile, parseStoredProfile, profileEnvelope, validateProfile, typ
 
 export const SESSION_KEY = 'ncu.demo.session.v1';
 export const PROFILE_KEY = 'ncu.demo.profile.v1';
+const TAB_SESSION_KEY = 'ncu.demo.tab-session.v1';
 /** owner = test（林小安，發起人）; partner = test2（陳柏宇，被邀請的同學）. */
 export type Account = 'owner' | 'partner';
 const DEMO_PASSWORD = '299792458';
@@ -11,9 +12,16 @@ const demoAccounts: Record<string, Account> = { test: 'owner', test2: 'partner' 
 
 function read(key: string): unknown { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } }
 function write(key: string, value: unknown) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
+function readTabSession(): { version?: number; signedIn?: boolean; account?: string } | null {
+  try { return JSON.parse(sessionStorage.getItem(TAB_SESSION_KEY) || 'null'); } catch { return null; }
+}
+function writeTabSession(value: unknown) {
+  try { sessionStorage.setItem(TAB_SESSION_KEY, JSON.stringify(value)); } catch { /* Ignore when storage is blocked. */ }
+}
 function initialProfile() { return parseStoredProfile(read(PROFILE_KEY)) || structuredClone(mockProfile); }
 function initialSession(): { signedIn: boolean; account: Account } {
-  const stored = read(SESSION_KEY) as { version?: number; signedIn?: boolean; account?: string } | null;
+  const tabStored = readTabSession();
+  const stored = tabStored?.version === 1 ? tabStored : (read(SESSION_KEY) as { version?: number; signedIn?: boolean; account?: string } | null);
   const signedIn = stored?.version === 1 && stored.signedIn === true;
   return { signedIn, account: signedIn && stored?.account === 'partner' ? 'partner' : 'owner' };
 }
@@ -41,14 +49,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Public demo credentials only. Never store or send the supplied password.
     const account = Object.hasOwn(demoAccounts, name) ? demoAccounts[name] : undefined;
     if (!account || password !== DEMO_PASSWORD) return false;
-    const stored = write(SESSION_KEY, account === 'partner' ? { version: 1, signedIn: true, account } : { version: 1, signedIn: true });
+    const payload = account === 'partner' ? { version: 1, signedIn: true, account } : { version: 1, signedIn: true };
+    const stored = write(SESSION_KEY, payload);
+    writeTabSession(payload);
     setSession({ signedIn: true, account }); setLoginOpen(false);
     const who = account === 'partner' ? `登入成功，歡迎回來，${partner.name}！` : '登入成功，歡迎回來！';
     setNotice(stored ? who : '登入成功；瀏覽器無法儲存狀態，重新整理後需再次登入。');
     return true;
   };
   const logout = () => {
-    const stored = write(SESSION_KEY, { version: 1, signedIn: false });
+    const payload = { version: 1, signedIn: false };
+    const stored = write(SESSION_KEY, payload);
+    writeTabSession(payload);
     setSession({ signedIn: false, account: 'owner' }); setLoginOpen(false);
     setNotice(stored ? '已登出，下次登入時會保留你的個人檔案。' : '本次頁面已登出；瀏覽器無法更新儲存的登入狀態。');
   };

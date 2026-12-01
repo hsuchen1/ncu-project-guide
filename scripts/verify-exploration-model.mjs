@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { answer, createRequirement, mustSelection, PANEL_EXAMPLE, requirementChoices, setMustAnswers } from '../src/data/exploration.ts';
 import { mockProfile } from '../src/data/mockProfile.ts';
 

@@ -37,10 +37,14 @@ function detectDirection(text: string): Requirement['direction'] {
 }
 
 function deriveCustomTitle(input: string): string {
-  const firstClause = input.trim().split(/[，,。！？!?\n；;]/)[0]?.trim() || '';
-  const cleaned = firstClause
-    .replace(/^(我們?想在.+?內|我想|我們想|希望能夠?|想要|計畫|預計|參加)/, match => match === '參加' ? '參加' : '')
-    .replace(/^(做出?一個|做出?一套|做出?一台|做一個|做一套|做一塊|辦一場|設計一個)/, '')
+  const clauses = input.trim().split(/[，,。！？!?\n；;]+/).map(part => part.trim()).filter(Boolean);
+  const intentClause = clauses.find(part => /想做|想辦|要做|做出|設計|開發|建立|打造|舉辦|參加/.test(part))
+    || clauses.find(part => !/^(我們有|我手上有|手上有|目前有|我們是|我是|我想在.+?內$)/.test(part))
+    || clauses[0]
+    || '';
+  const cleaned = intentClause
+    .replace(/^(我們?想在.+?內|我想|我們想|希望能夠?|想要|計畫|預計)/, '')
+    .replace(/^想?(做出?一個|做出?一套|做出?一台|做一個|做一套|做一塊|辦一場|舉辦一場|開發一套|開發一個|設計一個|打造一個|建立一個)/, '')
     .trim();
   if (cleaned.length >= 2 && cleaned.length <= 18) return cleaned;
   if (cleaned.length > 18) return `${cleaned.slice(0, 16)}…`;
