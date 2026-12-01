@@ -1,4 +1,4 @@
-﻿import type { Profile } from '../profile/profile';
+import type { Profile } from '../profile/profile';
 
 // The three main demo scripts, plus the earlier interactive-panel example.
 export const PINGPONG_EXAMPLE = '我想在一年內，和有興趣的同學一起做出一台可以操作的桌球發球機。我目前對機構、電路和控制還不太熟，需要從基礎開始學，預算大約 30,000 元，最後能在學校舉辦桌球營隊活動';
@@ -28,16 +28,27 @@ export const directions: Record<Direction, { title: string; goal: string; outcom
 function detectDirection(text: string): Requirement['direction'] {
   if (/桌球|發球機/.test(text)) return 'pingpong';
   if (/客語|客家/.test(text)) return 'hakka';
-  if (/闖關/.test(text)) return 'quiz';
+  if (/尋寶|闖關/.test(text)) return 'quiz';
   if (/投票/.test(text)) return 'vote';
   if (/反應挑戰/.test(text)) return 'reaction';
-  if (/展板/.test(text)) return 'panel';
+  if (/光影故事|展板/.test(text)) return 'panel';
   if (/機械手臂/.test(text)) return /分類|辨識/.test(text) ? 'sort' : /手勢/.test(text) ? 'gesture' : '';
   return 'custom';
 }
 
+function deriveCustomTitle(input: string): string {
+  const firstClause = input.trim().split(/[，,。！？!?\n；;]/)[0]?.trim() || '';
+  const cleaned = firstClause
+    .replace(/^(我們?想在.+?內|我想|我們想|希望能夠?|想要|計畫|預計|參加)/, match => match === '參加' ? '參加' : '')
+    .replace(/^(做出?一個|做出?一套|做出?一台|做一個|做一套|做一塊|辦一場|設計一個)/, '')
+    .trim();
+  if (cleaned.length >= 2 && cleaned.length <= 18) return cleaned;
+  if (cleaned.length > 18) return `${cleaned.slice(0, 16)}…`;
+  return directions.custom.title;
+}
+
 // Equipment words the user says they already have. Longer names win over the generic ones they contain.
-const ownedLabels = ['Arduino 控制板', '樹莓派', '控制板', '按鈕', '筆電', '相機', '三腳架', 'LED 燈條', '木板'];
+const ownedLabels = ['Arduino 控制板', '樹莓派', '控制板', '單眼相機', '按鈕', '筆電', '相機', '三腳架', 'LED 燈條', '木板'];
 
 export function createRequirement(input: string, profile?: Profile, topic = ''): Requirement {
   // A picked idea (topic) decides the direction; otherwise the free-text input does.
@@ -49,6 +60,7 @@ export function createRequirement(input: string, profile?: Profile, topic = ''):
   if (/手上|有一|已有|我們有|留下/.test(input)) {
     for (const label of ownedLabels) if (input.includes(label) && !resources.some(r => r.label.includes(label))) add(label);
   }
+  if (/攝影社.*同學|3\s*位.*攝影/.test(input)) add('攝影社同學 ×3');
   if (/不會寫?程式/.test(input)) add('目前團隊沒有程式能力');
   else if (/會.*程式/.test(input)) add(/沒接過電路/.test(input) ? '基礎程式能力；無接線經驗' : '程式能力');
   if (/同學會做網頁/.test(input)) add('一位會做網頁的同學（投入時間待確認）');
@@ -58,8 +70,9 @@ export function createRequirement(input: string, profile?: Profile, topic = ''):
   if (/一[周週].*5\s*小時|每[周週].*5\s*小時/.test(input)) add('每週約 5 小時');
   if (/不太熟|從基礎開始/.test(input)) add('機構、電路、控制需從基礎學起');
   if (profile) for (const label of [...profile.skills, ...profile.equipment, ...profile.tools]) if (!resources.some(r => r.label === label)) resources.push({ label, source: '個人檔案帶入', active: true });
+  const title = topic || (direction === 'custom' ? deriveCustomTitle(input) : direction ? directions[direction].title : '機械手臂方向探索');
   // A template is a suggestion until explicitly accepted in exploration.
-  return { version: 1, input, title: topic || (direction ? directions[direction].title : '機械手臂方向探索'), direction, answers, explicit: answers.must ? [answers.must] : [], resources };
+  return { version: 1, input, title, direction, answers, explicit: answers.must ? [answers.must] : [], resources };
 }
 const armDirections = ['manual', 'sort', 'gesture'] as const;
 const isArmProject = (direction: Requirement['direction']) => direction === '' || armDirections.some(key => key === direction);
@@ -141,4 +154,51 @@ export function answer(r: Requirement, field: Field, value: string): Requirement
     return { ...r, answers, explicit: value ? [value] : [], reconfirmMust: false };
   }
   return { ...r, answers };
+}
+
+/** Extracts high-confidence option suggestions mentioned in the user's free-text prompt without pre-checking answers. */
+export function suggestAnswersFromInput(r: Requirement): Partial<Record<Field, string>> {
+  const text = r.input || '';
+  if (!text.trim()) return {};
+  const choices = requirementChoices(r);
+  const pickMatch = (field: Field, pattern: RegExp) => choices[field].find(option => pattern.test(option));
+  const out: Partial<Record<Field, string>> = {};
+
+  if (/桌球發球機/.test(text)) out.goal = pickMatch('goal', /發球機/);
+  else if (/客語導讀/.test(text)) out.goal = pickMatch('goal', /客語/);
+  else if (/敲.*亮燈|光影故事/.test(text)) out.goal = pickMatch('goal', /敲擊|核心/);
+  else if (/投票/.test(text) && r.direction === 'vote') out.goal = pickMatch('goal', /投票/);
+
+  if (/桌球營隊|營隊/.test(text)) out.scene = pickMatch('scene', /營隊/);
+  else if (/成果展/.test(text)) out.scene = pickMatch('scene', /成果展/);
+  else if (/擺攤/.test(text)) out.scene = pickMatch('scene', /擺攤/);
+
+  if (/不同區塊.*亮燈|多區/.test(text)) out.must = pickMatch('must', /多區|不同區塊/);
+  else if (/即時看到結果|即時.*票數/.test(text)) out.must = pickMatch('must', /即時/);
+
+  if (/一年半/.test(text)) out.deadline = pickMatch('deadline', /一年半/);
+  else if (/一年/.test(text)) out.deadline = pickMatch('deadline', /一年內/);
+  else if (/半年/.test(text)) out.deadline = pickMatch('deadline', /半年/);
+  else if (/兩個月|2\s*個月/.test(text)) out.deadline = pickMatch('deadline', /兩個月/);
+  else if (/一個月|1\s*個月|下個月/.test(text)) out.deadline = pickMatch('deadline', /一個月/);
+  else if (/兩週|二週|2\s*週|14\s*天/.test(text)) out.deadline = pickMatch('deadline', /兩週內/);
+  else if (/一週|1\s*週|7\s*天/.test(text)) out.deadline = pickMatch('deadline', /一週內/);
+
+  if (/不需經費|零預算|免費/.test(text)) out.budget = pickMatch('budget', /不需經費/);
+  else if (/45,?000/.test(text)) out.budget = pickMatch('budget', /45,000/);
+  else if (/30,?000|三萬|3\s*萬/.test(text)) out.budget = pickMatch('budget', /30,000/);
+  else if (/15,?000/.test(text)) out.budget = pickMatch('budget', /15,000/);
+  else if (/3,?000/.test(text)) out.budget = pickMatch('budget', /3,000/);
+  else if (/2,?000/.test(text)) out.budget = pickMatch('budget', /2,000/);
+  else if (/1,?500/.test(text)) out.budget = pickMatch('budget', /1,500/);
+  else if (/1,?000/.test(text)) out.budget = pickMatch('budget', /1,000/);
+  else if (/\b500\b|500\s*元/.test(text)) out.budget = pickMatch('budget', /500/);
+
+  if (/觀眾敲/.test(text)) out.operation = pickMatch('operation', /觀眾敲擊/);
+  else if (/按按鈕投票/.test(text)) out.operation = pickMatch('operation', /自行按鈕/);
+
+  if (/場地已有安排|已有安排/.test(text)) out.venue = pickMatch('venue', /已有安排/);
+  if (/不會寫?程式[\s\S]*找.*合作/.test(text)) out.risk = pickMatch('risk', /找到技術隊友/);
+
+  return Object.fromEntries(Object.entries(out).filter(([, value]) => !!value)) as Partial<Record<Field, string>>;
 }

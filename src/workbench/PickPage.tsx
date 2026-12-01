@@ -1,6 +1,6 @@
 import { ArrowRight, HelpCircle, MessageSquare, Paperclip, PencilLine, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
-import { haveChips, ideas } from '../data/workbench';
+import { resolveResourcePick } from '../data/workbench';
 import { useDemo } from '../state/DemoContext';
 import { useExploration } from '../state/ExplorationContext';
 import { createRequirement } from '../data/exploration';
@@ -13,6 +13,7 @@ export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNa
   const { signedIn, notify, profile } = useAuth();
   const { setScenario, plan, askAi } = useDemo();
   const { update } = useExploration();
+  const pickSet = resolveResourcePick(plan.prompt);
   const choose = (title: string) => {
     update(createRequirement(plan.prompt, profile, title));
     onNavigate('explore');
@@ -27,17 +28,17 @@ export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNa
             <div>
               <p className="wb-eyebrow"><span aria-hidden="true">//</span> NCU / IDEA PICKER</p>
               <h1 id="pick-title" className="wb-title">用你手上的東西，<span>可以做這些</span></h1>
-              <p className="wb-sub">AI 依你的器材、技能、兩週時間和 NT$1,500 預算提出 3 個題目。選一題，就能進一步確認需求。</p>
+              <p className="wb-sub">{pickSet.summary}</p>
               {plan.prompt && <p className="pick-prompt"><span>你的輸入</span>{plan.prompt}</p>}
               <div className="wb-chips">
-                {haveChips.map(chip => <span className="wb-chip" key={chip}>{chip}</span>)}
+                {pickSet.chips.map(chip => <span className="wb-chip" key={chip}>{chip}</span>)}
                 {plan.files.map(name => <span className="wb-chip" key={name}><Paperclip aria-hidden="true" />{name}</span>)}
                 <button type="button" className="wb-btn ghost" onClick={() => onNavigate('project-plan')}><PencilLine aria-hidden="true" />修改</button>
               </div>
             </div>
           </div>
           <div className="pick-grid">
-            {ideas.map((idea, index) => <article className={`bp-card idea${idea.recommended ? ' is-rec' : ''}`} key={idea.title} aria-labelledby={`idea-${index}`}>
+            {pickSet.ideas.map((idea, index) => <article className={`bp-card idea${idea.recommended ? ' is-rec' : ''}`} key={idea.title} aria-labelledby={`idea-${index}`}>
               <div className="bp-card-body">
                 <div className="idea-top"><span className="wb-code">IDEA / 0{index + 1}</span>{idea.recommended && <span className="rec-flag">最貼近你的資源</span>}</div>
                 <h2 id={`idea-${index}`}>{idea.title}</h2>
@@ -61,7 +62,7 @@ export default function PickPage({ hidden, onNavigate }: { hidden: boolean; onNa
                   ))}
                 </div>
                 <div className="idea-acts">
-                  <button type="button" className="wb-btn accent" onClick={() => choose(idea.title)}>選這題・確認方向<ArrowRight aria-hidden="true" /></button>
+                  <button type="button" className={`wb-btn ${idea.recommended ? 'accent' : 'primary'}`} onClick={() => choose(idea.title)}>選這題・確認方向<ArrowRight aria-hidden="true" /></button>
                   <button type="button" className="wb-btn" onClick={() => { setScenario(idea.scenario, idea.title); askAi(`想先聊聊「${idea.title}」嗎？我可以說明最小成果怎麼驗收、還缺的「${idea.gap.text}」要先找誰確認。`); onNavigate('workbench'); }}><MessageSquare aria-hidden="true" />問 AI</button>
                 </div>
               </div>

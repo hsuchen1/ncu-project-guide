@@ -115,7 +115,6 @@ export const hakka: Scenario = {
   notifications: [
     { id: 'hk1', category: 'people', title: 'AI 找到 2 位符合條件的同學', meta: '客語導讀系統・剛剛', page: 'workbench', target: { key: 'matching' } },
     { id: 'hk2', category: 'people', title: '吳〇〇（中文系三年級）申請加入「客語導讀系統」', meta: '1 小時前', page: 'workbench', target: { key: 'matching' } },
-    { id: 'hk3', category: 'space', title: '客家學院回覆了錄音間借用詢問', meta: '昨天', page: 'workbench', target: { key: 'space', draft: 'reply' } },
     { id: 'hk4', category: 'award', title: 'AI 創新應用挑戰賽 12/4 23:59 報名截止', meta: '剩 4 天・決賽 12/30・今天', page: 'workbench', target: { key: 'award' } },
   ],
   matching: {

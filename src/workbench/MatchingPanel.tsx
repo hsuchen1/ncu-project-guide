@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronUp, Clock, LockKeyhole, Mail, Send, Sparkles, UserPlus, Users, X } from 'lucide-react';
+import { Check, ChevronUp, Clock, ExternalLink, LockKeyhole, Mail, Send, Sparkles, UserPlus, Users, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import Modal from '../components/Modal';
 import { maskName, shownName } from '../data/names';
@@ -26,7 +26,7 @@ export function Checks({ checks }: { checks: ReturnType<typeof eligibility> }) {
   </li>)}</ul>;
 }
 
-export default function MatchingPanel({ matching, flashing, onClose }: { matching: Matching; flashing: boolean; onClose: () => void }) {
+export default function MatchingPanel({ matching, flashing, onClose, onOpenBoard }: { matching: Matching; flashing: boolean; onClose: () => void; onOpenBoard?: () => void }) {
   const { notify, accounts } = useAuth();
   const {
     projectTitle, isPublished, publishProject, invites, invite, withdrawInvite,
@@ -90,6 +90,9 @@ export default function MatchingPanel({ matching, flashing, onClose }: { matchin
             <button type="button" className={`wb-btn ${isPublished ? '' : 'accent'}`} disabled={isPublished} onClick={() => notify(publishProject() ? `已把「${projectTitle}」的招募刊登到布告欄` : '招募已經在布告欄上了')}>
               {isPublished ? <><Check aria-hidden="true" />已刊登到布告欄</> : <><UserPlus aria-hidden="true" />刊登招募到布告欄</>}
             </button>
+            {isPublished && onOpenBoard && (
+              <button type="button" className="wb-btn ghost" onClick={onOpenBoard}><ExternalLink aria-hidden="true" />前往布告欄查看</button>
+            )}
           </div>
 
           <div className="mt-people">

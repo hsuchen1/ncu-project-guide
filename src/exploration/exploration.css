@@ -242,8 +242,7 @@
   .explore-progress-bar { width: 80px; }
 }
 
-/* Same palette as the project workbench (page-style-refinements):
-   warm grey grid backdrop, white cards with a soft lift. */
+/* Drafting grid backdrop + white cards + AI suggestion highlights */
 .wb-page--explore {
   --card: #fff;
   background-color: #eae4db;
@@ -253,10 +252,50 @@
   background-size: 30px 30px;
 }
 .wb-page--explore .explore-card { box-shadow: 0 2px 6px #30271d18; }
-.wb-page--explore .explore-idea { box-shadow: inset 3px 0 0 var(--orange), 0 2px 6px #30271d18; }
+.wb-page--explore .explore-idea { --explore-border: var(--line); box-shadow: inset 3px 0 0 var(--orange), 0 2px 6px #30271d18; }
 .wb-page--explore .explore-card-heading { --explore-tint: #f5f5f5; }
 .wb-page--explore .requirement-field.is-filled-field { background: #fafafa; }
-.wb-page--explore .requirement-choice span { background: #fff; }
+.wb-page--explore .requirement-field.has-ai-suggestion:not(.is-filled-field) { background: #fffbf5; }
+.wb-page--explore .requirement-choice span { background: #fff; font-size: 13.5px; }
+.wb-page--explore .requirement-choice.is-ai-suggested input:not(:checked) + span {
+  border: 1.4px dashed var(--orange);
+  background: #fff7ee;
+  color: var(--ink);
+}
+.requirement-heading-meta { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ai-suggest-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px dashed var(--orange);
+  border-radius: 2px;
+  background: #fff4e6;
+  color: #9e3f00;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.ai-suggest-badge svg { width: 11px; height: 11px; color: var(--orange); }
+.ai-suggest-badge:hover { background: #ffe6c9; filter: none; }
+.explore-ai-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 14px 0 12px;
+  padding: 11px 16px;
+  background: #fff9f2;
+  border: 1px dashed var(--orange);
+  border-left: 3px solid var(--orange);
+  border-radius: 3px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.explore-ai-banner p { margin: 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: var(--ink); }
+.explore-ai-banner p svg { width: 16px; height: 16px; color: var(--orange); flex-shrink: 0; }
+.explore-ai-banner p span { color: var(--muted); font-size: 13px; }
 .wb-page--explore .explore-res-chip { background: #f5f5f5; }
 .wb-page--explore .explore-res-chip.is-active { background: #fff8f0; }
 .wb-page--explore .explore-progress { background: #fff; }

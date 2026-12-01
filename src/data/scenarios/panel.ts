@@ -124,8 +124,7 @@ export const panel: Scenario = {
     quote: { subject: '詢問壓電感測片報價與取貨時間', body: '老闆您好，想詢問壓電感測片（直徑 27mm）×6 片是否有現貨？請問單價、含稅總價，以及最快哪一天可以到店自取？謝謝！\n〔林小安〕' },
   },
   notifications: [
-    { id: 'n1', category: 'equip', title: '系學會器材室回覆了你的控制板借用詢問', meta: '敲擊式互動展板・10 分鐘前', page: 'workbench', target: { key: 'equip', draft: 'reply' } },
-    { id: 'n2', category: 'people', title: '王同學想加入「敲擊式互動展板」', meta: '協助多區觸發除錯・1 小時前', page: 'bulletin-board' },
+    { id: 'n2', category: 'people', title: '賴〇〇（電機系一年級）申請協助「敲擊式互動展板」', meta: '協助接線檢查・1 小時前', page: 'workbench', target: { key: 'matching' } },
     { id: 'n3', category: 'space', title: '12/11 展出要在 12/2 前送課外組場地單', meta: '活動 7 日前（不含例假日）・今天', page: 'workbench', target: { key: 'space' } },
     { id: 'n4', category: 'space', title: '游藝館展覽室：室內飲食需事前申請並付清潔費', meta: '你的專案正在用這筆資源・昨天', page: 'workbench', target: { key: 'space', draft: 'form' } },
   ],
@@ -211,14 +210,14 @@ export const panel: Scenario = {
       { id: 'startup', title: '研發處產學營運中心', status: ['no', '階段不符'], meta: '產學與新創輔導（S22）・需已有原型與使用者測試', actions: [{ label: '收藏', icon: 'bookmark', kind: 'toast', message: '已收藏，原型完成後提醒你' }] },
     ] },
     { key: 'exp', name: '作品與經驗', countLabel: '4 筆・來自前組交接卡', items: [
-      { id: 'handoff', title: '「先測一區，再擴到多區」', meta: '2026 春・光影社 LED 敲擊互動牆｜附接線圖、測試紀錄', actions: [
+      { id: 'handoff', title: '「先測一區，再擴到多區」', meta: '2026 春・IEEE 中央大學學生分會 LED 敲擊互動牆｜附接線圖、測試紀錄', actions: [
         { label: '加入我的待辦', icon: 'plus', kind: 'todo', todo: '整合測試前先測一區，再擴到多區', primary: true },
         { label: '看交接卡', icon: 'book', kind: 'handoff', project: '08' },
       ] },
       { id: 'leftover', title: '剩料：LED 燈條 ×2', status: ['ok', '經同意可領'], meta: '雙人反應挑戰組留下・領取期限 12/20', actions: [{ label: '申請領取', icon: 'plus', kind: 'toast', message: '已送出領取申請，原團隊同意後通知你' }] },
     ], more: [
       { id: 'reaction', title: '「先用鍵盤跑通判定」', meta: '2026 春・電機系 雙人反應挑戰機', actions: [{ label: '看交接卡', icon: 'book', kind: 'handoff', project: '05' }] },
-      { id: 'lantern', title: '「戶外先問電源」', meta: '2025 秋・光影社 中大夜市互動燈籠', actions: [{ label: '看交接卡', icon: 'book', kind: 'handoff', project: '06' }] },
+      { id: 'lantern', title: '「戶外先問電源」', meta: '2025 秋・機器人研究社 中大夜市互動燈籠', actions: [{ label: '看交接卡', icon: 'book', kind: 'handoff', project: '06' }] },
     ] },
   ],
 };

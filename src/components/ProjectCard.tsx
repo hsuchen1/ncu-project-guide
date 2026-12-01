@@ -7,25 +7,25 @@ export function ResourceTags({ tags }: { tags: ResourceTag[] }) {
 
 export function ApplicationButton({ project, pending, onApply }: { project: OpenProject; pending: boolean; onApply: () => void }) {
   if (project.mine) return null;
-  return <button className="board-button orange" type="button" disabled={pending} onClick={onApply}>{pending ? <><Check aria-hidden="true" />等待確認</> : <>申請加入<ArrowRight aria-hidden="true" /></>}</button>;
+  return <button className="board-button apply-btn" type="button" disabled={pending} onClick={onApply}>{pending ? <><Check aria-hidden="true" />等待確認</> : <>申請加入<ArrowRight aria-hidden="true" /></>}</button>;
 }
 
 export function TodoButton({ saved, onSave, fullLabel = false }: { saved: boolean; onSave: () => void; fullLabel?: boolean }) {
   return <button className="board-button" type="button" disabled={saved} onClick={onSave}>{saved ? <><Check aria-hidden="true" />已加入待辦</> : <><Plus aria-hidden="true" />{fullLabel ? '加入我的待辦' : '加入待辦'}</>}</button>;
 }
 
-export default function ProjectCard({ project, pending, saved, onDetail, onApply, onSave, onContact }: {
-  project: BulletinProject; pending: boolean; saved: boolean;
-  onDetail: () => void; onApply: () => void; onSave: () => void; onContact: () => void;
+export default function ProjectCard({ project, pending, saved, highlighted = false, onDetail, onApply, onSave, onContact, onOpenWorkbench }: {
+  project: BulletinProject; pending: boolean; saved: boolean; highlighted?: boolean;
+  onDetail: () => void; onApply: () => void; onSave: () => void; onContact: () => void; onOpenWorkbench?: () => void;
 }) {
   const open = project.status === 'open';
   const lead = project.tags[0]?.category || 'exp';
   return (
-    <article className={`project-card c-${lead}${open ? '' : ' is-closed'}`} aria-labelledby={`project-${project.id}`}>
+    <article id={`board-card-${project.id}`} className={`project-card c-${lead}${open ? '' : ' is-closed'}${highlighted ? ' is-highlighted' : ''}`} aria-labelledby={`project-${project.id}`}>
       <div className="project-card-content">
         <div className="card-top">
           <span className={`project-status ${open ? 'is-open' : ''}`}>{open ? '進行中' : '已結案'}</span>
-          {open && project.mine && <span className="project-mine">我的專案</span>}
+          {project.mine && <span className="project-mine">我的專案</span>}
           <span className="project-number">PROJECT / {project.id}</span>
         </div>
         <h2 id={`project-${project.id}`}>{project.title}</h2>
@@ -36,8 +36,8 @@ export default function ProjectCard({ project, pending, saved, onDetail, onApply
         <div className="project-meta"><span>{open ? '截止' : '結案'} {project.date}</span><span>團隊 {project.members}{open && ` / ${project.targetMembers}`} 人</span></div>
         <div className="card-actions">
           {open
-            ? <><ApplicationButton project={project} pending={pending} onApply={onApply} /><button className="board-button" type="button" onClick={onDetail}>查看計畫{project.mine && <ArrowRight aria-hidden="true" />}</button></>
-            : <><button className="board-button dark" type="button" onClick={onDetail}>查看交接卡<ArrowRight aria-hidden="true" /></button><TodoButton saved={saved} onSave={onSave} /><button className="board-button ghost" type="button" onClick={onContact}><Mail aria-hidden="true" />聯絡計畫人</button></>}
+            ? <><ApplicationButton project={project} pending={pending} onApply={onApply} />{onOpenWorkbench && <button className="board-button dark" type="button" onClick={onOpenWorkbench}>開啟工作台<ArrowRight aria-hidden="true" /></button>}<button className="board-button" type="button" onClick={onDetail}>查看計畫{project.mine && !onOpenWorkbench && <ArrowRight aria-hidden="true" />}</button></>
+            : <><button className="board-button dark" type="button" onClick={onDetail}>查看交接卡<ArrowRight aria-hidden="true" /></button><TodoButton saved={saved} onSave={onSave} />{!project.mine && <button className="board-button ghost" type="button" onClick={onContact}><Mail aria-hidden="true" />聯絡計畫人</button>}</>}
         </div>
       </div>
     </article>

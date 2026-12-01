@@ -14,6 +14,7 @@ import type { BulletinProject, ClosedProject, ResourceCategory } from '../data/b
 import type { Field } from '../data/exploration';
 import { scenarioForDirection, type WorkbenchTarget } from '../data/scenarios';
 import type { AiQuestion, TodayAction } from '../data/scenarios/types';
+import type { Profile } from '../profile/profile';
 import {
   wideDrafts,
   type Action, type ActionIcon, type ApproachId, type DraftId, type FlowNode, type Identity, type Info, type ResGroup, type ResItem, type Status,
@@ -42,6 +43,26 @@ function rich(text: string): ReactNode {
 }
 const gmailUrl = (subject: string, body: string) => `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 const fill = (template: string, values: Record<string, string>) => template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');
+
+const profileDeptShort: [RegExp, string][] = [
+  [/資訊管理學系/, '資管系'], [/資訊工程學系/, '資工系'], [/機械工程學系/, '機械系'],
+  [/電機工程學系/, '電機系'], [/客家語文暨社會科學學系/, '客家系'], [/企業管理學系/, '企管系'],
+];
+function personalizeDraft(raw: string, profile: Profile): string {
+  if (!raw) return raw;
+  const dept = profile.department || '中央大學';
+  const shortDept = profileDeptShort.find(([pattern]) => pattern.test(dept))?.[1] || dept;
+  const name = profile.name || '同學';
+  const isHakkaDept = /客家/.test(dept);
+  return raw
+    .replace(/我們是客家語文暨社會科學學系三年級學生/g, isHakkaDept ? `我們是${dept}的學生` : `我們是國立中央大學跨系組隊的學生（${dept}與客家系夥伴）`)
+    .replace(/我們是客家系三年級的?學生/g, isHakkaDept ? `我們是${shortDept}的學生` : `我們是跨系組隊的中大學生（${shortDept}與客家系夥伴）`)
+    .replace(/〔客家系三年級・林小安〕/g, isHakkaDept ? `〔${shortDept}・${name}〕` : `〔${shortDept}・${name}（與客家系夥伴）〕`)
+    .replace(/〔林小安／資管系二年級〕/g, `〔${name}／${dept}〕`)
+    .replace(/〔林小安／資管二〕/g, `〔${name}／${shortDept}〕`)
+    .replace(/我是資管系二年級的林小安/g, `我是${dept}的${name}`)
+    .replace(/〔林小安〕/g, `〔${name}／${shortDept}〕`);
+}
 
 function StatusBadge({ status, label, className = '' }: { status: Status; label: string; className?: string }) {
   const Icon = statusIcons[status];
@@ -75,7 +96,9 @@ export default function Workbench({ hidden, onNavigate }: { hidden: boolean; onN
 function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const { signedIn, notify, profile } = useAuth();
   const {
-    scenario: s, projectTitle, todos, addTodo, toggleTodo, removeTodo, hasTodo, publishProject,
+    scenario: s, projectTitle, todos, addTodo, toggleTodo, removeTodo, hasTodo,
+    publishProject, isPublished, publishedPostId, publishHandoff, publishedHandoff, setHighlightedBoardId,
+    savedAt, saveProject, approach, setApproach, replyState, setReplyState,
     boardProjects, plan, aiQueue, consumeAi, resourceTarget, clearResourceTarget, invites, reviews, boardApplications,
   } = useDemo();
   const { state: exploreState } = useExploration();
@@ -85,19 +108,26 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
 
   const [selected, setSelected] = useState<string | null>(null);
   const [openDrafts, setOpenDrafts] = useState<Set<DraftId>>(new Set());
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+  const [allItemsExpanded, setAllItemsExpanded] = useState(false);
   const [revealed, setRevealed] = useState<Set<ResourceCategory>>(new Set());
   const [searching, setSearching] = useState<ResourceCategory | null>(null);
   const [flashKey, setFlashKey] = useState<WorkbenchTarget['key'] | null>(null);
-  const [approach, setApproach] = useState<ApproachId>('fast');
   const [compareOpen, setCompareOpen] = useState(false);
   const [threeDay, setThreeDay] = useState(false);
   const [ident, setIdent] = useState<Identity>('group');
   const [mailVariant, setMailVariant] = useState<MailVariant>('default');
-  const [mail, setMail] = useState({ subject: s.teacherMail?.subject || '', body: s.teacherMail?.default || '' });
-  const [texts, setTexts] = useState(s.textDrafts || {});
+  const [mail, setMail] = useState(() => ({
+    subject: s.teacherMail?.subject || '',
+    body: personalizeDraft(s.teacherMail?.default || '', profile),
+  }));
+  const [texts, setTexts] = useState(() => Object.fromEntries(
+    Object.entries(s.textDrafts || {}).map(([key, val]) => [key, val ? { subject: val.subject, body: personalizeDraft(val.body, profile) } : val]),
+  ) as typeof s.textDrafts & Record<string, { subject: string; body: string }>);
   const [form, setForm] = useState(() => ({ name: s.form?.name || '', org: s.identities?.group.org || '', date: s.form?.date || '', people: s.form?.people || '', setup: s.form?.setup || '' }));
-  const [reply, setReply] = useState('');
-  const [replyApplied, setReplyApplied] = useState(false);
+  const reply = replyState.text;
+  const replyApplied = replyState.applied;
+  const setReply = (text: string) => setReplyState({ ...replyState, text });
   const [nodeNotes, setNodeNotes] = useState<Record<string, string>>({});
   const [dockOpen, setDockOpen] = useState(true);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -106,6 +136,14 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const [newTodo, setNewTodo] = useState('');
   const [info, setInfo] = useState<Info | null>(null);
   const [handoff, setHandoff] = useState<ClosedProject | null>(null);
+  const [handoffModalOpen, setHandoffModalOpen] = useState(false);
+  const [handoffForm, setHandoffForm] = useState(() => ({
+    outcome: s.boardPost.outcome,
+    used: s.boardPost.existingResources.join('、'),
+    challenge: s.approaches[0]?.risk || '跨單位借用與整合測試時程需要提前預留緩衝',
+    improve: '先完成最小可展示單點原型，確認關鍵資源到位後再擴充規模。',
+    remaining: '可參考資源：實作步驟紀錄與材料測試筆記，可聯絡計畫人交流。',
+  }));
   const [contactProject, setContactProject] = useState<BulletinProject | null>(null);
   // The teammate panel stays hidden until asked for, unless matching for this project is already under way.
   const [matchingOpen, setMatchingOpen] = useState(() => !!s.matching && (
@@ -214,7 +252,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const applyReply = () => {
     if (!s.reply) return;
     if (!reply.trim()) { notify('請先貼上收到的回覆內容'); return; }
-    setReplyApplied(true); toggleDraft('reply', false);
+    setReplyState({ text: reply, applied: true });
+    toggleDraft('reply', false);
     push('ai', s.reply.ai);
     setDockOpen(true);
   };
@@ -222,7 +261,20 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     document.getElementById(`r-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (draft) toggleDraft(draft, true);
   };
-  const publish = () => notify(publishProject() ? `已將「${projectTitle}」刊登到布告欄，可到布告欄查看` : '這個專案已經在布告欄上了');
+  const openBoard = (boardId?: string | null) => {
+    if (boardId) setHighlightedBoardId(boardId);
+    onNavigate('bulletin-board');
+  };
+  const publish = () => {
+    const id = publishProject();
+    if (id) notify(`已將「${projectTitle}」刊登到布告欄，可點「前往布告欄查看」檢視`);
+    else openBoard(publishedPostId);
+  };
+  const toggleExpandItem = (id: string) => setExpandedItems(previous => {
+    const next = new Set(previous);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
   const runAction = (action: Action, item: ResItem, group: ResGroup) => {
     switch (action.kind) {
       case 'draft': toggleDraft(action.draft); break;
@@ -236,7 +288,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   };
   const downloadForm = () => {
     if (!s.form) return;
-    const content = `${s.form.venue}借用申請（草稿）\n\n活動名稱：${form.name}\n主辦單位：${form.org}\n使用日期：${form.date}\n預估人數：${form.people}\n設置需求：${form.setup}\n申請人：${profile.name}\n\n※ 指定日期的檔期、費用與核准狀態仍需向管理單位確認。`;
+    const content = `${s.form.venue}借用申請（草稿）\n\n活動名稱：${form.name}\n主辦單位：${form.org}\n使用日期：${form.date}\n預估人數：${form.people}\n設置需求：${form.setup}\n申請人：${profile.name}（${profile.department}）\n\n※ 指定日期的檔期、費用與核准狀態仍需向管理單位確認。`;
     const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = s.form.fileName; anchor.click();
     URL.revokeObjectURL(url); notify('已下載申請表草稿');
@@ -275,7 +327,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
         <div className="wb-draft-acts">
           <button type="button" className="wb-btn primary" onClick={() => copy(`${mail.subject}\n\n${mail.body}`)}><Copy aria-hidden="true" />複製到 Gmail</button>
           <a className="wb-btn" href={gmailUrl(mail.subject, mail.body)} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden="true" />在 Gmail 開啟</a>
-          {(['formal', 'short', 'default'] as const).filter(variant => variant !== mailVariant).map(variant => <button type="button" className="wb-btn" key={variant} onClick={() => { setMailVariant(variant); setMail({ ...mail, body: s.teacherMail![variant] }); }}>{variant === 'formal' ? '更正式一點' : variant === 'short' ? '更短' : '還原原稿'}</button>)}
+          {(['formal', 'short', 'default'] as const).filter(variant => variant !== mailVariant).map(variant => <button type="button" className="wb-btn" key={variant} onClick={() => { setMailVariant(variant); setMail({ ...mail, body: personalizeDraft(s.teacherMail![variant], profile) }); }}>{variant === 'formal' ? '更正式一點' : variant === 'short' ? '更短' : '還原原稿'}</button>)}
           <button type="button" className="wb-btn ghost" onClick={() => toggleDraft('mail', false)}>收起</button>
         </div>
       </div>;
@@ -302,24 +354,47 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     }
   };
 
-  const renderItem = (item: ResItem, group: ResGroup) => {
+  const renderActionButton = (action: Action, item: ResItem, group: ResGroup) => {
+    const done = action.kind === 'todo' && hasTodo(`wb-${item.id}`);
+    const open = action.kind === 'draft' && openDrafts.has(action.draft);
+    const ActionIconComponent = action.icon ? actionIcons[action.icon] : null;
+    const label = action.kind === 'publish' && isPublished ? '前往布告欄查看' : action.label;
+    return <button type="button" key={action.label} className={`wb-btn${action.primary ? ' res' : ''}${open ? ' is-open' : ''}`} disabled={done} aria-expanded={action.kind === 'draft' ? open : undefined} onClick={() => runAction(action, item, group)}>
+      {done ? <><Check aria-hidden="true" />已加入待辦</> : <>{ActionIconComponent && <ActionIconComponent aria-hidden="true" />}{label}</>}
+    </button>;
+  };
+
+  const renderItem = (item: ResItem, group: ResGroup, itemIndex: number) => {
     const status = statusOf(item);
     const drafts = item.actions.flatMap(action => action.kind === 'draft' && openDrafts.has(action.draft) ? [action.draft] : []);
+    const isLead = itemIndex === 0;
+    const expanded = isLead || allItemsExpanded || expandedItems.has(item.id) || drafts.length > 0;
+    if (!expanded) {
+      const compactAction = item.actions.find(action => action.primary) ?? item.actions[0];
+      return <div className="wb-item is-compact" key={item.id}>
+        <div className="wb-item-compact-bar">
+          <button type="button" className="wb-item-toggle" aria-expanded={false} onClick={() => toggleExpandItem(item.id)}>
+            <ChevronDown aria-hidden="true" />
+            <span>{item.title}</span>
+          </button>
+          {status && <StatusBadge status={status[0]} label={status[1]} />}
+          {compactAction && <div className="wb-item-acts">{renderActionButton(compactAction, item, group)}</div>}
+        </div>
+      </div>;
+    }
     return <div className="wb-item" key={item.id}>
-      <div className="wb-item-title">{item.title}{status && <StatusBadge status={status[0]} label={status[1]} />}</div>
+      <div className="wb-item-title">
+        {!isLead && !allItemsExpanded
+          ? <button type="button" className="wb-item-toggle" aria-expanded={true} onClick={() => toggleExpandItem(item.id)}><ChevronUp aria-hidden="true" /><span>{item.title}</span></button>
+          : item.title}
+        {status && <StatusBadge status={status[0]} label={status[1]} />}
+      </div>
       <div className="wb-item-meta">{metaOf(item)}</div>
       {item.ident && s.identities && <>
         <div className="wb-ident">主辦身分<div className="wb-seg" role="group" aria-label="主辦身分">{(['group', 'club'] as const).map(key => <button type="button" key={key} className={ident === key ? 'on' : ''} aria-pressed={ident === key} onClick={() => changeIdent(key)}>{s.identities![key].label}</button>)}</div></div>
         <div className="wb-next">{s.identities[ident].next}</div>
       </>}
-      <div className="wb-item-acts">{item.actions.map(action => {
-        const done = action.kind === 'todo' && hasTodo(`wb-${item.id}`);
-        const open = action.kind === 'draft' && openDrafts.has(action.draft);
-        const ActionIconComponent = action.icon ? actionIcons[action.icon] : null;
-        return <button type="button" key={action.label} className={`wb-btn${action.primary ? ' res' : ''}${open ? ' is-open' : ''}`} disabled={done} aria-expanded={action.kind === 'draft' ? open : undefined} onClick={() => runAction(action, item, group)}>
-          {done ? <><Check aria-hidden="true" />已加入待辦</> : <>{ActionIconComponent && <ActionIconComponent aria-hidden="true" />}{action.label}</>}
-        </button>;
-      })}</div>
+      <div className="wb-item-acts">{item.actions.map(action => renderActionButton(action, item, group))}</div>
       {drafts.map(renderDraft)}
     </div>;
   };
@@ -327,8 +402,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const renderTodayAction = (action: TodayAction) => {
     switch (action.kind) {
       case 'info': return <button type="button" key={action.label} className="wb-btn" onClick={() => setInfo(action.info)}>{action.label}</button>;
-      case 'reply': return <button type="button" key={action.label} className="wb-btn res" onClick={() => jumpTo(s.reply!.groupKey, replyApplied ? 'sent' : 'reply')}>{replyApplied ? action.doneLabel : action.label}</button>;
-      case 'matching': return <button type="button" key={action.label} className="wb-btn res" onClick={goMatching}><Users aria-hidden="true" />{action.label}</button>;
+      case 'reply': return <button type="button" key={action.label} className={`wb-btn ${replyApplied ? 'res' : 'accent'}`} onClick={() => jumpTo(s.reply!.groupKey, replyApplied ? 'sent' : 'reply')}>{replyApplied ? action.doneLabel : action.label}</button>;
+      case 'matching': return <button type="button" key={action.label} className="wb-btn accent" onClick={goMatching}><Users aria-hidden="true" />{action.label}</button>;
       case 'todo': return <button type="button" key={action.label} className="wb-btn" onClick={() => todo(action.id, action.text, action.source)}>{action.label}</button>;
     }
   };
@@ -355,10 +430,23 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           </div>
           <div className="wb-head-acts">
             <button type="button" className="wb-btn" onClick={() => { setTodoOpen(true); window.setTimeout(() => todoInput.current?.focus(), 0); }}><Plus aria-hidden="true" />新增任務</button>
-            <button type="button" className="wb-btn" onClick={publish}><Pin aria-hidden="true" />刊登到布告欄</button>
-            <button type="button" className="wb-btn primary" onClick={() => notify('專案已儲存')}><Save aria-hidden="true" />儲存專案</button>
+            {isPublished
+              ? <button type="button" className="wb-btn" onClick={() => openBoard(publishedPostId)}><ExternalLink aria-hidden="true" />前往布告欄查看</button>
+              : <button type="button" className="wb-btn" onClick={publish}><Pin aria-hidden="true" />刊登到布告欄</button>}
+            {publishedHandoff
+              ? <button type="button" className="wb-btn" onClick={() => openBoard(publishedHandoff.id)}><BookMarked aria-hidden="true" />查看已發交接卡</button>
+              : <button type="button" className="wb-btn" onClick={() => setHandoffModalOpen(true)}><BookMarked aria-hidden="true" />結案交接</button>}
+            <button type="button" className="wb-btn primary" onClick={() => { const stamp = saveProject(); notify(`專案進度已儲存（${stamp}）`); }}><Save aria-hidden="true" />儲存專案</button>
+            {savedAt && <span className="wb-saved-at" aria-live="polite">已儲存 {savedAt}</span>}
           </div>
         </div>
+
+        {confirmed?.direction === 'custom' && confirmed.input && (
+          <div className="wb-custom-note">
+            <p><strong>你的構想：</strong>{confirmed.input} <span>（已帶入校內常用器材、場地與補助規劃骨架，可直接在下方增刪任務）</span></p>
+            <button type="button" className="wb-btn ghost" onClick={() => onNavigate('explore')}><PencilLine aria-hidden="true" />調整條件</button>
+          </div>
+        )}
 
         {confirmedSummary.length > 0 && (
           <div className="wb-confirmed-bar">
@@ -452,6 +540,9 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           <small>每一格各自進行——等回覆的時候，可以先做別格</small>
           <div className="wb-res-controls">
             <span className="wb-res-stat">已確認 {confirmedResourceCount} / {visibleItems.length} 項</span>
+            <button type="button" className="wb-btn ghost wb-expand-toggle" onClick={() => setAllItemsExpanded(!allItemsExpanded)}>
+              {allItemsExpanded ? <><ChevronUp aria-hidden="true" />收合次要項目</> : <><ChevronDown aria-hidden="true" />展開全部細節</>}
+            </button>
             {openDrafts.size > 0 && (
               <button type="button" className="wb-btn ghost wb-collapse-all" onClick={() => setOpenDrafts(new Set())}>
                 <Minimize2 aria-hidden="true" />收合全部草稿（{openDrafts.size}）
@@ -475,7 +566,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
                   {s.reply && group.key === s.reply.groupKey && !replyApplied && <StatusBadge status="pending" label={s.reply.pendingFlag} className="wb-res-flag" />}
                   <span className="wb-res-code">R / 0{index + 1}</span>
                 </header>
-                <div className="wb-items">{items.map(item => renderItem(item, group))}</div>
+                <div className="wb-items">{items.map((item, itemIndex) => renderItem(item, group, itemIndex))}</div>
                 <footer className="wb-res-foot">
                   <span>{revealed.has(group.key) || !group.more.length ? '已顯示全部' : `還有 ${group.more.length} 筆`}</span>
                   {!revealed.has(group.key) && group.more.length > 0 && <button type="button" disabled={searching === group.key} onClick={() => { setSearching(group.key); window.setTimeout(() => { setRevealed(previous => new Set(previous).add(group.key)); setSearching(null); }, 650); }}>{searching === group.key ? 'AI 搜尋中…' : '＋ 讓 AI 再找'}</button>}
@@ -485,7 +576,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           })}
         </div>
 
-        {s.matching && matchingOpen && <MatchingPanel matching={s.matching} flashing={flashKey === 'matching'} onClose={() => { setMatchingOpen(false); scrollToTarget('people'); }} />}
+        {s.matching && matchingOpen && <MatchingPanel matching={s.matching} flashing={flashKey === 'matching'} onClose={() => { setMatchingOpen(false); scrollToTarget('people'); }} onOpenBoard={() => openBoard(publishedPostId)} />}
       </div>
 
       <aside className="wb-dock" aria-label="詢問 AI">
@@ -512,6 +603,30 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     {!dockOpen && <button type="button" className="wb-btn primary wb-fab" onClick={() => setDockOpen(true)}><Sparkles aria-hidden="true" />詢問 AI</button>}
     {info && <InfoModal info={info} onClose={() => setInfo(null)} />}
     {handoff && <HandoffModal project={handoff} saved={hasTodo(`board-${handoff.id}`)} onClose={() => setHandoff(null)} onSave={() => todo(`board-${handoff.id}`, `參考交接卡：${handoff.title}`, '作品與經驗')} onContact={() => { setContactProject(handoff); setHandoff(null); }} closeLabel="返回工作台" />}
+    {handoffModalOpen && (
+      <Modal title={`結案並建立交接卡：${projectTitle}`} eyebrow="EXPERIENCE HANDOFF / PUBLISH" onClose={() => setHandoffModalOpen(false)}>
+        <p className="demo-note application-notice">記錄這次實作實際用到的資源與踩坑經驗，發布後會公開在校園布告欄「已結案」，讓下一組學弟妹直接受惠。</p>
+        <form className="application-form" onSubmit={event => {
+          event.preventDefault();
+          const created = publishHandoff({
+            team: `${new Date().getFullYear()}・${profile.department || '中央大學'}・${profile.name}`,
+            ...handoffForm,
+          });
+          setHandoffModalOpen(false);
+          notify(`已發布「${created.title}」交接卡到布告欄！`);
+        }}>
+          <label>專案最終成果 <span>必填</span><input required maxLength={300} value={handoffForm.outcome} onChange={event => setHandoffForm({ ...handoffForm, outcome: event.target.value })} /></label>
+          <label>01 實際用了什麼（器材、場地、課程或協助） <span>必填</span><textarea required maxLength={800} rows={3} value={handoffForm.used} onChange={event => setHandoffForm({ ...handoffForm, used: event.target.value })} /></label>
+          <label>02 哪一步卡最久 <span>必填</span><textarea required maxLength={800} rows={3} value={handoffForm.challenge} onChange={event => setHandoffForm({ ...handoffForm, challenge: event.target.value })} /></label>
+          <label>03 重做會怎麼改（給下一組的一句話建議） <span>必填</span><textarea required maxLength={800} rows={2} value={handoffForm.improve} onChange={event => setHandoffForm({ ...handoffForm, improve: event.target.value })} /></label>
+          <label>可交接的剩餘器材或參考資料 <span>選填</span><input maxLength={300} value={handoffForm.remaining} onChange={event => setHandoffForm({ ...handoffForm, remaining: event.target.value })} /></label>
+          <div className="dialog-actions">
+            <button className="board-button orange" type="submit"><BookMarked aria-hidden="true" />發布交接卡到布告欄</button>
+            <button className="board-button" type="button" onClick={() => setHandoffModalOpen(false)}>取消</button>
+          </div>
+        </form>
+      </Modal>
+    )}
     {contactProject && <ContactModal project={contactProject} onClose={() => setContactProject(null)} onSubmit={() => { setContactProject(null); notify(`已傳訊給「${contactProject.title}」計畫人（對方同意後才顯示聯絡方式）`); }} />}
   </>;
 }

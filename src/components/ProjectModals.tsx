@@ -1,4 +1,4 @@
-import { Check, FileText, Mail } from 'lucide-react';
+import { ArrowRight, Check, FileText, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { resourceCategories, type BulletinProject, type ClosedProject, type OpenProject, type ResourceCategory } from '../data/bulletinProjects';
 import Modal from './Modal';
@@ -8,8 +8,8 @@ const shortCategoryNames: Record<ResourceCategory, string> = {
   people: '人才', learn: '學習', equip: '設備', space: '空間', award: '競賽', exp: '經驗',
 };
 
-export function ProjectDetailModal({ project, pending, onClose, onApply, onContact }: {
-  project: OpenProject; pending: boolean; onClose: () => void; onApply: () => void; onContact?: () => void;
+export function ProjectDetailModal({ project, pending, onClose, onApply, onContact, onOpenWorkbench }: {
+  project: OpenProject; pending: boolean; onClose: () => void; onApply: () => void; onContact?: () => void; onOpenWorkbench?: () => void;
 }) {
   const counts = project.resourceCounts;
   return (
@@ -29,7 +29,9 @@ export function ProjectDetailModal({ project, pending, onClose, onApply, onConta
       </div>
       <section className="document-section collaboration-section"><h3>需要協助的具體工作</h3><p>{project.helpNeeded}</p><p className="commitment">預計投入：{project.commitment}</p></section>
       <div className="dialog-actions">
-        {project.mine ? <span className="demo-note">這是你的專案，不需要向自己申請。</span> : <><ApplicationButton project={project} pending={pending} onApply={onApply} />{onContact && <button className="board-button" type="button" onClick={onContact}><Mail aria-hidden="true" />聯絡計畫人</button>}</>}
+        {project.mine
+          ? <>{onOpenWorkbench && <button className="board-button orange" type="button" onClick={onOpenWorkbench}>前往專案工作台<ArrowRight aria-hidden="true" /></button>}<span className="demo-note">這是你的專案，不需要向自己申請。</span></>
+          : <><ApplicationButton project={project} pending={pending} onApply={onApply} />{onContact && <button className="board-button" type="button" onClick={onContact}><Mail aria-hidden="true" />聯絡計畫人</button>}</>}
         <button className="board-button" type="button" onClick={onClose}>返回布告欄</button>
       </div>
     </Modal>
