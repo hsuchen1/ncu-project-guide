@@ -262,6 +262,33 @@
   background: #fff7ee;
   color: var(--ink);
 }
+.requirement-field-title { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.requirement-multi-tag {
+  font-size: 11px;
+  font-weight: 650;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: #f0ebe2;
+  border: 1px solid #cbbfb0;
+  color: #5a534a;
+}
+.requirement-choice--multi span { gap: 7px; }
+.requirement-check-box {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1.4px solid #8d8478;
+  border-radius: 2px;
+  background: #fff;
+  flex-shrink: 0;
+}
+.requirement-check-box svg { width: 11px; height: 11px; stroke-width: 2.8; color: #fff; opacity: 0; }
+.requirement-choice--multi input:checked + span .requirement-check-box {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+.requirement-choice--multi input:checked + span .requirement-check-box svg { opacity: 1; }
 .requirement-heading-meta { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .ai-suggest-badge {
   display: inline-flex;

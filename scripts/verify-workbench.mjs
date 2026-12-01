@@ -36,6 +36,8 @@ try {
   await page.getByRole('button', { name: '我手上有資源' }).click();
   await page.getByRole('button', { name: '控制板＋兩顆按鈕＋筆電', exact: true }).click();
   await page.getByRole('button', { name: '開始規劃' }).click();
+  await page.getByRole('button', { name: '盤點資源' }).waitFor();
+  assert.equal(await page.locator('.plan-button').isDisabled(), true);
   await page.waitForURL('**/#pick');
   assert.equal(await page.locator('.idea').count(), 3);
   assert.match(await page.locator('.pick-prompt').innerText(), /控制板/);
@@ -103,10 +105,14 @@ try {
   await page.locator('#r-equip').getByRole('button', { name: '貼上回覆，重新規劃' }).click();
   await page.locator('#r-equip').getByRole('button', { name: '從信箱帶入回覆' }).click();
   await page.locator('#r-equip').getByRole('button', { name: /擷取並重新規劃/ }).click();
+  await page.getByRole('button', { name: '整理回覆內容' }).waitFor();
+  await page.getByLabel('貼上收到的回覆').waitFor({ state: 'hidden' });
   assert.match(await page.locator('.wb-today-title').innerText(), /12\/4 下午到器材室取控制板/);
 
   // AI dock quick-ask chips + option cards + collapse (3 cols) / expand.
   await page.locator('.wb-quick-prompts button', { hasText: '預算' }).click();
+  await page.locator('.wb-msgs').getByText('正在整理回答', { exact: true }).waitFor();
+  assert.equal(await page.locator('.wb-dock-in').getByRole('button', { name: '送出' }).isDisabled(), true);
   await page.locator('.wb-dock').getByText(/NT\$290/).waitFor();
   await page.screenshot({ path: '.local/workbench-desktop.png', fullPage: true });
   await page.locator('.wb-dock').getByRole('button', { name: /收合/ }).click();

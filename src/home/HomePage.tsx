@@ -8,6 +8,7 @@ import { useExploration } from '../state/ExplorationContext';
 import { createRequirement } from '../data/exploration';
 import type { Page } from '../components/Header';
 import CampusIllustration from '../components/CampusIllustration';
+import { useGeneration } from '../components/useGeneration';
 import './home.css';
 
 type Mode = 'idea' | 'res';
@@ -34,6 +35,7 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
   const [files, setFiles] = useState<string[]>([]);
   const [gate, setGate] = useState(false);
   const [emptyWarn, setEmptyWarn] = useState(false);
+  const generation = useGeneration(signedIn && !hidden);
   const fileInput = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const gateRef = useRef<HTMLDivElement>(null);
@@ -48,13 +50,16 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
       return;
     }
     setEmptyWarn(false);
-    startPlan({ mode, prompt: prompt.trim(), files });
-    if (mode === 'res') {
-      onNavigate('pick');
-      return;
-    }
-    update(createRequirement(prompt.trim(), profile));
-    onNavigate('explore');
+    const steps = mode === 'res' ? ['盤點資源', '準備選題'] : ['整理構想', '梳理條件'];
+    generation.start(steps, 900, () => {
+      startPlan({ mode, prompt: prompt.trim(), files });
+      if (mode === 'res') {
+        onNavigate('pick');
+        return;
+      }
+      update(createRequirement(prompt.trim(), profile));
+      onNavigate('explore');
+    });
   };
 
   return (
@@ -78,20 +83,20 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
         </svg>
         <span className="panel-accent" aria-hidden="true" />
         <div className="panel-content">
-          <div className="input-modes" role="group" aria-label="專案輸入模式">
+          <div className="input-modes" role="group" aria-label="專案輸入模式" inert={!!generation.status}>
             <button className={`mode-button${mode === 'idea' ? ' active' : ''}`} type="button" aria-pressed={mode === 'idea'} onClick={() => { setMode('idea'); setEmptyWarn(false); }}><Lightbulb aria-hidden="true" /><span>我有一個點子</span></button>
             <button className={`mode-button${mode === 'res' ? ' active' : ''}`} type="button" aria-pressed={mode === 'res'} onClick={() => { setMode('res'); setEmptyWarn(false); }}><Boxes aria-hidden="true" /><span>我手上有資源</span></button>
           </div>
           <div className={`input-box${emptyWarn ? ' is-empty-warn' : ''}`}>
-            <textarea ref={textareaRef} aria-label="描述你的點子" placeholder={placeholders[mode]} value={prompt} onChange={event => { setPrompt(event.target.value); if (emptyWarn && event.target.value.trim()) setEmptyWarn(false); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) submit(); }} />
+            <textarea readOnly={!!generation.status} ref={textareaRef} aria-label="描述你的點子" placeholder={placeholders[mode]} value={prompt} onChange={event => { setPrompt(event.target.value); if (emptyWarn && event.target.value.trim()) setEmptyWarn(false); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) submit(); }} />
             <div className="input-toolbar">
-              <button className="attachment" type="button" aria-label="附上文件" title="附上文件" onClick={() => fileInput.current?.click()}><Paperclip aria-hidden="true" /></button>
+              <button className="attachment" disabled={!!generation.status} type="button" aria-label="附上文件" title="附上文件" onClick={() => fileInput.current?.click()}><Paperclip aria-hidden="true" /></button>
               <input ref={fileInput} type="file" multiple hidden onChange={event => { const picked = Array.from(event.target.files || []).map(file => file.name); setFiles(picked); if (picked.length) setEmptyWarn(false); event.target.value = ''; }} />
-              <div className="input-meta">
+              <div className="input-meta" inert={!!generation.status}>
                 {files.length ? files.map(name => <span className="file-chip" key={name}><FileText aria-hidden="true" />{name}<button type="button" aria-label={`移除 ${name}`} onClick={() => setFiles(files.filter(file => file !== name))}><X aria-hidden="true" /></button></span>)
                   : <span className={`input-hint${emptyWarn ? ' is-warn' : ''}`}>{emptyWarn ? '請先輸入一段描述，或直接點選下方範例快速體驗' : mode === 'res' ? '填上現有器材、技能、時間，幫你反推能做的題目' : '寫進期限、預算、申請身分，結果會更準'}</span>}
               </div>
-              <button className="plan-button" type="button" onClick={submit}><span>開始規劃</span><ArrowRight aria-hidden="true" /></button>
+              <button className="plan-button" type="button" disabled={!!generation.status} onClick={submit}><span aria-live="polite">{generation.status || '開始規劃'}</span>{generation.status ? <i className="generation-spinner" aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}</button>
             </div>
           </div>
         </div>
@@ -112,7 +117,7 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
             </div>
           </div>
         )}
-        <div className="home-examples">
+        <div className="home-examples" inert={!!generation.status}>
           <span className="home-label">{mode === 'res' ? 'RES /' : 'TRY /'}</span>
           {examplePrompts[mode].map(example => <button type="button" className="example-chip" key={example.label} onClick={() => { setPrompt(example.text); setEmptyWarn(false); }}>{example.label}</button>)}
         </div>

@@ -1,3 +1,4 @@
+import { useGeneration } from '../components/useGeneration';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeftRight, BookMarked, Bookmark, BookOpen, Building2, Check, ChevronDown, ChevronUp,
@@ -125,6 +126,9 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     Object.entries(s.textDrafts || {}).map(([key, val]) => [key, val ? { subject: val.subject, body: personalizeDraft(val.body, profile) } : val]),
   ) as typeof s.textDrafts & Record<string, { subject: string; body: string }>);
   const [form, setForm] = useState(() => ({ name: s.form?.name || '', org: s.identities?.group.org || '', date: s.form?.date || '', people: s.form?.people || '', setup: s.form?.setup || '' }));
+  const generationScope = [plan.version, exploreState.revision].join(':');
+  const chatGeneration = useGeneration(generationScope);
+  const replyGeneration = useGeneration(hidden ? 'hidden' : generationScope);
   const reply = replyState.text;
   const replyApplied = replyState.applied;
   const setReply = (text: string) => setReplyState({ ...replyState, text });
@@ -157,7 +161,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
 
   const question = (id?: string): AiQuestion | undefined => s.questions.find(item => item.id === id);
   const push = (role: Msg['role'], text: string, options?: string[], step?: string) => setMessages(previous => [...previous, { id: ++msgId.current, role, text, options, step }]);
-  const later = (fn: () => void, delay = 450) => window.setTimeout(fn, delay);
+  const later = (fn: () => void) => chatGeneration.start(['正在整理回答'], 1100, fn);
   const flash = (key: WorkbenchTarget['key'], duration = 1600) => { setFlashKey(key); window.setTimeout(() => setFlashKey(null), duration); };
   const scrollToTarget = (key: WorkbenchTarget['key']) => window.setTimeout(() => document.getElementById(key === 'matching' ? 'wb-matching' : `r-${key}`)?.scrollIntoView({ behavior: 'smooth', block: key === 'matching' ? 'start' : 'center' }), 60);
 
@@ -179,7 +183,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan.version, exploreState.revision]);
   useEffect(() => { if (aiQueue.length) { aiQueue.forEach(text => push('ai', text)); consumeAi(); setDockOpen(true); } }, [aiQueue]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { msgList.current?.scrollTo({ top: msgList.current.scrollHeight }); }, [messages]);
+  useEffect(() => { msgList.current?.scrollTo({ top: msgList.current.scrollHeight }); }, [messages, chatGeneration.status, dockOpen]);
 
   // Deep-link from header notifications to a resource card, a draft, or the matching panel.
   useEffect(() => {
@@ -236,7 +240,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     });
   };
   const sendChat = (preset?: string) => {
-    const text = (preset ?? chat).trim(); if (!text) return;
+    const text = (preset ?? chat).trim(); if (!text || chatGeneration.status) return;
     push('me', text);
     if (preset === undefined) setChat('');
     later(() => {
@@ -252,10 +256,13 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const applyReply = () => {
     if (!s.reply) return;
     if (!reply.trim()) { notify('請先貼上收到的回覆內容'); return; }
-    setReplyState({ text: reply, applied: true });
-    toggleDraft('reply', false);
-    push('ai', s.reply.ai);
-    setDockOpen(true);
+    const response = s.reply.ai;
+    replyGeneration.start(['整理回覆內容', '更新任務順序'], 800, () => {
+      setReplyState({ text: reply, applied: true });
+      toggleDraft('reply', false);
+      push('ai', response);
+      setDockOpen(true);
+    });
   };
   const jumpTo = (key: ResourceCategory, draft?: DraftId) => {
     document.getElementById(`r-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -338,8 +345,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
       </div>; }
       case 'sent': if (!s.reply) return null; return <div className="wb-draft" key={draft}><p className="wb-draft-label">{s.reply.sentLabel}</p><p className="wb-sent">{s.reply.sent}</p>{replyApplied && <><p className="wb-draft-label">收到的回覆</p><p className="wb-sent">{reply}</p></>}<div className="wb-draft-acts"><button type="button" className="wb-btn ghost" onClick={() => toggleDraft('sent', false)}>收起</button></div></div>;
       case 'reply': if (!s.reply) return null; return <div className="wb-draft" key={draft}>
-        <label>貼上收到的回覆<textarea className="short" value={reply} placeholder="把老師、窗口或店家的回覆貼在這裡" onChange={event => setReply(event.target.value)} /></label>
-        <div className="wb-draft-acts"><button type="button" className="wb-btn primary" onClick={applyReply}><Sparkles aria-hidden="true" />擷取並重新規劃</button><button type="button" className="wb-btn" onClick={() => setReply(s.reply!.sample)}>從信箱帶入回覆</button><button type="button" className="wb-btn ghost" onClick={() => toggleDraft('reply', false)}>收起</button></div>
+        <label>貼上收到的回覆<textarea className="short" readOnly={!!replyGeneration.status} value={reply} placeholder="把老師、窗口或店家的回覆貼在這裡" onChange={event => setReply(event.target.value)} /></label>
+        <div className="wb-draft-acts"><button type="button" className="wb-btn primary" disabled={!!replyGeneration.status} onClick={applyReply}>{replyGeneration.status ? <i className="generation-spinner" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}<span aria-live="polite">{replyGeneration.status || '擷取並重新規劃'}</span></button><button type="button" className="wb-btn" disabled={!!replyGeneration.status} onClick={() => setReply(s.reply!.sample)}>從信箱帶入回覆</button><button type="button" className="wb-btn ghost" onClick={() => toggleDraft('reply', false)}>收起</button></div>
       </div>;
       case 'form': if (!s.form) return null; return <div className="wb-draft" key={draft}>
         <div className="wb-two">
@@ -585,17 +592,18 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           <div className="wb-msgs" ref={msgList} aria-live="polite">
             {messages.map(message => <div key={message.id} className={`wb-msg ${message.role}`}>
               {rich(message.text)}
-              {message.options && <div className={`wb-opts${message.used ? ' used' : ''}`}>{message.options.map(option => <button type="button" key={option} disabled={message.used} onClick={() => pick(message, option)}>{option}</button>)}</div>}
+              {message.options && <div className={`wb-opts${message.used ? ' used' : ''}`}>{message.options.map(option => <button type="button" key={option} disabled={message.used || !!chatGeneration.status} onClick={() => pick(message, option)}>{option}</button>)}</div>}
             </div>)}
+            {chatGeneration.status && <div className="wb-msg ai generation-message"><i className="generation-spinner" aria-hidden="true" />{chatGeneration.status}</div>}
           </div>
           <div className="wb-quick-prompts" aria-label="快速提問">
-            {s.quickPrompts.map(text => <button type="button" key={text} onClick={() => sendChat(text)}>{text}</button>)}
+            {s.quickPrompts.map(text => <button type="button" key={text} disabled={!!chatGeneration.status} onClick={() => sendChat(text)}>{text}</button>)}
           </div>
           <div className="wb-dock-in">
-            <button type="button" className="wb-btn" aria-label="附上文件" title="附上文件" onClick={() => chatFile.current?.click()}><Paperclip aria-hidden="true" /></button>
+            <button type="button" className="wb-btn" aria-label="附上文件" title="附上文件" disabled={!!chatGeneration.status} onClick={() => chatFile.current?.click()}><Paperclip aria-hidden="true" /></button>
             <input ref={chatFile} type="file" multiple hidden onChange={event => { const names = Array.from(event.target.files || []).map(file => file.name); event.target.value = ''; if (!names.length) return; push('me', `已附上文件：${names.join('、')}`); later(() => push('ai', `收到 ${names.length} 份文件，我會從裡面擷取規格、日期與費用，更新相關的資源格。`)); }} />
-            <textarea value={chat} aria-label="輸入給 AI 的訊息" placeholder={`例如：${s.quickPrompts[0]}`} onChange={event => setChat(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendChat(); } }} />
-            <button type="button" className="wb-btn primary" onClick={() => sendChat()}><Send aria-hidden="true" />送出</button>
+            <textarea value={chat} aria-label="輸入給 AI 的訊息" placeholder={`例如：${s.quickPrompts[0]}`} onChange={event => setChat(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && !event.shiftKey) { event.preventDefault(); sendChat(); } }} />
+            <button type="button" className="wb-btn primary" disabled={!!chatGeneration.status} onClick={() => sendChat()}><Send aria-hidden="true" />送出</button>
           </div>
         </div>
       </aside>

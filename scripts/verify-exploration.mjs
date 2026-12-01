@@ -9,7 +9,9 @@ page.on('pageerror', error => errors.push(error.message));
 const base = process.argv[2] || 'http://127.0.0.1:5173/';
 const main = () => page.locator('main:visible');
 const choices = name => main().getByRole('radiogroup', { name, exact: true });
-const choice = (field, name) => choices(field).getByRole('radio', { name, exact: true });
+const choice = (field, name) => field === '必要功能'
+  ? main().getByRole('group', { name: field, exact: true }).getByRole('checkbox', { name, exact: true })
+  : choices(field).getByRole('radio', { name, exact: true });
 const click = name => main().getByRole('button', { name, exact: true }).click();
 const draft = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('ncu.demo.exploration.v1')));
 
@@ -26,10 +28,12 @@ try {
   await click('開始規劃');
   await main().getByRole('heading', { name: '目標與成果', exact: true }).waitFor();
   assert.match(await main().locator('h1').innerText(), /先找到方向/);
-  assert.equal(await main().getByRole('radiogroup').count(), 9);
+  assert.equal(await main().getByRole('radiogroup').count(), 8);
+  assert.equal(await main().getByRole('group', { name: '必要功能', exact: true }).count(), 1);
   assert.equal(await main().getByRole('radio', { name: '待確認', exact: true }).count(), 0);
   assert.equal(await main().locator('.requirement-status', { hasText: '待確認' }).count(), 9);
   assert.equal(await main().getByRole('radio').evaluateAll(inputs => inputs.some(input => input.checked || input.required)), false);
+  assert.equal(await main().getByRole('checkbox').evaluateAll(inputs => inputs.some(input => input.checked || input.required)), false);
   assert.deepEqual((await draft()).draft.answers, {});
   await click('儲存方向');
   await page.waitForURL('**/#workbench');
@@ -44,6 +48,13 @@ try {
   await choice('預算', 'NT$1,500').press('ArrowRight');
   assert.equal(await choice('預算', 'NT$2,000').isChecked(), true);
   assert.equal(await choice('預算', 'NT$1,500').isChecked(), false);
+
+  // Multi-select check on 必要功能: multiple checkboxes + custom 其他 work together
+  await choice('必要功能', '不同區塊敲擊時分別亮燈（多區互動）').check();
+  await choice('必要功能', '敲擊即時燈光回饋').check();
+  assert.equal((await draft()).draft.answers.must, '不同區塊敲擊時分別亮燈（多區互動）、敲擊即時燈光回饋');
+  await choice('必要功能', '不同區塊敲擊時分別亮燈（多區互動）').uncheck();
+  await choice('必要功能', '敲擊即時燈光回饋').uncheck();
 
   const fields = [['專案目標', 'goal'], ['使用情境', 'scene'], ['預期交付成果', 'outcome'], ['必要功能', 'must'], ['期限', 'deadline'], ['預算', 'budget'], ['操作方式', 'operation'], ['場地安排', 'venue'], ['整合策略', 'risk']];
   for (const [label, key] of fields) {
