@@ -1,198 +1,94 @@
-# ncu-project-guide
-AI-powered campus project planning and resource matching platform for NCU students.
+# 中大開工指南｜NCU Innovation Hub
 
-## 第一階段：首頁 UI
+中大開工指南為想做專題、競賽原型或社團作品的中大學生設計。學生可以從一個點子或手上的器材與技能出發，確認目標、必要功能與限制，再用工作台把計畫拆成任務，查找校園資源、找隊友，並留下經驗供下一組參考。
 
-使用 React、TypeScript、Vite、CSS 與 Lucide React，依照提供的 PNG 設計圖實作單頁首頁。此階段僅包含視覺介面、文字輸入及按鈕 Hover／Active 效果。
+**[開啟線上展示（GitHub Pages）](https://zhanghsun.github.io/ncu-project-guide/)**
 
-### 本機啟動
+首頁與「布告欄」可直接瀏覽，無須登入。布告欄提供進行中的示範專案，以及已結案的經驗交接卡。方向探索、專案工作台和個人檔案在訪客模式下無法操作，目前也尚未串接正式身分驗證或雲端服務。
+
+## 目前功能與資料來源
+
+| 模組 | 功能 |
+| --- | --- |
+| 開工 | 「我有一個點子」直接進入方向探索；「我手上有資源」先比較三個題目的成果、資源缺口、時間與花費，再選題確認方向。規劃附件只帶入檔名。 |
+| 方向探索 | 九個欄位皆為選填。必要功能可複選，也可加入一項自訂內容。儲存後，工作台會顯示已確認的重點，以及本次選擇投入的資源。 |
+| 專案工作台 | 查看優先事項與實作路徑、比較做法、管理待辦、查看資源卡、準備詢問信和場地申請草稿，或刊登招募與結案交接卡。詢問信可複製或在 Gmail 開啟，由使用者自行送出。 |
+| 校園資源 | 從人才與合作、學習與指導、設備與材料、空間場地、競賽與補助、作品與經驗六類查看資源。有來源連結的卡片可開啟原始頁面。 |
+| 布告欄與人才媒合 | 布告欄可搜尋、依狀態或資源篩選，並查看計畫與交接卡。示範功能包括加入申請、把交接卡加入待辦，以及在客語導讀情境中模擬邀請、審核和交換聯絡方式。 |
+| 個人檔案 | 瀏覽及編輯七個區塊。技能、設備與熟悉的工具可帶入方向探索；姓名、系所可用於工作台的詢問草稿。欄位規格見[個人檔案核對表](docs/profile-fields.md)。 |
+
+**公開資料與示範資料**。教師專長、可取得的公開信箱與課程資料來自 [iTeacher 教師履歷平台](https://cis.ncu.edu.tw/iTeacher/)及[中大課程查詢系統](https://cis.ncu.edu.tw/Course/main/query/byKeywords)。目前[快照](src/data/ncu/snapshot.json)擷取於 **2026-11-30**，課程學期為 **115-1**。社團、場地規則、補助與競賽等公開連結整理在[來源索引](src/data/ncu/index.ts)，其中包含專案原始資料索引「資料.xlsx」的來源紀錄。規劃用途、學生人選、示範貼文、回信與估算則來自預設情境。實際檔期、資格及費用請以公開來源或管理窗口為準。
+
+**前端模擬**。「詢問 AI」使用預設對話分支和正規表示式匹配回覆，選題也由關鍵字帶出預設題組。貼上回覆後會套用情境預設的調整；媒合使用預設人選與順序，前端核對年級及投入時數。會員狀態、姓名遮罩與聯絡方式顯示皆由前端模擬。
+
+| 瀏覽器儲存 | 範圍 |
+| --- | --- |
+| 各分頁的 `sessionStorage` | 保留探索草稿、確認快照與工作台進度，包含待辦、方案、回覆處理狀態及專案清單。 |
+| 同一瀏覽器、同源的 `localStorage` | 自訂布告欄貼文、邀請與訊息、加入申請及審核結果會即時通知其他分頁更新。發起人個人檔案也存在本機，於載入時讀取。 |
+| 分頁記憶體 | 受邀者的個人檔案修改、通知已讀、工作台對話及布告欄卡片的等待提示等，重新整理後重設。 |
+
+**後續規劃**。正式身分驗證、Google 登入、雲端專案與跨裝置同步，以及模型 API 與即時資源查詢仍待串接。設計與驗收方向見[後端與 AI 整合規劃](docs/backend-ai-integration.md)與[畫面和資料契約](docs/screen-data-contract.md)。
+
+## 本機啟動、測試與部署
+
+從含有 `package.json` 和 `package-lock.json` 的專案根目錄執行。GitHub Actions 使用 **Node.js 24** 和 npm，建議本機沿用相同的 Node.js 主版本。
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-開啟終端機顯示的網址（預設為 http://127.0.0.1:5173）。若 Windows PowerShell 封鎖 `npm.ps1`，可以使用 `npm.cmd install` 與 `npm.cmd run dev`，不需要變更系統執行原則。
+`npm ci` 依鎖檔安裝套件。開發伺服器網址以終端機顯示為準，通常是 `http://127.0.0.1:5173/`。Windows PowerShell 若阻擋 `npm.ps1`，可用 `npm.cmd` 執行相同指令。
 
-### 正式建置
+開發伺服器會持續執行。請另開一個終端機，或按 Ctrl+C 停止伺服器後，再執行測試、建置或預覽：
 
 ```sh
+npm test
 npm run build
 npm run preview
 ```
 
-`build` 會先執行 TypeScript 檢查，輸出位於 `dist/`。
+- `npm test` 執行探索與個人檔案的資料模型測試，涵蓋空值、選項與複選、欄位驗證、日期、網址與舊資料遷移。
+- `npm run build` 先執行相同的單元測試，再做 TypeScript 型別檢查及 Vite 正式建置，輸出至 `dist/`。此指令不會啟動瀏覽器測試。
+- `npm run preview` 在本機預覽已建置成品。預設網址是 `http://127.0.0.1:4173/ncu-project-guide/`，實際連線埠看終端機輸出。
 
-### 檔案配置
+### 瀏覽器驗證
 
-- `src/App.tsx`：導覽列、主視覺、專案輸入區與工程製圖裝飾。
-- `src/styles.css`：集中管理配色、字體、比例、元件樣式與響應式配置。
-- `public/assets/ncu-gate.png`：從使用者提供的參考圖擷取的校門插畫。
-- `public/assets/ncu-logo.png`：從同一參考圖擷取的品牌 Logo。
-- 字型透過 npm 套件本機提供，不依賴外部字型服務。
+先安裝 **Google Chrome** 並啟動開發或預覽伺服器。腳本使用 Playwright 的 `chrome` 通道。另開一個終端機，在專案根目錄執行下列腳本，附上目標網址可覆寫預設開發網址。
 
-桌面版首頁以原圖 1672 × 941 的比例為基準；平板與手機使用響應式排版。首頁的通知、輸入模式、附件與開始規劃按鈕保留為無實際功能的 UI。登入按鈕開啟第三階段的 Demo 登入視窗。
+| 指令 | 驗證範圍 |
+| --- | --- |
+| `node scripts/verify-exploration.mjs` | 兩個規劃入口、選填與複選、舊草稿相容、儲存及進入工作台。 |
+| `node scripts/verify-workbench.mjs` | 工作台版面、通知跳轉、方案切換、資源篩選、草稿及對話互動。 |
+| `node scripts/verify-bulletin.mjs` | 導覽、篩選搜尋、計畫與交接卡、焦點、申請、待辦與響應式版面。 |
+| `node scripts/verify-demo-flows.mjs` | 桌球發球機、客語導讀雙帳號媒合與資源選題的端對端流程。 |
+| `node scripts/verify-profile.mjs` | 登入、個人檔案編輯、離頁保護、儲存及異常處理。 |
+| `node scripts/verify-profile-fields.mjs` | 欄位規格、選填紀錄與 v1 至 v2 遷移。 |
 
-## 第二階段：Bulletin Board
-
-點擊共用 Header 的 **Bulletin Board** 進入校園布告欄，**Project Plan** 返回首頁。以 `#bulletin-board` / `#project-plan` 切換，不新增路由套件；GitHub Pages 重新整理或直接開啟帶 Hash 的網址均不需要伺服器路由。
-
-- 七筆 Demo 專案，包含四筆未結案、三筆已結案；篩選數量由資料自動計算。
-- 支援狀態篩選、名稱／團隊／技能／資源搜尋，以及無結果提示。
-- 桌面三欄、平板兩欄、手機單欄；沿用首頁 Header、品牌與樣式變數。
-- 每個專案有獨立的計畫摘要或經驗交接卡。模擬附件僅展示檔名，不提供下載。
-- 模擬申請後顯示「等待確認」，自己的專案不開放申請；經驗可加入模擬待辦並防止重複加入。
-- 申請與待辦僅存於目前頁面記憶體，切換頁面保留，重新整理後重設。不會送出資料、寄信或交換聯絡方式。
-- 原生 `<dialog>` 視窗支援 Escape、背景點擊關閉、鍵盤焦點限制，以及關閉後回到觸發按鈕。
-
-程式碼：
-
-- `src/components/Header.tsx`：共用 Header 與選取狀態。
-- `src/components/BulletinBoard.tsx`：布告欄、篩選搜尋與前端狀態。
-- `src/components/ProjectCard.tsx`：專案卡片、分類標籤及共用操作。
-- `src/components/Modal.tsx`、`ProjectModals.tsx`：視窗及計畫／交接／申請內容。
-- `src/components/bulletin-board.css`：布告欄專屬樣式，不變更首頁 CSS。
-- `src/data/bulletinProjects.ts`：七筆具型別的獨立 Mock Data。
-
-所有人物、專案、日期、資源與招募均為 Demo 示例，不代表真實校園資訊。
-
-### 瀏覽器互動驗證
-
-需要本機已安裝 Google Chrome。先啟動開發伺服器，再於另一個終端機執行：
+例如以正式成品驗證探索流程：
 
 ```sh
-node scripts/verify-bulletin.mjs
+node scripts/verify-exploration.mjs http://127.0.0.1:4173/ncu-project-guide/
 ```
 
-驗證首頁切換、瀏覽器上一頁、Hash 重新整理、篩選搜尋、七份詳情、Escape 與焦點、模擬申請／待辦，以及 1536／1024／768／390／360px 的版面。截圖寫入已忽略的 `.local/`。
+有輸出截圖的腳本會寫入 Git 忽略的 `.local/`。
 
-也可對正式建置預覽執行：
+### GitHub Pages
 
-```sh
-node scripts/verify-bulletin.mjs http://127.0.0.1:4173/ncu-project-guide/
-```
+[部署流程](.github/workflows/deploy.yml)在推送至 `main` 時觸發，也可在 Actions 手動啟動。流程使用 Node.js 24 執行 `npm ci` 與 `npm run build`，再將 `dist/` 部署至 GitHub Pages。維護部署時，請確認儲存庫的 **Settings → Pages → Source** 設為 **GitHub Actions**。正式建置與預覽使用 `/ncu-project-guide/`，開發伺服器使用根路徑。
 
-## 第三階段：Demo 登入與個人檔案
+## 程式結構、來源與開發紀錄
 
-於 `feature/auth-profile` 分支開發，透過 Pull Request 使用 merge commit 合併至 main，保留各階段紀錄。沿用既有 Hash 導覽，個人檔案位於 `#profile`，重新整理不需要額外伺服器路由。
+| 入口或目錄 | 職責 |
+| --- | --- |
+| [src/main.tsx](src/main.tsx)、[src/App.tsx](src/App.tsx) | 掛載全站狀態，管理雜湊導覽與個人檔案的離頁提醒。 |
+| [src/home/](src/home/)、[src/exploration/](src/exploration/)、[src/workbench/](src/workbench/) | 構想與資源入口、需求確認、選題比較與專案工作台。 |
+| [src/state/](src/state/)、[src/data/scenarios/](src/data/scenarios/) | 草稿、工作台進度與協作同步，以及各展示情境的資源、任務和對話規則。 |
+| [src/components/](src/components/)、[src/auth/](src/auth/)、[src/profile/](src/profile/) | 共用導覽、布告欄與對話框，以及 Demo 登入、個人檔案與資料驗證。 |
+| [src/data/ncu/](src/data/ncu/)、[scripts/](scripts/) | 校園公開資料快照與來源索引、快照更新腳本、單元與瀏覽器驗證。 |
 
-### Demo 操作
+維護教師與課程快照時，可從專案根目錄執行 `node scripts/fetch-ncu-data.mjs`。腳本參考 [chang456789/ncu-songguo](https://github.com/chang456789/ncu-songguo) 的公開查詢方式，向校方站點請求資料並覆寫快照，建置流程直接讀取已存的快照。
 
-1. 點擊 Header 的「登入帳號」，使用公開展示帳號 `test`、密碼 `299792458`。
-2. 登入後留在原頁面。點擊右上姓名，選擇「個人檔案」；「我的專案」僅顯示尚未開放提示。
-3. 預設為瀏覽模式；點擊「編輯資料」後，可編輯七區塊的所有欄位，新增／刪除技能標籤、經歷、作品及外部連結。
-4. 標籤按 Enter 或離開輸入框時新增；不接受重複標籤。儲存前驗證必填、Email、合作日期與 HTTP／HTTPS 連結。
-5. 完整度依姓名、系所、Email、合作狀態、技能及興趣六項計算；選填資訊不影響達到 100%。預設 Demo 為 100%。
-6. 儲存後更新 Header 姓名並寫入 localStorage；未儲存時，離頁、取消、返回或登出會提醒。
-7. 重新整理後保留登入狀態及已儲存個人資料；登出只改變登入狀態，不清除檔案。
+首頁的[校門插畫](public/assets/ncu-gate.png)採用提供的草圖。布告欄的示範交接卡以卡片上的原團隊署名，介面標示 `CC BY 4.0`。儲存庫目前未附整體專案的授權文件。
 
-### 資料與限制
-
-- `src/auth/`：全站共用 AuthContext、登入視窗、個人選單與會員樣式。
-- `src/data/mockProfile.ts`：獨立的虛擬學生預設資料。
-- `src/profile/`：共用 TypeScript 資料型別、驗證、完整度計算、七區塊瀏覽／編輯與 TagInput。
-- localStorage：`ncu.demo.session.v1` 及 `ncu.demo.profile.v1`；包含版本及結構驗證，無效或損壞資料會退回 Demo 預設值。
-- 個人檔案儲存 key 保持不變，內容格式已升為 v2。讀取有效的 v1／v2 資料時，僅移除年級、合作方式、經歷日期／角色等淘汰欄位，保留其餘內容；不清除登入狀態或其他 localStorage。
-- 密碼只在登入表單記憶體中使用，不儲存、不傳送。儲存被瀏覽器停用時會顯示提示，僅保留本次頁面狀態。
-- 僅限虛擬資料展示。Gmail 與其他聯絡方式標註「僅本人可見」，但前端 Demo 登入和 localStorage **不構成正式驗證或安全資料隔離**，請勿輸入真實個人資訊。
-- 沒有後端、OAuth、SSO、寄信、AI 推薦或完整「我的專案」頁面。
-
-### 驗證
-
-Node.js 24 可直接執行資料模型測試；瀏覽器互動測試需要 Google Chrome 及已啟動的開發伺服器。
-
-```sh
-node scripts/verify-profile-model.mjs
-node scripts/verify-profile-fields.mjs
-node scripts/verify-profile.mjs
-node scripts/verify-bulletin.mjs
-npm run build
-```
-
-啟動 `npm run preview` 後，也可對正式版子路徑執行：
-
-```sh
-node scripts/verify-profile.mjs http://127.0.0.1:4173/ncu-project-guide/
-```
-
-驗證內容包括：損壞／停用儲存、正確及錯誤登入、密碼顯示、Enter、Escape、遮罩、選單、七區塊編輯、標籤與經歷增刪、Email／URL／日期驗證、完整度、取消與離頁提醒、刷新保留資料、登出、桌面／平板／手機版面及 Console Error。
-
-PR 摘要與截圖見 [docs/pull-requests/auth-profile.md](docs/pull-requests/auth-profile.md)。合併前須完成 Build、相關測試及 Repository 要求的 Checks 與審查，再使用 Create a merge commit；不使用 Squash、Rebase 或 Force Push。
-
-目前個人檔案的唯一欄位規格為 [七大分類、十九欄位核對表](docs/profile-fields.md)。只有姓名／暱稱、系所、Gmail、是否開放合作為必填；技能與興趣為建議填寫，其餘均為選填。經歷保留可選的名稱與說明，作品／連結亦不強制填名稱；不要求年級、學號、額外合作方式、經歷日期或角色。既有 auth-profile PR 文件與截圖為該階段歷史紀錄，欄位以最新核對表為準。
-
-## 第四階段：整合設計稿功能（首頁擴充、選題比較、專案工作台與布告欄整合）
-
-保留原有工程製圖視覺風格、主頁主視覺與對話框尺寸，並整合 `參考設計/style-compare.html` 的所有功能與 6 群資源代表色（人才與合作、學習與指導、設備與材料、空間場地、競賽與補助、作品與經驗），狀態標示改以黑白與線型區隔：
-
-- **頂部列與選單**：分頁改為「開工／布告欄」；通知鈴鐺展開通知清單；登入後的頭像選單新增「我的專案」可直接切換至 `#workbench` 或 `#pick`。
-- **首頁（`#project-plan`）**：保留主視覺與輸入框大小，新增「我有一個點子／我手上有資源」切換與對應提示、附件上傳與移除、未登入鎖定提示（開啟 Demo 登入視窗）、範例提示快捷與資源色圖例。
-- **選題比較（`#pick`）**：從「我手上有資源」進入，並列比較 3 個建議題目卡片（最小成果、資源用法、缺口、時間／花費／難度），可選題帶入工作台或直接問 AI。
-- **專案工作台（`#workbench`）**：包含「今天先做這一件」與待辦清單、可篩選資源格的「實作路徑」節點、6 格獨立展開「下一步」的資源格（教師詢問信草稿與語氣切換、社團／旁聽／詢價草稿、貼上回覆重排、場地主辦身分切換與借用單填寫下載、讓 AI 再找、交接卡詳情與刊登布告欄），以及右側可收合的「詢問 AI」對話欄（選項卡片＋自由輸入＋附件）。
-- **布告欄整合（`#bulletin-board`）**：整合雙方功能，保留搜尋、詳細計畫／交接卡與申請表單，更新篩選為「全部／進行中／已結案」、套用統一資源代表色、支援「聯絡計畫人」以及與專案工作台共用的待辦與刊登狀態。
-
-### 新增驗證
-
-```sh
-node scripts/verify-workbench.mjs
-```
-
-## 第五階段：三個主要 Demo 流程
-
-專案工作台改為依「目前專案」讀取各自的流程、6 格資源、今天先做、做法比較、急件重排、草稿、AI 對話與通知（`src/data/scenarios/`）。首頁範例的前兩個點子與第一個資源範例就是三個主要流程；其餘範例保留，未對應的點子沿用互動展板內容。
-
-| 流程 | 首頁範例 | 重點 |
-| --- | --- | --- |
-| 有點子 1：桌球發球機 | 「一年做桌球發球機」 | 盡量呈現各類資源：教師、社團、同學、正式課程、社課、工作坊、校內設備、校外店家、軟體授權、場地、補助、競賽、前組交接卡與剩料；學習資源依「哪個階段會用到」排序。 |
-| 有點子 2：客語導讀系統 | 「客語導讀系統找隊友」 | 「找隊友」區塊：刊登招募、AI 推薦人選、程式核對年級與每週時數、邀請、審核申請，雙方同意後才交換聯絡方式。 |
-| 手上有資源 | 「Arduino＋樹莓派＋筆電」 | 選題比較 3 題（校園議題投票台、雙人反應挑戰、校園知識闖關站），各自都有對應的工作台內容。 |
-
-**雙方配對 Demo（兩個帳號，密碼皆為 `299792458`）**
-
-1. 用 `test`（林小安）走「客語導讀系統」，在「找隊友」刊登招募並邀請陳柏宇。
-2. 登出，改用 `test2`（陳柏宇・資工二）登入；通知會出現邀請，點開即可接受或婉拒。也可以到布告欄申請加入該專案。
-3. 登出再用 `test` 登入，通知會顯示對方已接受；「找隊友」區塊會顯示雙方聯絡方式與對方的申請。
-
-`test2` 的個人資料只保留在本次頁面，不會覆蓋 `test` 已儲存的資料；配對狀態也只存在記憶體，重新整理後重設。
-
-```sh
-node scripts/verify-demo-flows.mjs
-```
-
-## 資源資料來源（中央大學真實資料）
-
-工作台資源卡裡的教師、課程、社團、場地規則、補助與競賽日期，都改用中大公開資料，集中在 `src/data/ncu/`：
-
-| 類別 | 來源 | 用在哪裡 |
-| --- | --- | --- |
-| 教師專長 | iTeacher 教師履歷平台：系所、職稱、專長關鍵字原文、公開信箱 | 張賢廷、伊泰龍（發球機）；陳秀琪、王家慶、蔡宗翰（客語）；黃子菱、施皇嘉（投票台）；陳慶瀚（展板） |
-| 正式課程 | 課程查詢系統 115-1：課號、班別、教師、時段教室、限修人數、課綱連結 | 機構學 ME2035、自動控制 I ME4061、電子學 I EE2001、程式設計-Python GS4719 等 |
-| 社團 | 課外組社團總覽 115 名冊 | 機器人研究社、GDG on Campus NCU、客家系學會、學生會、資工系學會 |
-| 場地與規則 | 課外組場地管理細則、體育室場地租借、圖書館視聽細則 | 志道樓一樓大活動室、游藝館展覽室、體育館桌球室、圖書館團體視聽小區 |
-| 補助與競賽 | ideaNCU 創意社群 115-1 公告、AI 創新應用挑戰賽校方公告 | ideaNCU 補助每案 NT$6,000／10,000；挑戰賽報名 12/4 23:59、決賽 12/30 |
-| 其他 | `資料.xlsx` 來源索引 S01–S23、種子資源 R01–R12 | 機械系 3D 列印表單、校外電子材料行、校園授權軟體、研發處貴儀 |
-
-有真實來源的資訊視窗會顯示來源、查核日期和「開啟原始頁面」連結。指導老師也是 iTeacher 上的真實教師；只有「貼上範例回覆」的回覆內容是模擬的，會標「範例回覆（模擬）」。同學與配對人選、前組交接卡、報價與檔期仍是示範資料。
-
-教師與課程每學期重新抓一次（依 ncu-songguo 的查詢方式：每次請求間隔 1.1 秒，只抓公開頁面）：
-
-```sh
-node scripts/fetch-ncu-data.mjs
-```
-
-## GitHub Pages 自動部署
-
-遠端 Repository：`zhanghsun/ncu-project-guide`。
-
-1. 前往 Repository 的 **Settings → Pages**。
-2. 將 **Build and deployment → Source** 設為 **GitHub Actions**。
-3. 如 Repository 停用了 Actions，請在 **Settings → Actions → General** 啟用，並允許 workflow 使用官方 `actions/*` Actions。
-4. 每次 Push 至 `main` 都會自動執行 `.github/workflows/deploy.yml`，使用 Node.js 24、`npm ci` 與 `npm run build`，並部署 `dist/`。也可從 **Actions → Deploy to GitHub Pages → Run workflow** 手動重新部署。
-
-預計網址：https://zhanghsun.github.io/ncu-project-guide/
-
-正式建置的 Vite base 為 `/ncu-project-guide/`；本機 `npm run dev` 仍使用根路徑。圖片與 favicon 會跟隨 Vite base，CSS、JavaScript 及字型由 Vite 處理。
-
-`npm run preview` 的正式版預覽網址為 http://127.0.0.1:4173/ncu-project-guide/ 。
-
-部署使用 GitHub 自動提供的 `GITHUB_TOKEN`，不需要新增個人 Token 或 Secrets。Repository 的公開／私人權限不會被 workflow 修改。若 Pages 功能不可用，請確認目前帳戶方案是否支援該 Repository 的 Pages。
+視覺設計的開發紀錄可見[風格比較稿](參考設計/style-compare.html)和[改版比較稿](參考設計/redesign-compare.html)。
