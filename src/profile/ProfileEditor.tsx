@@ -1,3 +1,7 @@
+/**
+ * 個人檔案七大分類編輯表單
+ * 提供欄位驗證錯誤摘要、標籤輸入（TagInput）、動態增刪經歷／作品集／外部連結，以及置底浮動儲存列。
+ */
 import { cloneElement, useId, type ReactElement } from 'react';
 import { LockKeyhole, Plus, Trash2 } from 'lucide-react';
 import type { ExperienceKind, Profile } from './profile';

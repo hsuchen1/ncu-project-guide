@@ -1,3 +1,8 @@
+/**
+ * 現有資源選題比較頁（`#pick`）
+ * 根據使用者在首頁「我手上有資源」模式輸入的器材、技能與條件，
+ * 動態產出 3 個校內可行題目方案，並列比較最小成果、尚缺項目與時間／花費／難度指標。
+ */
 import { ArrowRight, HelpCircle, MessageSquare, Paperclip, PencilLine, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { resolveResourcePick } from '../data/workbench';

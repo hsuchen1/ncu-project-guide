@@ -1,3 +1,8 @@
+/**
+ * 找隊友雙向隱私媒合面板（`#wb-matching`）
+ * 分工原則：AI 僅依技能符合度排序推薦人選；年級、每週可投入時數與開放狀態由程式確定性規則核對；
+ * 在發起人與受邀／申請同學雙方皆同意之前，一律遮蔽真實全名與聯絡信箱。
+ */
 import { useState } from 'react';
 import { Check, ChevronUp, Clock, ExternalLink, LockKeyhole, Mail, Send, Sparkles, UserPlus, Users, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';

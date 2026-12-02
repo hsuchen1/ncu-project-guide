@@ -1,3 +1,6 @@
+/**
+ * 個人檔案資料型別、欄位格式驗證、完整度計算與白名單儲存序列化工具
+ */
 export type ExperienceKind = 'project' | 'competition' | 'activity';
 export type Experience = { id: string; kind: ExperienceKind; title: string; description: string };
 export type PortfolioItem = { id: string; title: string; description: string; url: string };
@@ -18,6 +21,7 @@ export function isHttpUrl(value: string) {
   catch { return false; }
 }
 
+/** 驗證個人檔案必填項目、Email、日期起迄順序與 HTTP(S) 外部連結格式，回傳欄位錯誤表。 */
 export function validateProfile(profile: Profile): Record<string, string> {
   const errors: Record<string, string> = {};
   if (!profile.name.trim()) errors.name = '請填寫姓名／暱稱';
@@ -36,6 +40,7 @@ export function validateProfile(profile: Profile): Record<string, string> {
   return errors;
 }
 
+/** 計算 6 項關鍵個人資料的填寫完整度百分比，並回傳尚未補齊欄位的引導提示。 */
 export function profileCompletion(profile: Profile) {
   const checks = [
     { filled: !!profile.name.trim(), hint: '填寫姓名／暱稱。' },

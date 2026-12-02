@@ -1,3 +1,8 @@
+/**
+ * 校園布告欄頁面（`#bulletin-board`）
+ * 集中展示「進行中」招募專案與「已結案」經驗交接卡，支援狀態篩選、六類資源色票篩選、
+ * 關鍵字搜尋，以及登入者直連工作台、申請加入、聯絡計畫人與交接卡一鍵加入待辦。
+ */
 import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { resourceCategories, type BulletinProject, type OpenProject, type ResourceCategory } from '../data/bulletinProjects';

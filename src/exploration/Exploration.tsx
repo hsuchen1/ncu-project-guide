@@ -1,3 +1,10 @@
+/**
+ * 方向探索與需求收斂頁（`#explore`）
+ * 將使用者的自然語言構想拆解為「目標與成果」與「執行條件」共 9 項選填欄位：
+ * - 自動帶入個人檔案技能與既有設備（可單項點擊排除）
+ * - 標示 AI 從原句偵測到的建議選項（可單項點擊或一鍵套用）
+ * - 「必要功能（must）」支援多選核取方塊搭配自訂「其他」輸入
+ */
 import { useId, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, ListChecks, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { Page } from '../components/Header';
@@ -23,6 +30,7 @@ const customOption = '__other__';
 // Show the first few carried-over resources; the rest stay one click away.
 const RESOURCE_PREVIEW = 6;
 
+/** 單選需求欄位元件：支援預設選項、AI 建議標籤一鍵帶入與「其他」自訂文字。 */
 function RequirementField({ label, value, choices, suggested, confirmed, onChange }: {
   label: string; value: string; choices: string[]; suggested?: string; confirmed: boolean; onChange: (value: string) => void;
 }) {
@@ -70,6 +78,7 @@ function RequirementField({ label, value, choices, suggested, confirmed, onChang
   );
 }
 
+/** 複選需求欄位元件（用於必要功能）：支援多項勾選、AI 建議套用與自訂「其他」項目合併輸出。 */
 function MultiRequirementField({ label, values, choices, suggested, confirmed, onChange }: {
   label: string; values: string[]; choices: string[]; suggested?: string; confirmed: boolean; onChange: (values: string[]) => void;
 }) {

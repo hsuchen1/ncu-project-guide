@@ -1,3 +1,8 @@
+/**
+ * 開工流程步驟條（Workflow Stepper）
+ * 依使用者選擇的輸入模式動態顯示 3 步（點子模式：構想輸入 → 確認方向 → 專案工作台）
+ * 或 4 步（資源模式：現有資源 → 選題比較 → 確認方向 → 專案工作台），並控制可返回與已解鎖步驟。
+ */
 import { Check, ChevronRight } from 'lucide-react';
 import { Fragment } from 'react';
 import type { Page } from './Header';
