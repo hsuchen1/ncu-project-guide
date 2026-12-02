@@ -16,6 +16,10 @@
 | :---: | :---: |
 | ![專案工作台與 AI 助手](docs/screenshots/readme-workbench.png) | ![校園布告欄](docs/screenshots/readme-bulletin.png) |
 
+**六大類校內外資源整合（`#workbench`）**
+
+![六大類校內外資源整合](docs/screenshots/readme-resources.png)
+
 ---
 
 ## 核心功能
