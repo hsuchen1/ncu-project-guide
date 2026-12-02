@@ -1,3 +1,10 @@
+/**
+ * 布告欄與工作台共用的專案互動彈窗集合：
+ * - `ProjectDetailModal`：進行中專案完整計畫與進度檢視
+ * - `HandoffModal`：已結案專案經驗交接卡（含 CC BY 4.0 授權與附件清單）
+ * - `JoinApplicationModal`：申請加入招募表單（雙向同意前隱藏聯絡方式）
+ * - `ContactModal`：聯絡計畫人站內訊息表單
+ */
 import { ArrowRight, Check, FileText, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { resourceCategories, type BulletinProject, type ClosedProject, type OpenProject, type ResourceCategory } from '../data/bulletinProjects';

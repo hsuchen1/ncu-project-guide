@@ -1,3 +1,8 @@
+/**
+ * 方向探索資料模型與規則引擎
+ * 負責從使用者原句自動辨識專案方向與標題、彙整個人檔案技能與設備、
+ * 偵測原句隱含的建議條件（期限、預算、使用情境等），以及處理「必要功能」複選字串編解碼。
+ */
 import type { Profile } from '../profile/profile';
 
 // The three main demo scripts, plus the earlier interactive-panel example.
@@ -151,6 +156,7 @@ export function mustSelection(r: Requirement): string[] {
   return raw.split('、').map(item => item.trim()).filter(Boolean);
 }
 
+/** 更新「必要功能（must）」複選項目：去重並以全形頓號（`、`）串接儲存，供工作台與 AI 對話讀取。 */
 export function setMustAnswers(r: Requirement, items: string[]): Requirement {
   const unique = [...new Set(items.map(item => item.trim()).filter(item => item && item !== '待確認' && item !== '尚未確定'))];
   const joined = unique.join('、');

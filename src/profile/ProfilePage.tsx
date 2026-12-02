@@ -1,3 +1,8 @@
+/**
+ * 個人檔案頁面（`#profile`）
+ * 呈現七大分類個人資料（基本資料、技能與工具、興趣、合作偏好、既有設備、經歷與作品集、備註），
+ * 並整合檔案完整度即時計算、格式驗證、編輯中置底儲存列與未儲存離頁保護（beforeunload + App 路由攔截）。
+ */
 import { useEffect, useState } from 'react';
 import { LockKeyhole, Pencil, Clock3, ArrowUpRight, UserRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';

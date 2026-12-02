@@ -1,3 +1,8 @@
+/**
+ * 首頁開工入口（`#project-plan`）
+ * 提供「我有一個點子」與「我手上有資源」雙模式輸入、附件上傳、範例快速帶入、
+ * 空白輸入防呆提醒，以及登入後的「繼續上次專案」捷徑。
+ */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Boxes, FileText, Lightbulb, LockKeyhole, Paperclip, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
@@ -42,6 +47,7 @@ export default function HomePage({ hidden, onNavigate }: { hidden: boolean; onNa
   useEffect(() => { if (signedIn) setGate(false); }, [signedIn]);
   useEffect(() => { if (gate) gateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [gate]);
 
+  /** 提交專案構想：驗證登入與非空輸入後，依所選模式分流至「選題比較」或「方向探索」。 */
   const submit = () => {
     if (!signedIn) { setGate(true); return; }
     if (!prompt.trim() && files.length === 0) {

@@ -1,8 +1,14 @@
-﻿import { createContext, useContext, useState, type ReactNode } from 'react';
+﻿/**
+ * 方向探索狀態管理（Exploration Context）
+ * 區分「編輯中草稿（draft）」與「已確認快照（confirmed）」，
+ * 確保使用者僅在明確點擊「儲存方向」後，才會更新工作台依據的需求條件。
+ */
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { directions, EXPLORATION_KEY, type Requirement } from '../data/exploration';
 
 type State = { draft: Requirement | null; confirmed: Requirement | null; revision: number };
 const emptyState = (): State => ({ draft: null, confirmed: null, revision: 0 });
+/** 清除空白與「待確認」佔位值，僅保留使用者明確選定之條件。 */
 function normalize(requirement: Requirement): Requirement {
   return {
     ...requirement,
@@ -11,6 +17,7 @@ function normalize(requirement: Requirement): Requirement {
     explicit: requirement.explicit.filter(value => value !== '待確認' && value !== '尚未確定'),
   };
 }
+/** 驗證 sessionStorage 還原資料的結構完整性，防止舊版或損毀快取導致執行期錯誤。 */
 function valid(value: unknown): value is Requirement {
   if (!value || typeof value !== 'object') return false;
   const r = value as Requirement;

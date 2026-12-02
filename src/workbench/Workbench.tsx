@@ -1,3 +1,9 @@
+/**
+ * 專案工作台主頁（`#workbench`）
+ * 整合開工流程步驟條、今日首要行動與待辦管理、方案 A／B 比較、互動式實作路徑圖、
+ * 六大類校內外資源卡（主次分層與草稿工具）、找隊友雙向媒合、結案交接卡發布，
+ * 以及響應式 AI 助手（桌機可收合右側欄／窄螢幕改為底部上滑抽屜 Bottom Sheet）。
+ */
 import { useGeneration } from '../components/useGeneration';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -39,6 +45,7 @@ const confirmedFieldLabels: Partial<Record<Field, string>> = {
 type Msg = { id: number; role: 'ai' | 'me'; text: string; options?: string[]; step?: string; used?: boolean };
 type MailVariant = 'default' | 'formal' | 'short';
 
+/** 將簡易 Markdown 粗體（`**文字**`）與換行符安全轉為 React 節點，避免使用 dangerouslySetInnerHTML。 */
 function rich(text: string): ReactNode {
   return text.split('\n').map((line, lineIndex) => <Fragment key={lineIndex}>{lineIndex > 0 && <br />}{line.split(/\*\*(.+?)\*\*/g).map((part, index) => index % 2 ? <strong key={index}>{part}</strong> : part)}</Fragment>);
 }
@@ -49,6 +56,7 @@ const profileDeptShort: [RegExp, string][] = [
   [/資訊管理學系/, '資管系'], [/資訊工程學系/, '資工系'], [/機械工程學系/, '機械系'],
   [/電機工程學系/, '電機系'], [/客家語文暨社會科學學系/, '客家系'], [/企業管理學系/, '企管系'],
 ];
+/** 依目前登入使用者的個人檔案（姓名、系所），即時替換信件與聯繫草稿中的預設署名。 */
 function personalizeDraft(raw: string, profile: Profile): string {
   if (!raw) return raw;
   const dept = profile.department || '中央大學';
@@ -238,6 +246,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const todo = (id: string, text: string, source: string) => notify(addTodo(id, text, source) ? `已加入我的待辦：${text}` : '這件事已經在待辦裡了');
   const goMatching = () => { if (!s.matching) return; setMatchingOpen(true); scrollToTarget('matching'); flash('matching'); };
 
+  /** 急件模式切換：縮短期限時自動切往快速方案並覆寫路徑節點提醒，同時於 AI 側欄說明調整原因。 */
   const applyCrunch = (enabled: boolean) => {
     if (!s.crunch) return;
     const crunch = s.crunch;
@@ -252,6 +261,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     }
   };
 
+  /** 切換實作方案（A／B）並同步更新對應流程節點備註。 */
   const selectApproach = (id: ApproachId) => {
     setApproach(id);
     const chosen = s.approaches.find(item => item.id === id)!;
@@ -259,6 +269,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     notify(`已切換為「${chosen.title}」`);
   };
 
+  /** 處理 AI 對話中的快速選擇按鈕，並依選項連動場地身分、節點備註或急件重排。 */
   const pick = (message: Msg, choice: string) => {
     setMessages(previous => previous.map(item => item.id === message.id ? { ...item, used: true } : item));
     push('me', choice);
@@ -273,6 +284,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
       if (next) push('ai', next.text, next.options.map(item => item.label), next.id);
     });
   };
+  /** 處理使用者在 AI 助手的自由提問，依關鍵字規則觸發方案切換、開啟信件草稿或跳轉找隊友。 */
   const sendChat = (preset?: string) => {
     const text = (preset ?? chat).trim(); if (!text || chatGeneration.status) return;
     push('me', text);
@@ -287,6 +299,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
       push('ai', rule.reply, follow?.options.map(item => item.label), follow?.id);
     });
   };
+  /** 解析使用者貼上的外部回信內容，套用新的前置條件並重排工作台待辦順序。 */
   const applyReply = () => {
     if (!s.reply) return;
     if (!reply.trim()) { notify('請先貼上收到的回覆內容'); return; }

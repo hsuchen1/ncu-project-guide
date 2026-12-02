@@ -1,3 +1,8 @@
+/**
+ * 全站應用殼層（App Shell）
+ * 負責 Hash 路由切換、頁面動態分包（Code Splitting）與閒置預載，
+ * 以及個人檔案編輯中尚未儲存時的離頁防呆確認。
+ */
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Header, { type Page } from './components/Header';
 import { useAuth } from './auth/AuthContext';
@@ -6,6 +11,7 @@ import HomePage from './home/HomePage';
 import PickPage from './workbench/PickPage';
 import ProfilePage from './profile/ProfilePage';
 
+// 將體積較大的分頁抽離為延遲載入模組，縮減首屏初始 JS 載入量
 const loadExploration = () => import('./exploration/Exploration');
 const loadWorkbench = () => import('./workbench/Workbench');
 const loadBulletinBoard = () => import('./components/BulletinBoard');
@@ -14,6 +20,7 @@ const Exploration = lazy(loadExploration);
 const Workbench = lazy(loadWorkbench);
 const BulletinBoard = lazy(loadBulletinBoard);
 
+/** 將 URL Hash 對應至站內分頁識別碼，未知路徑一律退回首頁開工入口。 */
 const pageFromHash = (): Page => {
   switch (window.location.hash) {
     case '#profile': return 'profile';
@@ -28,6 +35,7 @@ const pageFromHash = (): Page => {
 export default function App() {
   const { loginOpen, logout } = useAuth();
   const [page, setPage] = useState<Page>(pageFromHash);
+  // 記錄已造訪過的分頁以保留元件狀態（搭配 hidden 切換避免切換分頁時遺失輸入進度）
   const [visited, setVisited] = useState<Set<Page>>(() => new Set(['project-plan', pageFromHash()]));
   const currentPage = useRef(page);
   const dirty = useRef(false);
@@ -46,6 +54,7 @@ export default function App() {
     window.location.hash = nextPage;
     window.scrollTo(0, 0);
   };
+  // 監聽瀏覽器上一頁／下一頁的 hashchange，並同步攔截未儲存變更
   useEffect(() => {
     const updatePage = () => {
       const next = pageFromHash();
@@ -57,6 +66,7 @@ export default function App() {
     window.addEventListener('hashchange', updatePage);
     return () => window.removeEventListener('hashchange', updatePage);
   }, []);
+  // 首屏載入完成後利用瀏覽器閒置時間預先下載其餘分頁，兼顧首屏速度與切換流暢度
   useEffect(() => {
     const preload = () => {
       void loadExploration();

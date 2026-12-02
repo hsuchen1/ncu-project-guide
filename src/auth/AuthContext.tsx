@@ -1,9 +1,15 @@
+/**
+ * 會員登入驗證與個人檔案 Context
+ * 採用「sessionStorage 單分頁優先＋localStorage 預設同步」雙層儲存策略：
+ * 讓兩個瀏覽器分頁可同時以不同身分（發起人／受邀同學）登入，實測雙向隱私媒合流程。
+ */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { mockProfile, partnerProfile } from '../data/mockProfile';
 import { parseProfile, parseStoredProfile, profileEnvelope, validateProfile, type Profile } from '../profile/profile';
 
 export const SESSION_KEY = 'ncu.demo.session.v1';
 export const PROFILE_KEY = 'ncu.demo.profile.v1';
+/** 單一分頁專屬登入狀態鍵，避免同瀏覽器多視窗切換帳號時互相覆蓋。 */
 const TAB_SESSION_KEY = 'ncu.demo.tab-session.v1';
 /** owner = test（林小安，發起人）; partner = test2（陳柏宇，被邀請的同學）. */
 export type Account = 'owner' | 'partner';
@@ -16,9 +22,10 @@ function readTabSession(): { version?: number; signedIn?: boolean; account?: str
   try { return JSON.parse(sessionStorage.getItem(TAB_SESSION_KEY) || 'null'); } catch { return null; }
 }
 function writeTabSession(value: unknown) {
-  try { sessionStorage.setItem(TAB_SESSION_KEY, JSON.stringify(value)); } catch { /* Ignore when storage is blocked. */ }
+  try { sessionStorage.setItem(TAB_SESSION_KEY, JSON.stringify(value)); } catch { /* 瀏覽器停用儲存時改以記憶體運作 */ }
 }
 function initialProfile() { return parseStoredProfile(read(PROFILE_KEY)) || structuredClone(mockProfile); }
+/** 優先讀取分頁獨立 Session，若尚未建立則回退讀取 localStorage 既有的登入狀態。 */
 function initialSession(): { signedIn: boolean; account: Account } {
   const tabStored = readTabSession();
   const stored = tabStored?.version === 1 ? tabStored : (read(SESSION_KEY) as { version?: number; signedIn?: boolean; account?: string } | null);

@@ -1,3 +1,11 @@
+/**
+ * 專案工作台、校園布告欄與雙向媒合的全域狀態管理（Demo Context）
+ *
+ * 儲存與同步策略：
+ * - 工作台個人進度（待辦清單、目前方案、儲存時間、專案列表）保存於 `sessionStorage`，重整不遺失。
+ * - 跨帳號協作資料（布告欄刊登／交接卡、組隊邀請、入隊審核）透過 `localStorage` 與 `storage` 事件
+ *   即時同步至同瀏覽器的其他分頁，支援發起人與受邀同學雙視窗即時媒合互動。
+ */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { bulletinProjects, type BulletinProject, type ClosedProject, type OpenProject } from '../data/bulletinProjects';
 import { ownerProjects, scenarioIds, scenarios, type Applicant, type Scenario, type WorkbenchTarget } from '../data/scenarios';
@@ -225,6 +233,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     }
   }, [customBoardPosts, invites, inviteMessages, reviews, boardApplications]);
 
+  // 跨分頁即時同步：監聽其他分頁寫入 localStorage 的媒合邀請與布告欄變動
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== SHARED_COLLAB_KEY) return;
@@ -268,6 +277,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     return id;
   };
 
+  /** 結案交接：將本次實作成果、踩坑經驗與剩餘材料打包成「已結案交接卡」發布至校園布告欄。 */
   const publishedHandoff = (customBoardPosts.find(project => project.status === 'closed' && project.mine && project.title === projectTitle) as ClosedProject | undefined) ?? null;
   const publishHandoff = (input: HandoffInput): ClosedProject => {
     const id = publishedHandoff?.id ?? String(boardProjects.length + 1).padStart(2, '0');

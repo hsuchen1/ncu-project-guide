@@ -1,3 +1,8 @@
+/**
+ * 全站頂部導覽列（Header）
+ * 包含「開工／布告欄」主分頁切換、依登入角色動態組裝的站內通知鈴鐺（支援深層跳轉至指定資源格或媒合面板），
+ * 以及會員選單與登入入口。
+ */
 import { Bell, Layers, Sparkles, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
