@@ -6,6 +6,22 @@
 
 ---
 
+## 畫面預覽
+
+| 開工入口（`#project-plan`） | 方向探索與需求收斂（`#explore`） |
+| :---: | :---: |
+| ![開工入口](docs/screenshots/readme-home.png) | ![方向探索與需求收斂](docs/screenshots/readme-explore.png) |
+
+| 專案工作台與 AI 助手（`#workbench`） | 校園布告欄（`#bulletin-board`） |
+| :---: | :---: |
+| ![專案工作台與 AI 助手](docs/screenshots/readme-workbench.png) | ![校園布告欄](docs/screenshots/readme-bulletin.png) |
+
+**六大類校內外資源整合（`#workbench`）**
+
+![六大類校內外資源整合](docs/screenshots/readme-resources.png)
+
+---
+
 ## 核心功能
 
 ### 1. 開工入口（`#project-plan`）
