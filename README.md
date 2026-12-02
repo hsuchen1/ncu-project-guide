@@ -87,8 +87,6 @@ node scripts/verify-exploration.mjs http://127.0.0.1:4173/ncu-project-guide/
 | [src/components/](src/components/)、[src/auth/](src/auth/)、[src/profile/](src/profile/) | 共用導覽、布告欄與對話框，以及 Demo 登入、個人檔案與資料驗證。 |
 | [src/data/ncu/](src/data/ncu/)、[scripts/](scripts/) | 校園公開資料快照與來源索引、快照更新腳本、單元與瀏覽器驗證。 |
 
-維護教師與課程快照時，可從專案根目錄執行 `node scripts/fetch-ncu-data.mjs`。腳本參考 [chang456789/ncu-songguo](https://github.com/chang456789/ncu-songguo) 的公開查詢方式，向校方站點請求資料並覆寫快照，建置流程直接讀取已存的快照。
-
 首頁的[校門插畫](public/assets/ncu-gate.png)採用提供的草圖。布告欄的示範交接卡以卡片上的原團隊署名，介面標示 `CC BY 4.0`。儲存庫目前未附整體專案的授權文件。
 
 視覺設計的開發紀錄可見[風格比較稿](參考設計/style-compare.html)和[改版比較稿](參考設計/redesign-compare.html)。
