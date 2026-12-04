@@ -71,6 +71,21 @@ function parseRows(html) {
 }
 export { session, semester, decode, ITEACHER, COURSE_BASE };
 
+export async function teacherEmail(s, id) {
+  if (!/^0x[0-9a-f]{32}$/.test(id)) throw Error('教師識別碼無效');
+  const html = await s.text(`${ITEACHER}/home/${id}`);
+  if (!/<h4\b[^>]*>[\s\S]*?<\/h4>/i.test(html) || !html.includes('教師個人簡歷'))
+    throw Error('無法辨識 iTeacher 教師頁，請稍後再試');
+  for (const [tag] of html.matchAll(/<a\b[^>]*>/gi)) {
+    const classes = /\sclass\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] || '';
+    if (!classes.split(/\s+/).includes('email-link')) continue;
+    const address = /\shref\s*=\s*["']mailto:([^"'?]+)(?:\?[^"']*)?["']/i.exec(tag)?.[1];
+    const email = decode(address).trim();
+    if (/^[^@\s<>,;:]+@[^@\s<>,;:]+\.[^@\s<>,;:]+$/.test(email)) return email;
+  }
+  return '';
+}
+
 export async function teacherSearch(s) {
   const home = await s.text(`${ITEACHER}/`);
   const token = (/"_token"\s*:\s*"([^"]+)"/.exec(home) || [])[1];

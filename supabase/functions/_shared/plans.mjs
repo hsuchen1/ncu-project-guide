@@ -33,7 +33,7 @@ export function buildSteps(raw, prior, resources) {
       detail: s.detail,
       dependsOn,
       resourceIds: resources
-        .filter((r) => s.resourceIds?.includes(r.id))
+        .filter((r) => Array.isArray(s.resourceIds) && s.resourceIds.includes(r.id))
         .map((r) => r.id),
     };
   });

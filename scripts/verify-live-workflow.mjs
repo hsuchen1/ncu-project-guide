@@ -18,7 +18,7 @@ assert.equal(resources.length, 41);
 assert.equal(resources[0].name, '新紀錄');
 const nodes = buildSteps(
   [
-    { id: 'keep', title: '量測', detail: '量尺寸', resourceIds: ['r39'] },
+    { id: 'keep', title: '量測與確認設備規格'.repeat(12), detail: '量尺寸並記錄驗收條件。'.repeat(35), resourceIds: ['r39'] },
     { id: 'new', title: '設計', detail: '畫圖', dependsOn: ['keep'] },
   ],
   [{ id: 'keep' }],
@@ -67,6 +67,17 @@ try {
     asked = false,
     count = 0,
     modelCalls = 0;
+  const teachers = ['甲', '乙'].map((name, index) => ({
+    id: 'teacher-0x' + String(index).repeat(32), name: '測試教師' + name, detail: '自動控制',
+  }));
+  let finishRevision, failAsk = true;
+  const course = {
+    id: 'course-115-1-100', name: '程式設計', detail: JSON.stringify({
+      semester: '115-1', teachers: ['教師甲', '教師乙'],
+      times: [{ day: '五', start: '08:00', end: '09:50', room: 'I-002', roomName: '' }],
+    }),
+  };
+  const revisionGate = new Promise(resolve => { finishRevision = resolve; });
   await page.route('https://*.supabase.co/**', async (route) => {
     const req = route.request(),
       url = new URL(req.url());
@@ -83,6 +94,11 @@ try {
           plan: null,
         };
         data = project;
+      } else if (req.method() === 'DELETE') {
+        assert.equal(url.searchParams.get('id'), 'eq.' + project.id);
+        assert.equal(url.searchParams.get('owner_id'), 'eq.' + userId);
+        data = {id:project.id};
+        project = undefined;
       } else data = project ? [project] : [];
     }
     if (url.pathname.endsWith('/workspace')) {
@@ -91,9 +107,34 @@ try {
       if (payload.action === 'requirements') {
         assert.match(payload.question, /參賽期限/);
         data = { title: '校園計畫', suggestions: { deadline: '參賽期限' } };
+      } else if (payload.action === 'revise') {
+        await revisionGate;
+        project = { ...project, revision: project.revision + 1, proposal: {
+          ...project.plan, targetApproach:payload.targetApproach, evidence: payload.question, steps: [...project.plan.steps, {id:'review',title:'確認尺寸',detail:'逐項記錄量測結果',resourceIds:[]}],
+        }, history: [...project.history, {question:payload.question, answer:'建議增加驗收步驟。'}] };
+        data = project;
+      } else if (payload.action === 'apply') {
+        project = {...project, revision:project.revision + 1, plan:project.proposal, workflow:{...project.workflow, approach:project.proposal.targetApproach}, proposal:null};
+        data = project;
+      } else if (payload.searchIntent === 'step-resources') {
+        assert.equal(payload.selectedId, nodes[1].id);
+        project = {...project, revision:project.revision+1, plan:{...project.plan, steps:project.plan.steps.map(step =>
+          step.id === payload.selectedId ? {...step,resourceIds:[course.id]} : step)},history:[...project.history,{question:payload.question,answer:'已連結課程',citations:[course]}]};
+        data = project;
+      } else if (payload.action === 'teacher-contact' || payload.action === 'teacher-mail') {
+        assert.equal(payload.projectId, project.id);
+        const teacher = teachers.find(t => t.id === payload.selectedId);
+        assert.ok(teacher);
+        data = payload.action === 'teacher-contact'
+          ? { email: teacher === teachers[0] ? 'teacher+lab@example.test' : '' }
+          : { subject: teacher.name, default: '請教控制方法', formal: '敬請指教', short: '請教您' };
       } else {
         if (payload.action === 'ask') {
           assert.match(payload.question, /器材規格/);
+          if (failAsk) {
+            failAsk = false;
+            return route.fulfill({contentType:'text/event-stream',body:'data: '+JSON.stringify({status:502,result:{error:'暫時無法查詢'}})+'\n\n'});
+          }
           asked = true;
         }
         project = {
@@ -104,14 +145,17 @@ try {
             ...(payload.draft ? { draft: payload.draft } : {}),
           },
           brief: payload.brief || project.brief,
-          plan: { steps: nodes, resources: [] },
+          plan: { steps: [{ ...nodes[0], resourceIds: [teachers[0].id] }, nodes[1]], resources: [...teachers, course] },
           history: [
             ...project.history,
-            { question: payload.question, answer: '請確認尺寸', citations: [] },
+            { question: payload.question, id: crypto.randomUUID(), answer: '請確認尺寸', claims: [{text:'規格來自課程說明',sources:[course]}], citations: [] },
           ],
         };
         data = project;
       }
+    }
+    if (url.pathname.endsWith('/workspace') && req.headers().accept === 'text/event-stream') {
+      return route.fulfill({contentType:'text/event-stream',body:'data: {"stage":"正在儲存專案…"}\n\ndata: '+JSON.stringify({status:200,result:data})+'\n\n'});
     }
     await route.fulfill({ json: data });
   });
@@ -135,18 +179,87 @@ try {
   await page.waitForFunction(() =>
     document.querySelector('[aria-label="附件文字"]')?.value.includes('十二月'),
   );
+  await file.setInputFiles({name:'場地.txt',mimeType:'text/plain',buffer:Buffer.from('活動在中大')});
+  await page.waitForFunction(()=>document.querySelector('[aria-label="附件文字"]')?.value.includes('活動在中大'));
+  assert.match(await page.getByLabel('附件文字').inputValue(), /十二月/);
   await page.getByRole('button', { name: '開始規劃', exact: true }).click();
-  await page.getByRole('button', { name: '儲存方向', exact: true }).click();
+  await page.getByRole('button', { name: '確認方向並產生路徑', exact: true }).click();
   await page.getByRole('heading', { name: '詢問 AI' }).waitFor();
   for (const width of [1280, 390]) {
     await page.setViewportSize({width,height:850});
-    if (width === 390) await page.locator('.wb-fab--mobile').click();
+    const graph = page.locator('.wb-live-graph');
+    await graph.getByRole('button').first().click();
+    const linked = page.getByLabel('步驟相關資源', {exact:true});
+    assert.deepEqual(await linked.getByRole('button').allTextContents(), [teachers[0].name]);
+    assert.ok((await graph.getByRole('button').first().boundingBox()).width < 200);
+    await graph.getByRole('button').nth(1).click();
+    await linked.getByText('這一步尚未連結資源。').waitFor();
+    await page.getByRole('button', {name:'步驟列表', exact:true}).click();
+    const path = page.locator('.wb-live-path');
+    const first = path.getByRole('button').first();
+    await first.click();
+    assert.equal(await path.locator('.wb-path-detail p').innerText(), nodes[0].detail);
+    assert.ok(await path.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await first.click();
+    assert.equal(await path.locator('.wb-path-detail').count(), 0);
+    await page.getByRole('button', {name:'路徑圖', exact:true}).click();
+    if (width === 390) {
+      const launcher = page.locator('.wb-fab--mobile');
+      await launcher.click();
+      await page.waitForFunction(()=>document.activeElement?.closest('.wb-dock'));
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>document.activeElement?.matches('.wb-fab--mobile'));
+      await launcher.click();
+    }
     const composer = page.locator('.wb-live-composer');
     const input = await composer.locator('textarea').boundingBox();
     const bounds = await composer.boundingBox();
     assert.ok(input && bounds && input.width >= bounds.width - 32 && input.height >= 64);
   }
   await page.setViewportSize({width:1280,height:850});
+  await page.locator('.wb-live-graph button').nth(1).click();
+  await page.getByRole('button',{name:'為這一步找資源'}).click();
+  await page.getByLabel('步驟相關資源',{exact:true}).getByRole('button',{name:course.name}).waitFor();
+  const courseCard = page.locator('#r-learn .wb-item').filter({hasText:course.name});
+  assert.deepEqual(await courseCard.locator('dd').allTextContents(), ['115 學年度第 1 學期', '教師甲、教師乙', '週五 08:00–09:50', 'I-002']);
+  await courseCard.getByRole('button', {name:'查看資料'}).click();
+  await page.getByRole('dialog').getByText('上課時間：週五 08:00–09:50').waitFor();
+  await page.getByRole('button', {name:'返回工作台'}).click();
+  await page.getByRole('button', {name:'改用方案 B',exact:true}).click();
+  await page.locator('.wb-msg.me').filter({hasText:'我想改用方案 B'}).waitFor();
+  await page.locator('.generation-message').waitFor();
+  finishRevision();
+  const review = page.getByRole('region', {name:'待套用的路徑'});
+  await review.getByText('新增 1 步', {exact:true}).waitFor();
+  assert.equal(await review.getByText('逐項記錄量測結果').isVisible(), false);
+  await review.getByText('查看步驟變更').click();
+  await review.getByText('新增第 3 步 · 確認尺寸').click();
+  await review.getByText('逐項記錄量測結果').waitFor();
+  assert.equal(project.proposal.targetApproach,'durable');
+  await page.reload();
+  await review.getByRole('button', {name:'確認套用'}).click();
+  await page.locator('.wb-msg.ai').getByText('已套用新路徑。',{exact:true}).waitFor();
+  await page.reload();
+  await page.getByRole('button',{name:'改用方案 A',exact:true}).waitFor();
+  for (const [index, teacher] of teachers.entries()) {
+    const card = page.locator('#r-people .wb-item').filter({ hasText: teacher.name });
+    if (index) await card.getByRole('button', { name: teacher.name }).click();
+    await card.getByRole('button', { name: '寫詢問信' }).click();
+    await card.getByRole('button', { name: '更短', exact: true }).click();
+    const text = '請教您 & 測試 #' + index;
+    await card.getByLabel('內容（可直接修改）').fill(text);
+    const gmail = new URL(await card.getByRole('link', { name: '在 Gmail 開啟' }).getAttribute('href'));
+    assert.equal(gmail.origin, 'https://mail.google.com');
+    assert.equal(gmail.searchParams.get('to'), index ? '' : 'teacher+lab@example.test');
+    assert.equal(gmail.searchParams.get('su'), teacher.name);
+    assert.equal(gmail.searchParams.get('body'), text);
+    if (index) await card.getByText(/未列出公開信箱/).waitFor();
+    await card.getByRole('button', { name: '收起', exact: true }).click();
+  }
+  await page.reload();
+  const savedMail = page.locator('#r-people .wb-item').first();
+  await savedMail.getByRole('button',{name:'繼續編輯詢問信'}).click();
+  assert.equal(await savedMail.getByLabel('內容（可直接修改）').inputValue(),'請教您 & 測試 #0');
   const docx = zipSync({
     'word/document.xml': strToU8(
       '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>器材規格：五公分</w:t></w:r></w:p></w:document>',
@@ -166,17 +279,33 @@ try {
       ?.value.includes('器材規格'),
   );
   await page.getByRole('button', { name: '送出', exact: true }).click();
-  await page
-    .waitForResponse((r) => r.url().endsWith('/workspace'))
-    .catch(() => {});
+  const composerInput = page.getByLabel('輸入給 AI 的訊息');
+  await composerInput.fill('下一個問題的草稿');
+  await page.getByRole('button',{name:'重試',exact:true}).click();
+  await page.locator('.wb-msg.ai').last().getByText('規格來自課程說明',{exact:false}).first().waitFor();
+  assert.equal(await composerInput.inputValue(),'下一個問題的草稿');
   await page.evaluate(() => {
     location.hash = 'explore';
   });
-  await page.getByRole('button', { name: '儲存方向', exact: true }).click();
+  await page.getByRole('button', { name: '確認方向並產生路徑', exact: true }).click();
   await page.getByRole('heading', { name: '詢問 AI' }).waitFor();
   assert.equal(count, 1);
   assert.ok(asked);
   assert.ok(modelCalls >= 4);
+  const menuButton = page.getByRole('button', {name:/個人選單/}).first();
+  await menuButton.click();
+  await page.getByRole('menuitem', {name:'刪除專案…'}).click();
+  const remove = page.getByRole('menuitem',{name:/^刪除「/});
+  page.once('dialog', dialog=>dialog.dismiss());
+  await remove.click();
+  assert.ok(project);
+  page.once('dialog', dialog=>dialog.accept());
+  await remove.click();
+  await page.waitForURL('**/#project-plan');
+  assert.equal(project, undefined);
+  await page.reload();
+  await menuButton.click();
+  await page.getByText('還沒有專案，可從首頁開始規劃。').waitFor();
   assert.deepEqual(errors, []);
   console.log(
     'PASS: attachment text reaches model requests, editing keeps project identity, stable steps and resource merge.',

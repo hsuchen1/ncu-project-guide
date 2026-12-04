@@ -3,7 +3,7 @@
 // iTeacher needs the home page session + _token, course search needs a session switched to Chinese.
 // Usage: node scripts/fetch-ncu-data.mjs   (re-run each semester; the site itself stays static)
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { session, semester, teacherSearch, courseSearch, decode, ITEACHER, COURSE_BASE } from '../supabase/functions/_shared/ncu-search.mjs';
+import { session, semester, teacherSearch, teacherEmail, courseSearch, ITEACHER, COURSE_BASE } from '../supabase/functions/_shared/ncu-search.mjs';
 
 const teacherQueries = {
   // 桌球發球機: mechanisms, motor control, robotics, sports science
@@ -28,8 +28,7 @@ async function fetchTeachers() {
   const wanted = new Set(Object.values(byQuery).flatMap(entry => entry.ids.slice(0, 3)));
   for (const id of wanted) {
     try {
-      const m = /href="mailto:([^"?]+)"/i.exec(await s.text(people.get(id).profile));
-      people.get(id).email = m ? decode(m[1]).trim() : '';
+      people.get(id).email = await teacherEmail(s, id);
     } catch { people.get(id).email = ''; }
   }
   return { byQuery, people: Object.fromEntries(people) };

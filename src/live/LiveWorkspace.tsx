@@ -105,6 +105,8 @@ function Workspace({ session }: { session: Session }) {
   const [notice, notify] = useState(''),
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const deleted = useRef(new Set<string>());
+  const [stage,setStage] = useState('');
   const [invites, setInvites] = useState<{ id: string; message: string }[]>([]);
   async function load() {
     const { data, error } = await cloud
@@ -116,7 +118,7 @@ function Workspace({ session }: { session: Session }) {
       return;
     }
     setProjects((rows) =>
-      data.map((p) => {
+      data.filter(p => !deleted.current.has(p.id)).map((p) => {
         const local = rows.find((r) => r.id === p.id);
         return local && local.revision > p.revision ? local : p;
       }),
@@ -134,7 +136,7 @@ function Workspace({ session }: { session: Session }) {
       .select('project_id,owner_id,card');
     if (published.data)
       setPosts(
-        published.data.map((p) => ({
+        published.data.filter(p => !deleted.current.has(p.project_id)).map((p) => ({
           ...p.card,
           id: p.project_id,
           mine: p.owner_id === user.id,
@@ -171,11 +173,14 @@ function Workspace({ session }: { session: Session }) {
     question: string,
     selectedId?: string,
     fields?: {
-      brief: string;
-      draft: import('../data/exploration').Requirement;
+      brief?: string;
+      draft?: import('../data/exploration').Requirement;
+      targetApproach?: 'fast' | 'durable';
+      searchIntent?: 'similar' | 'current' | 'step-resources';
     },
   ) {
     const { data, error } = await cloud.functions.invoke('workspace', {
+      headers:{Accept:'text/event-stream'},
       body: {
         projectId: target.id,
         revision: target.revision,
@@ -191,14 +196,68 @@ function Workspace({ session }: { session: Session }) {
       if (error.context?.status === 409) await load();
       throw Error(body?.error || '連線失敗，請重試');
     }
-    setProjects((rows) => [data, ...rows.filter((p) => p.id !== data.id)]);
-    return data as Project;
+    let result = data;
+    if (data instanceof Response && data.body) {
+      const reader = data.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = '';
+      result = undefined;
+      try {
+        while (true) {
+          const {done,value} = await reader.read();
+          if (done) break;
+          buffer += value;
+          const events = buffer.split('\n\n');
+          buffer = events.pop() || '';
+          for (const event of events) {
+            if (!event.startsWith('data: ')) continue;
+            const item = JSON.parse(event.slice(6));
+            if (item.stage) setStage(item.stage);
+            if (item.status === 409) await load();
+            if (item.status >= 400) throw Error(item.result?.error || '請求未完成');
+            if (item.result) result = item.result;
+          }
+        }
+      } finally { reader.releaseLock(); }
+    }
+    if (result?.id !== target.id) throw Error('回應中斷，請重新整理專案確認結果');
+    setProjects((rows) => [result, ...rows.filter((p) => p.id !== result.id)]);
+    return result as Project;
   }
   const live: NonNullable<React.ContextType<typeof LiveContext>> = {
     projects,
     project,
     choose,
+    async deleteProject(projectId) {
+      if (lock.current) throw Error('請等待目前的工作完成');
+      lock.current = true;
+      setBusy(true);
+      try {
+        const { data, error } = await cloud.from('projects').delete()
+          .eq('id', projectId).eq('owner_id', user.id).select('id').maybeSingle();
+        if (error) throw Error('刪除失敗，請確認連線後再試。');
+        if (!data) {
+          await load();
+          throw Error('專案不存在或無法刪除，已更新清單。');
+        }
+        deleted.current.add(projectId);
+        setProjects(rows => rows.filter(p => p.id !== projectId));
+        setPosts(rows => rows.filter(p => p.id !== projectId));
+        choose(current => current === projectId ? '' : current);
+        const workspaceKey = scope + '.workspace.' + projectId;
+        sessionStorage.removeItem(workspaceKey);
+        sessionStorage.removeItem(scope + '.explore.' + projectId);
+        localStorage.removeItem(workspaceKey + '.board');
+        for (const key of Object.keys(localStorage)) {
+          if (key.startsWith('ncu.mail.' + projectId + '.')) localStorage.removeItem(key);
+        }
+        await load();
+      } finally {
+        setBusy(false);
+        lock.current = false;
+      }
+    },
     busy,
+    stage,
     posts,
     async begin(mode, input, files, draft) {
       const workflow = { mode, input, files, draft };
@@ -284,21 +343,20 @@ function Workspace({ session }: { session: Session }) {
         return false;
       } finally {
         lock.current = false;
+        setStage('');
         setBusy(false);
       }
     },
-    async request(action, question, selectedId) {
+    async request(action, question, selectedId, options) {
       if (!project || lock.current) throw Error('請等待目前的工作完成');
       lock.current = true;
       setBusy(true);
       try {
-        const saved = await invoke(project, action, question, selectedId);
-        const latest = saved.history.at(-1);
-        return latest
-          ? [latest.answer, ...(latest.warnings || [])].join('\n')
-          : '已套用';
+        const saved = await invoke(project, action, question, selectedId, options);
+        return saved.history.at(-1);
       } finally {
         lock.current = false;
+        setStage('');
         setBusy(false);
       }
     },

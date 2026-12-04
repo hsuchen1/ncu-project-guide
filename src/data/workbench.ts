@@ -160,7 +160,7 @@ export type Action = { label: string; primary?: boolean; icon?: ActionIcon } & (
   | { kind: 'matching' }
 );
 export type Status = 'ok' | 'wait' | 'no' | 'pending';
-export type ResItem = { id: string; title: string; status?: [Status, string]; meta: string; actions: Action[]; ident?: boolean };
+export type ResItem = { id: string; title: string; status?: [Status, string]; meta: string; courseFields?: [string, string][]; matchedKeyword?: string; actions: Action[]; ident?: boolean };
 export type ResGroup = { key: ResourceCategory; name: string; countLabel: string; items: ResItem[]; more: ResItem[] };
 
 export type Identity = 'group' | 'club';

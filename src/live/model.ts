@@ -12,6 +12,7 @@ export type Resource = {
   id: string;
   name: string;
   category?: string;
+  matchedKeyword?: string;
   url?: string;
   limit?: string;
   detail?: string;
@@ -20,9 +21,11 @@ export type Resource = {
 };
 type Plan = {
   evidence?: string;
+  targetApproach?: 'fast' | 'durable';
   approaches?: {
     title: string;
     summary: string;
+    basis?: string;
     cost: string;
     time: string;
     risk: string;
@@ -53,6 +56,8 @@ export type Project = {
   plan: Plan | null;
   proposal: Plan | null;
   history: {
+    id?: string;
+    claims?: {text:string; sources: {id:string;name:string;url?:string}[]}[];
     question: string;
     answer: string;
     warnings?: string[];
@@ -63,6 +68,7 @@ export const LiveContext = createContext<null | {
   project?: Project;
   projects: Project[];
   busy: boolean;
+  stage: string;
   begin: (
     mode: 'idea' | 'res',
     input: string,
@@ -78,18 +84,42 @@ export const LiveContext = createContext<null | {
     message: string,
   ) => Promise<void>;
   choose: (id: string) => void;
+  deleteProject: (id: string) => Promise<void>;
   generate: (draft: Requirement) => Promise<boolean>;
   request: (
     action: 'ask' | 'revise' | 'apply',
     question: string,
     id?: string,
-  ) => Promise<string>;
+    options?: {targetApproach?: "fast" | "durable"; searchIntent?: "similar" | "current" | "step-resources"},
+  ) => Promise<Project["history"][number] | undefined>;
   invite: (id: string) => Promise<void>;
 }>(null);
 export const useLive = () => useContext(LiveContext);
+export function courseFields(resource: Resource): [string, string][] | undefined {
+  const raw = resource.detail?.trim();
+  if (!resource.id.startsWith('course-') || !raw?.startsWith('{')) return;
+  const clean = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+  try {
+    const course = JSON.parse(raw);
+    const term = clean(course.semester).replace(/^(\d+)-([12])$/, '$1 學年度第 $2 學期');
+    const teachers = Array.isArray(course.teachers) ? course.teachers.map(clean).filter(Boolean) : [];
+    const fields: [string, string][] = [['學期', term || '待確認'], ['授課教師', teachers.join('、') || '待確認']];
+    for (const slot of Array.isArray(course.times) ? course.times : []) {
+      if (!slot) continue;
+      const day = clean(slot.day).replace(/^([一二三四五六日天])$/, '週$1');
+      const time = [clean(slot.start), clean(slot.end)].filter(Boolean).join('–');
+      const room = [...new Set([clean(slot.room), clean(slot.roomName)].filter(Boolean))].join(' ');
+      fields.push(['上課時間', [day, time].filter(Boolean).join(' ') || '待確認'], ['教室', room || '待確認']);
+    }
+    if (fields.length === 2) fields.push(['上課時間', '待確認'], ['教室', '待確認']);
+    return fields;
+  } catch {
+    return [['課程資訊', '請至課程查詢系統確認']];
+  }
+}
 function category(r: Resource): ResourceCategory {
   if (r.id.startsWith('handoff-')) return 'exp';
-  if (r.id.startsWith('course')) return 'learn';
+  if (r.id.startsWith('course') || r.category === '正式課程') return 'learn';
   if (/teacher|peer/.test(r.id) || /教師|社團/.test(r.category || ''))
     return 'people';
   if (/空間/.test(r.category || '')) return 'space';
@@ -104,10 +134,14 @@ export function toScenario(project?: Project): Scenario {
     ([key, name]) => {
       const items = resources
         .filter((r) => category(r) === key)
-        .map((r) => ({
+        .map((r) => {
+          const fields = courseFields(r);
+          return {
           id: r.id,
           title: r.name,
           meta: r.detail || r.limit || '',
+          courseFields: fields,
+          matchedKeyword: r.matchedKeyword,
           actions: [
             {
               kind: 'info' as const,
@@ -116,7 +150,7 @@ export function toScenario(project?: Project): Scenario {
                 eyebrow: name,
                 title: r.name,
                 lines: [
-                  r.detail || r.limit || '',
+                  ...(fields?.map(([label, value]) => label + '：' + value) || [r.detail || r.limit || '']),
                   r.excerpt || '',
                   r.checkedAt ? '查核日期：' + r.checkedAt : '',
                 ].filter(Boolean),
@@ -125,7 +159,7 @@ export function toScenario(project?: Project): Scenario {
             },
             { kind: 'todo' as const, label: '加入待辦', todo: r.name },
           ],
-        }));
+        }; });
       return {
         key: key as ResourceCategory,
         name,

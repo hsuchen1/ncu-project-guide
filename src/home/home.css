@@ -76,6 +76,9 @@
 .notify-pip { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); flex-shrink: 0; margin-top: 7px; }
 
 /* User menu: my projects */
+.user-menu:has(.project-delete), .user-menu:has(.user-menu-project) { max-height: min(70dvh, 580px); overflow-y: auto; }
+.user-menu .project-delete { color: #952f27; overflow-wrap: anywhere; }
+.user-menu .project-delete svg { flex-shrink: 0; }
 .user-menu-label { margin: 4px 12px 2px; font: 700 11px/1.5 var(--font-mono); letter-spacing: .08em; color: var(--muted); }
 .user-menu > button.user-menu-project { align-items: flex-start; padding: 9px 12px; }
 .user-menu > button.user-menu-project .res-dot { margin-top: 6px; }

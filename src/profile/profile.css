@@ -10,7 +10,11 @@
 .profile-page-head > button.primary { border-color: var(--ink); clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px); }
 .profile-demo-note { display: flex; align-items: center; gap: 7px; color: #7a7165; font-size: 12px; line-height: 1.6; margin: 12px 0; }
 .profile-layout { display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 73fr); gap: 28px; align-items: start; margin-top: 16px; }
-.profile-sidebar { position: sticky; top: 24px; min-width: 0; }
+.profile-sidebar { min-width: 0; }
+@media (min-width: 651px) {
+  .profile-sidebar { align-self: stretch; }
+  .profile-section-nav { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+}
 .profile-summary { padding: 28px 22px 20px; text-align: center; border: 1px solid var(--ink); background: var(--card); overflow-wrap: anywhere; }
 .profile-avatar { display: grid; place-items: center; margin: 0 auto 17px; width: 88px; height: 88px; border-radius: 50%; border: 1px solid var(--ink); background: var(--orange); color: var(--ink); font-size: 40px; font-weight: 800; }
 .profile-summary h2 { margin: 0 0 5px; font-size: 28px; }

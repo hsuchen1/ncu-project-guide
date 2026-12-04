@@ -314,7 +314,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
             onNavigate('project-plan');
           }}><RotateCcw aria-hidden="true" />重設本次探索</button>
           <div className="explore-actions">
-            <button className="wb-btn primary explore-continue" disabled={!!generation.status || live?.busy} onClick={saveDirection}>{generation.status && <i className="generation-spinner" aria-hidden="true" />}<span aria-live="polite">{generation.status || (live?.busy ? '產生實作路徑中…' : '儲存方向')}</span></button>
+            <button className="wb-btn primary explore-continue" disabled={!!generation.status || live?.busy} onClick={saveDirection}>{generation.status && <i className="generation-spinner" aria-hidden="true" />}<span aria-live="polite">{generation.status || (live?.busy ? live.stage || '產生實作路徑中…' : live ? '確認方向並產生路徑' : '儲存方向')}</span></button>
           </div>
         </div>
       </div>
