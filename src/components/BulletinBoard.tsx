@@ -10,6 +10,7 @@ import { scenarioIds, scenarios } from '../data/scenarios';
 import { useAuth } from '../auth/AuthContext';
 import type { Page } from './Header';
 import { PARTNER_APPLICATION_ID } from './InviteModal';
+import { useLive } from '../live/model';
 import { useDemo } from '../state/DemoContext';
 import ProjectCard from './ProjectCard';
 import { ContactModal, HandoffModal, JoinApplicationModal, ProjectDetailModal, type ApplicationValues } from './ProjectModals';
@@ -51,10 +52,11 @@ function BoardFilters({ projects, filter, onFilter, resFilter, onResFilter, sear
 
 export default function BulletinBoard({ hidden, onNavigate }: { hidden: boolean; onNavigate?: (page: Page) => void }) {
   const { boardProjects: storedProjects, hasTodo, addTodo, addApplication, setScenario, highlightedBoardId, setHighlightedBoardId } = useDemo();
+  const live=useLive();
   const { signedIn, account, profile } = useAuth();
   // "Mine" belongs to the main demo login; the second login (test2) sees those posts as someone else's.
   const ownerTitles = new Set(storedProjects.filter(project => project.status === 'open' && project.mine).map(project => project.title));
-  const boardProjects = account === 'partner' ? storedProjects.map(project => ({ ...project, mine: false })) : storedProjects;
+  const boardProjects = live ? live.posts : account === 'partner' ? storedProjects.map(project => ({ ...project, mine: false })) : storedProjects;
   const [filter, setFilter] = useState<Filter>('all');
   const [resFilter, setResFilter] = useState<ResFilter>('all');
   const [search, setSearch] = useState('');
@@ -81,6 +83,7 @@ export default function BulletinBoard({ hidden, onNavigate }: { hidden: boolean;
 
   const openWorkbench = (project: BulletinProject) => {
     if (!onNavigate) return;
+    if(live){live.choose(project.id);setModal(null);onNavigate('workbench');return;}
     const matched = scenarioIds.find(id => scenarios[id].title === project.title) ?? 'panel';
     setScenario(matched, project.title);
     setModal(null);
@@ -100,15 +103,17 @@ export default function BulletinBoard({ hidden, onNavigate }: { hidden: boolean;
     setToast(`已將「${project.title}」加入我的待辦，可至專案工作台查看。`);
   };
   const openContact = (project: BulletinProject) => setModal({ kind: 'contact', project });
-  const submitContact = (project: BulletinProject) => {
+  const submitContact = async (project: BulletinProject,message:string) => {
+    if(live){try{await live.contact(project.id,'contact',message);setModal(null);setToast('訊息已送達');}catch(e){setToast(e instanceof Error?e.message:'送出失敗');}return;}
     setModal(null);
     setToast(`已傳訊給「${project.title}」計畫人（對方同意後才顯示聯絡方式）`);
   };
   const apply = (project: BulletinProject) => {
     if (project.status === 'open' && !project.mine && !pending.has(project.id)) setModal({ kind: 'application', project });
   };
-  const submit = (project: OpenProject, values: ApplicationValues) => {
+  const submit = async (project: OpenProject, values: ApplicationValues) => {
     if (project.mine || pending.has(project.id)) return;
+    if(live){try{await live.contact(project.id,'apply',[values.introduction,values.help,values.availability].join('\n'));}catch(e){setToast(e instanceof Error?e.message:'送出失敗');return;}}
     setPending(previous => new Set(previous).add(project.id));
     setModal(null);
     // A test2 application to the main account's project shows up in that project's matching panel.
@@ -137,7 +142,7 @@ export default function BulletinBoard({ hidden, onNavigate }: { hidden: boolean;
         ? <ProjectDetailModal project={modal.project} pending={pending.has(modal.project.id)} onClose={() => setModal(null)} onApply={() => apply(modal.project)} onContact={() => openContact(modal.project)} onOpenWorkbench={signedIn && modal.project.mine && onNavigate ? () => openWorkbench(modal.project) : undefined} />
         : <HandoffModal project={modal.project} saved={hasTodo(`board-${modal.project.id}`)} onClose={() => setModal(null)} onSave={() => save(modal.project)} onContact={() => openContact(modal.project)} />)}
       {modal?.kind === 'application' && <JoinApplicationModal project={modal.project} onClose={() => setModal(null)} onSubmit={values => submit(modal.project, values)} />}
-      {modal?.kind === 'contact' && <ContactModal project={modal.project} onClose={() => setModal(null)} onSubmit={() => submitContact(modal.project)} />}
+      {modal?.kind === 'contact' && <ContactModal project={modal.project} onClose={() => setModal(null)} onSubmit={message => submitContact(modal.project,message)} />}
     </main>
   );
 }

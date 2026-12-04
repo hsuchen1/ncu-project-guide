@@ -1,0 +1,5 @@
+project_id = "ncu-project-guide"
+
+[functions.workspace]
+# The handler validates the bearer token against Supabase Auth before reading any data.
+verify_jwt = false

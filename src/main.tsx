@@ -7,6 +7,11 @@ import { AuthProvider } from './auth/AuthContext';
 import { DemoProvider } from './state/DemoContext';
 import { ExplorationProvider } from './state/ExplorationContext';
 
+const LiveWorkspace = React.lazy(() => import('./live/LiveWorkspace'));
+const live = new URLSearchParams(location.search).get('workspace') === 'live' || sessionStorage.getItem('ncu.live.active') === '1';
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><AuthProvider><DemoProvider><ExplorationProvider><App /></ExplorationProvider></DemoProvider></AuthProvider></React.StrictMode>,
+  <React.StrictMode>{live
+    ? <React.Suspense fallback={<p role="status">載入工作區…</p>}><LiveWorkspace /></React.Suspense>
+    : <AuthProvider><DemoProvider><ExplorationProvider><App /></ExplorationProvider></DemoProvider></AuthProvider>
+  }</React.StrictMode>,
 );

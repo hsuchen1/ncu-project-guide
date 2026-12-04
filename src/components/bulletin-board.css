@@ -37,11 +37,12 @@
 .project-card::before { inset: 0; background: var(--line); }
 .project-card::after { inset: 1px; background: var(--board-card); clip-path: polygon(0 0, calc(100% - 19.5px) 0, 100% 19.5px, 100% 100%, 0 100%); }
 .project-card-content { position: relative; z-index: 1; display: flex; flex-direction: column; width: 100%; padding: 17px 19px 15px; border-bottom: 3px solid var(--c, var(--line)); }
-.card-top { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 8px; }
+.card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 8px; }
+.project-card-content { min-width: 0; overflow-wrap: anywhere; }
 .project-status { border: 1px solid #8a837a; border-radius: 2px; padding: 2px 10px; font-size: 12px; line-height: 1.5; font-weight: 650; flex-shrink: 0; color: #5b564f; background: #f3efe8; }
 .project-status.is-open { background: #e1f1e5; border-color: #3a7f49; color: #1f532b; }
 .project-mine { border: 1px solid #b5ab9d; background: #faf5ec; padding: 1px 7px; font-size: 11.5px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
-.project-number { margin-left: auto; font: 12px/1.5 var(--font-mono); color: var(--board-muted); white-space: nowrap; padding-right: 10px; }
+.project-number { margin-left: auto; max-width: 100%; font: 12px/1.5 var(--font-mono); color: var(--board-muted); padding-right: 10px; }
 .project-card h2 { font-size: 23px; line-height: 1.35; font-weight: 750; margin: 0; letter-spacing: -.025em; }
 .project-team { margin: 2px 0 7px; color: var(--board-muted); font-size: 12px; line-height: 1.5; }
 .project-team > span { padding: 0 10px; }

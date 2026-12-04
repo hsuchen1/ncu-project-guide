@@ -2,7 +2,18 @@
 
 第一版沿用 React／Vite 與 GitHub Pages，由 **Supabase** 處理登入、專案資料與後端函式，**OpenAI API** 負責理解問題、解釋查詢結果及產生草稿。若日後改用 OpenRouter，只需替換後端的模型呼叫，工作台與搜尋程式可以沿用。
 
-**目前進度（2026-12-01）**：已實測從校方網站查詢教師與課程，並核對教師個人頁及課綱。Google 登入、雲端專案、AI 工具呼叫與側欄即時查詢仍待串接。
+**分支進度（2026-12-04）**　`ai-backend` 已在獨立 Supabase 專案 `ncu-project-guide` 建立私人專案、合作檔案、邀請資料表及 `workspace` 函式。Google 入口使用與原帳密相同的首頁、選題、確認方向及工作台元件，讀取獨立的雲端專案，支援計畫、資源追問、重排草稿及邀請。下方表格仍是完整產品的驗收目標。正式 Google 回呼、模型生成與跨帳號互動待憑證設定後聯測。
+
+### 啟用分支的雲端工作台
+
+Google 工作區可在首頁和側欄讀取 TXT、Markdown、CSV、文字型 PDF 及 DOCX。首頁可預覽、編輯擷取文字，側欄可在送出前編輯文字。每檔上限 12 MB，一次擷取上限合計 24,000 字。掃描型 PDF 需要先轉成文字。擷取在瀏覽器執行，確認送出後正文會成為私人專案或對話的一部分。
+
+同一專案修改條件時保留專案及任務 ID。已確認條件、候選題目、計畫及對話存在雲端；在工作台按「儲存專案」同步待辦及選用方案。公開布告欄另存卡片快照，聯絡與申請只對當事人可見。切換回網站視窗時重新讀取回覆。
+
+1. 在 [Edge Function Secrets](https://supabase.com/dashboard/project/rynbaicaryyrvpwzsqrt/functions/secrets) 新增 `OPENAI_API_KEY`。工作台使用 `gpt-6-luna`。
+2. 在 Google OAuth 網頁應用程式的授權重新導向 URI 加入 `https://rynbaicaryyrvpwzsqrt.supabase.co/auth/v1/callback`，將用戶端 ID 與密碼填入 Supabase Authentication 的 Google provider，並啟用。
+3. 在 Authentication → URL Configuration 的 Redirect URLs 加入實際前端回程網址，含 `?workspace=live`。例如分支本機預設 `http://127.0.0.1:5173/?workspace=live`。正式站請加入 `https://zhanghsun.github.io/ncu-project-guide/?workspace=live`；Site URL 為 `https://zhanghsun.github.io/ncu-project-guide/`。Google 的 JavaScript origin 為 `https://zhanghsun.github.io`。登入後的首頁為 `https://zhanghsun.github.io/ncu-project-guide/#project-plan`。
+4. 執行 `npm run dev`，在登入視窗選「使用 Google 登入」。回首頁選「我有一個點子」或「我手上有資源」，確認方向後產生實作路徑。從個人選單設定合作資料或開啟雲端專案。
 
 ## 兩種登入入口
 

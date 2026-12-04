@@ -93,7 +93,7 @@ export function JoinApplicationModal({ project, onClose, onSubmit }: {
 }
 
 export function ContactModal({ project, onClose, onSubmit }: {
-  project: BulletinProject; onClose: () => void; onSubmit: () => void;
+  project: BulletinProject; onClose: () => void; onSubmit: (message:string) => void;
 }) {
   const defaultMsg = project.status === 'closed'
     ? `你們好！我們正在做類似的專案，看到「${project.title}」的交接卡很有幫助，想請教你們當時實作與測試的細節（或剩料領取方式），方便聊聊嗎？`
@@ -103,7 +103,7 @@ export function ContactModal({ project, onClose, onSubmit }: {
     <Modal title="聯絡計畫人" eyebrow={`MESSAGE / ${project.id}`} onClose={onClose}>
       <p className="application-project">{project.title}<span>{project.team}</span></p>
       <p className="demo-note application-notice">訊息會送到計畫人的通知；雙方同意後系統才會交換聯絡方式。</p>
-      <form className="application-form" onSubmit={event => { event.preventDefault(); onSubmit(); }}>
+      <form className="application-form" onSubmit={event => { event.preventDefault(); onSubmit(message); }}>
         <label>想問計畫人的內容 <span>必填</span><textarea name="message" required maxLength={1000} rows={4} value={message} onChange={event => setMessage(event.target.value)} /></label>
         <div className="dialog-actions"><button className="board-button orange" type="submit"><Mail aria-hidden="true" />送出訊息</button><button className="board-button" type="button" onClick={onClose}>取消</button></div>
       </form>

@@ -14,7 +14,7 @@ export const EXPLORATION_KEY = 'ncu.demo.exploration.v1';
 export type Direction = 'manual' | 'sort' | 'gesture' | 'panel' | 'vote' | 'reaction' | 'pingpong' | 'hakka' | 'quiz' | 'custom';
 export type Field = 'goal' | 'scene' | 'outcome' | 'must' | 'deadline' | 'budget' | 'operation' | 'venue' | 'risk';
 export type Requirement = {
-  version: 1; reconfirmMust?: boolean; input: string; title: string; direction: Direction | ''; answers: Partial<Record<Field, string>>;
+  suggestions?:Partial<Record<Field,string>>; version: 1; reconfirmMust?: boolean; input: string; title: string; direction: Direction | ''; answers: Partial<Record<Field, string>>;
   explicit: string[]; resources: { label: string; source: '使用者已確認' | '個人檔案帶入'; active: boolean }[];
 };
 export const directions: Record<Direction, { title: string; goal: string; outcome: string }> = {

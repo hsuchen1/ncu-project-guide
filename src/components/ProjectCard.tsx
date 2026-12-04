@@ -26,7 +26,7 @@ export default function ProjectCard({ project, pending, saved, highlighted = fal
         <div className="card-top">
           <span className={`project-status ${open ? 'is-open' : ''}`}>{open ? '進行中' : '已結案'}</span>
           {project.mine && <span className="project-mine">我的專案</span>}
-          <span className="project-number">PROJECT / {project.id}</span>
+          <span className="project-number" title={project.id}>PROJECT / {/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(project.id) ? project.id.slice(0, 8) : project.id}</span>
         </div>
         <h2 id={`project-${project.id}`}>{project.title}</h2>
         <p className="project-team">{project.team}<span>・</span>{open ? project.collaboration === 'help' ? '短時協助・30 分鐘' : '正式組隊' : '實作經驗'}</p>
