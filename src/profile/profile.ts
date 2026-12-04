@@ -6,7 +6,7 @@ export type Experience = { id: string; kind: ExperienceKind; title: string; desc
 export type PortfolioItem = { id: string; title: string; description: string; url: string };
 export type ProfileLink = { id: string; label: string; url: string };
 export type Profile = {
-  name: string; department: string; email: string; contact: string; bio: string;
+  grade?: string; name: string; department: string; email: string; contact: string; bio: string;
   skills: string[]; tools: string[]; interests: string[];
   availability: '' | 'open' | 'closed';
   weeklyHours: string; startDate: string; endDate: string;
@@ -69,6 +69,7 @@ export function parseProfile(value: unknown): Profile | null {
   const profile: Profile = {
     ...Object.fromEntries(strings.map(key => [key, data[key]])) as Pick<Profile, typeof strings[number]>,
     ...Object.fromEntries(arrays.map(key => [key, [...new Set((data[key] as string[]).map(item => item.trim()))]])) as Pick<Profile, typeof arrays[number]>,
+    ...(typeof data.grade === 'string' && /^[1-6]$/.test(data.grade) ? { grade:data.grade } : {}),
     availability: data.availability as Profile['availability'],
     experiences,
     portfolio: (data.portfolio as PortfolioItem[]).map(({ id, title, description, url }) => ({ id, title, description, url })),

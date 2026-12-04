@@ -2,6 +2,7 @@
  * 個人檔案七大分類編輯表單
  * 提供欄位驗證錯誤摘要、標籤輸入（TagInput）、動態增刪經歷／作品集／外部連結，以及置底浮動儲存列。
  */
+import { useLive } from '../live/model';
 import { cloneElement, useId, type ReactElement } from 'react';
 import { LockKeyhole, Plus, Trash2 } from 'lucide-react';
 import type { ExperienceKind, Profile } from './profile';
@@ -17,6 +18,7 @@ function Field({ label, required, privateField, error, children }: { label: stri
 export default function ProfileEditor({ draft, setDraft, errors, onSave, onCancel }: {
   draft: Profile; setDraft: (profile: Profile) => void; errors: Record<string, string>; onSave: () => void; onCancel: () => void;
 }) {
+  const live = useLive();
   const update = <K extends keyof Profile>(key: K, value: Profile[K]) => setDraft({ ...draft, [key]: value });
   const input = (key: 'name' | 'department' | 'email' | 'contact' | 'weeklyHours' | 'startDate' | 'endDate', type = 'text', placeholder = '') => <input type={type} value={draft[key]} maxLength={key === 'name' ? 40 : 200} required={['name', 'department', 'email'].includes(key)} aria-invalid={!!errors[key]} placeholder={placeholder} onChange={event => update(key, event.target.value)} />;
   const text = (key: 'bio' | 'notes', placeholder: string) => <textarea rows={4} maxLength={3000} value={draft[key]} onChange={event => update(key, event.target.value)} placeholder={placeholder} />;
@@ -25,7 +27,7 @@ export default function ProfileEditor({ draft, setDraft, errors, onSave, onCance
   return <form className="profile-document profile-editor" noValidate onSubmit={event => { event.preventDefault(); onSave(); }}>
     <div className="profile-edit-notice"><strong>EDIT MODE / 編輯個人檔案</strong><span>* 為必填。標籤按 Enter 或離開輸入框時新增。</span></div>
     {Object.keys(errors).length > 0 && <div className="profile-error-summary" role="alert"><strong>尚未儲存，請修正以下欄位：</strong><ul>{Object.entries(errors).map(([key, message]) => <li key={key}>{message}</li>)}</ul></div>}
-    <ProfileSection index={0}><div className="profile-edit-grid"><Field label="姓名／暱稱" required error={errors.name}>{input('name', 'text', '輸入姓名或暱稱')}</Field><Field label="系所" required error={errors.department}>{input('department', 'text', '例如：資訊管理學系')}</Field><Field label="Gmail" required privateField error={errors.email}>{input('email', 'email', 'name@example.com')}</Field><Field label="其他聯絡方式" privateField>{input('contact', 'text', '例如：LINE ID（選填）')}</Field></div><Field label="自我介紹">{text('bio', '介紹你想嘗試的事與合作方向（選填）')}</Field></ProfileSection>
+    <ProfileSection index={0}><div className="profile-edit-grid"><Field label="姓名／暱稱" required error={errors.name}>{input('name', 'text', '輸入姓名或暱稱')}</Field><Field label="系所" required error={errors.department}>{input('department', 'text', '例如：資訊管理學系')}</Field>{live && <Field label="在學年級"><select value={draft.grade || ''} onChange={e=>update('grade',e.target.value)}><option value="">未填寫</option>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n} 年級</option>)}</select></Field>}<Field label="Gmail" required privateField error={errors.email}>{input('email', 'email', 'name@example.com')}</Field><Field label="其他聯絡方式" privateField>{input('contact', 'text', '例如：LINE ID（選填）')}</Field></div><Field label="自我介紹">{text('bio', '介紹你想嘗試的事與合作方向（選填）')}</Field></ProfileSection>
     <ProfileSection index={1}><TagInput label="已具備的技能" values={draft.skills} onChange={value => update('skills', value)} recommended /><TagInput label="熟悉的工具與軟體" values={draft.tools} onChange={value => update('tools', value)} /></ProfileSection>
     <ProfileSection index={2}><TagInput label="感興趣的領域" values={draft.interests} onChange={value => update('interests', value)} recommended /></ProfileSection>
     <ProfileSection index={3}><div className="profile-edit-grid"><Field label="是否開放合作" required error={errors.availability}><select value={draft.availability} required aria-invalid={!!errors.availability} onChange={event => update('availability', event.target.value as Profile['availability'])}><option value="">請選擇</option><option value="open">開放合作</option><option value="closed">暫不開放合作</option></select></Field><Field label="每週可投入時間">{input('weeklyHours', 'text', '例如：6–8 小時')}</Field><Field label="可合作的期間：起始日" error={errors.startDate}>{input('startDate', 'date')}</Field><Field label="可合作的期間：結束日" error={errors.endDate}>{input('endDate', 'date')}</Field></div></ProfileSection>

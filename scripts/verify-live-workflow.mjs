@@ -70,6 +70,8 @@ try {
   const teachers = ['甲', '乙'].map((name, index) => ({
     id: 'teacher-0x' + String(index).repeat(32), name: '測試教師' + name, detail: '自動控制',
   }));
+  const invitedPeer = crypto.randomUUID();
+  const inbox = [{id:crypto.randomUUID(),project_id:crypto.randomUUID(),sender:invitedPeer,recipient:userId,status:'pending',message:'邀請你測試通知'}];
   let finishRevision, failAsk = true;
   const course = {
     id: 'course-115-1-100', name: '程式設計', detail: JSON.stringify({
@@ -83,6 +85,13 @@ try {
       url = new URL(req.url());
     let data = [];
     if (url.pathname.includes('/auth/')) data = user;
+    if (url.pathname.endsWith('/my_collaborations') && inbox[0].status==='accepted') data=[{project_id:inbox[0].project_id,owner_id:invitedPeer,partner_id:userId,title:'測試共用專案',steps:['設計原型'],name:'測試邀請人',email:'team@example.test',contact:''}];
+    if (url.pathname.endsWith('/partner_profiles')) data=[{user_id:invitedPeer,name:'測試同學',skills:'Arduino',hours:4,period:''}];
+    if (url.pathname.endsWith('/invitations')) {
+      if(req.method()==='PATCH'){inbox[0].status=req.postDataJSON().status;data={id:inbox[0].id};}
+      else if(req.method()==='POST'){inbox.push({...req.postDataJSON(),id:crypto.randomUUID(),sender:userId,status:'pending'});data=null;}
+      else data=inbox;
+    }
     if (url.pathname.endsWith('/projects')) {
       if (req.method() === 'POST') {
         count++;
@@ -120,6 +129,12 @@ try {
         assert.equal(payload.selectedId, nodes[1].id);
         project = {...project, revision:project.revision+1, plan:{...project.plan, steps:project.plan.steps.map(step =>
           step.id === payload.selectedId ? {...step,resourceIds:[course.id]} : step)},history:[...project.history,{question:payload.question,answer:'已連結課程',citations:[course]}]};
+        data = project;
+      } else if (payload.action === 'ask' && payload.selectedId === 'software-matlab') {
+        assert.equal(payload.searchIntent, 'current');
+        project = { ...project, revision: project.revision + 1, history: [
+          ...project.history, { id: crypto.randomUUID(), question: payload.question, answer: '請至中大軟體清單確認 MATLAB 授權。' },
+        ] };
         data = project;
       } else if (payload.action === 'teacher-contact' || payload.action === 'teacher-mail') {
         assert.equal(payload.projectId, project.id);
@@ -220,6 +235,23 @@ try {
   await page.locator('.wb-live-graph button').nth(1).click();
   await page.getByRole('button',{name:'為這一步找資源'}).click();
   await page.getByLabel('步驟相關資源',{exact:true}).getByRole('button',{name:course.name}).waitFor();
+  await page.getByRole('button',{name:/通知，1 則未讀/}).click();
+  await page.getByRole('button',{name:/收到合作邀請/}).click();
+  await page.getByRole('button',{name:'接受邀請',exact:true}).click();
+  await page.getByRole('dialog').getByText('team@example.test').waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:/個人選單/}).first().click();
+  await page.getByRole('menuitem',{name:/測試共用專案/}).click();
+  await page.getByRole('dialog').getByText('team@example.test').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#r-people').getByRole('button',{name:'找隊友',exact:true}).click();
+  const partners = page.locator('#wb-matching');
+  await partners.getByRole('button',{name:'搜尋開放合作的同學'}).click();
+  await partners.getByRole('button',{name:'邀請合作'}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'送出邀請'}).click();
+  await partners.getByRole('button',{name:'等待對方回覆'}).waitFor();
+  assert.equal(inbox[0].status,'accepted');
+  await partners.getByRole('button',{name:'收起找隊友'}).click();
   const courseCard = page.locator('#r-learn .wb-item').filter({hasText:course.name});
   assert.deepEqual(await courseCard.locator('dd').allTextContents(), ['115 學年度第 1 學期', '教師甲、教師乙', '週五 08:00–09:50', 'I-002']);
   await courseCard.getByRole('button', {name:'查看資料'}).click();
@@ -292,6 +324,15 @@ try {
   assert.equal(count, 1);
   assert.ok(asked);
   assert.ok(modelCalls >= 4);
+  await page.getByRole('button', {name:'瀏覽校園軟體'}).click();
+  const software = page.getByRole('dialog', {name:'中央大學校園軟體'});
+  await software.getByText('研究與應用', {exact:true}).click();
+  const matlab = software.getByRole('listitem').filter({has: software.getByRole('heading', {name:'MATLAB', exact:true})});
+  assert.equal(await matlab.getByRole('link', {name:'查看來源'}).getAttribute('href'), 'https://software.ncu.edu.tw/softwareList');
+  await matlab.getByRole('button', {name:'詢問 AI'}).click();
+  await page.getByRole('button', {name:'MATLAB ×'}).waitFor();
+  await page.getByRole('button', {name:'這項資源怎麼用？'}).click();
+  await page.getByText('請至中大軟體清單確認 MATLAB 授權。', {exact:true}).waitFor();
   const menuButton = page.getByRole('button', {name:/個人選單/}).first();
   await menuButton.click();
   await page.getByRole('menuitem', {name:'刪除專案…'}).click();
@@ -305,7 +346,8 @@ try {
   assert.equal(project, undefined);
   await page.reload();
   await menuButton.click();
-  await page.getByText('還沒有專案，可從首頁開始規劃。').waitFor();
+  await page.getByRole('menuitem',{name:/測試共用專案/}).waitFor();
+  assert.equal(await page.getByRole('menuitem',{name:'刪除專案…'}).count(),0);
   assert.deepEqual(errors, []);
   console.log(
     'PASS: attachment text reaches model requests, editing keeps project identity, stable steps and resource merge.',

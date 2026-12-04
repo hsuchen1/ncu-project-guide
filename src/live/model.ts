@@ -8,6 +8,9 @@ import type { Scenario } from '../data/scenarios';
 import type { Approach, ResGroup } from '../data/workbench';
 import type { Requirement } from '../data/exploration';
 
+export type Collaboration = {project_id:string; owner_id:string; partner_id:string; title:string; steps:string[]; name:string|null; email:string|null; contact:string|null};
+export type MembershipRequest = {id:string; project_id:string; sender:string; message:string; kind:'apply'|'contact'; status:'pending'|'accepted'|'declined'};
+export type Invitation = {id:string; sender:string; recipient:string; project_id:string; message:string; status:'pending'|'accepted'|'declined'};
 export type Resource = {
   id: string;
   name: string;
@@ -92,7 +95,14 @@ export const LiveContext = createContext<null | {
     id?: string,
     options?: {targetApproach?: "fast" | "durable"; searchIntent?: "similar" | "current" | "step-resources"},
   ) => Promise<Project["history"][number] | undefined>;
-  invite: (id: string) => Promise<void>;
+  userId: string;
+  applications: MembershipRequest[];
+  reviewApplication:(id:string, status:'accepted'|'declined')=>Promise<void>;
+  invitations: Invitation[];
+  withdrawInvitation:(id:string)=>Promise<void>;
+  collaborations: Collaboration[];
+  respond: (id:string, status:"accepted"|"declined") => Promise<void>;
+  invite: (id: string, message?:string) => Promise<boolean>;
 }>(null);
 export const useLive = () => useContext(LiveContext);
 export function courseFields(resource: Resource): [string, string][] | undefined {
@@ -128,7 +138,7 @@ function category(r: Resource): ResourceCategory {
 }
 export function toScenario(project?: Project): Scenario {
   const steps = project?.plan?.steps || [],
-    resources = project?.plan?.resources || [];
+    resources = (project?.plan?.resources || []).map(r=>r.id.startsWith('peer-') ? {...r,name:Array.from(r.name)[0]+'〇〇'} : r);
   const title = project?.brief.split('\n')[0] || '我的專案';
   const groups: ResGroup[] = Object.entries(resourceCategories).map(
     ([key, name]) => {
