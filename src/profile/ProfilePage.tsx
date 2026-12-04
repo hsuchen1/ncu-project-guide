@@ -20,6 +20,42 @@ export function ProfileField({ label, value, privateField = false }: { label: st
 
 export function ProfileSidebar({ profile }: { profile: Profile }) {
   const [active, setActive] = useState('about');
+  useEffect(() => {
+    const layout = document.querySelector<HTMLElement>('.profile-layout');
+    if (!layout) return;
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      if (!layout.getClientRects().length) return;
+      let current: string = profileSections[0][0];
+      for (const [id] of profileSections) {
+        const section = layout.querySelector('#profile-' + id);
+        if (!section || section.getBoundingClientRect().top > Math.max(25, innerHeight * 0.35)) break;
+        current = id;
+      }
+      setActive(current);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(sync); };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(layout);
+    window.addEventListener('scroll', schedule, {passive:true});
+    window.addEventListener('resize', schedule);
+    schedule();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  useEffect(() => {
+    const button = document.querySelector<HTMLElement>('.profile-section-nav [aria-current="location"]');
+    const nav = button?.parentElement;
+    if (!button || !nav || nav.scrollHeight <= nav.clientHeight) return;
+    const item = button.getBoundingClientRect(), bounds = nav.getBoundingClientRect();
+    if (item.bottom > bounds.bottom) nav.scrollTop += item.bottom - bounds.bottom + 1;
+    else if (item.top < bounds.top) nav.scrollTop -= bounds.top - item.top + 1;
+  }, [active]);
   const completion = profileCompletion(profile);
   return <aside className="profile-sidebar"><div className="profile-summary"><span className="profile-avatar" aria-hidden="true">{Array.from(profile.name)[0]}</span><h2>{profile.name}</h2><p>{profile.department}</p><span className={`cooperation-status ${profile.availability}`}>{profile.availability === 'open' ? '開放合作' : profile.availability === 'closed' ? '暫不開放合作' : '尚未選擇'}</span><p className="profile-hours"><Clock3 size={14} aria-hidden="true" />每週 {profile.weeklyHours || '時間尚未填寫'}</p><div className="completion-label"><span>個人檔案完整度</span><strong>{completion.percent}%</strong></div><div className="completion-track" role="progressbar" aria-label="個人檔案完整度" aria-valuenow={completion.percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${completion.percent}%` }} /></div><p className="completion-note">僅代表填寫程度，不代表能力或合作價值。</p>{completion.hints.map(hint => <p className="completion-hint" key={hint}>{hint}</p>)}</div>
     <nav className="profile-section-nav" aria-label="個人資料分類">{profileSections.map(([id, , title], index) => <button className={active === id ? 'active' : ''} key={id} type="button" aria-current={active === id ? 'location' : undefined} onClick={() => { setActive(id); document.getElementById(`profile-${id}`)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }); }}><span>{String(index + 1).padStart(2, '0')}</span>{title}</button>)}</nav>

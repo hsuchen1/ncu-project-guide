@@ -72,6 +72,22 @@ try {
   assert.equal(await user().getAttribute('aria-expanded'), 'false');
   await openProfile();
   assert.equal(await profilePage.locator('.profile-section').count(), 7);
+  await page.setViewportSize({width:1280,height:360});
+  for (const id of ['experience','about']) {
+    const y = await page.locator('#profile-' + id).evaluate(el => {
+      window.scrollTo({top:scrollY + el.getBoundingClientRect().top - 24, behavior:'instant'});
+      return scrollY;
+    });
+    await page.waitForFunction(id => {
+      const nav = document.querySelector('.profile-section-nav');
+      const item = nav.querySelector('[aria-current="location"]');
+      return item?.textContent.includes(id === 'experience' ? '經歷與作品' : '基本資料') &&
+        item.getBoundingClientRect().bottom <= nav.getBoundingClientRect().bottom + 1;
+    }, id);
+    assert.equal(await page.evaluate(()=>scrollY), y);
+  }
+  await page.setViewportSize({width:1536,height:900});
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   assert.equal(await profilePage.locator('input').count(), 0);
   assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'), '100');
   assert.equal(await page.getByText('xiaoan.lin@example.com', { exact: true }).isVisible(), true);
