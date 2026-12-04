@@ -1,3 +1,13 @@
+/**
+ * Supabase Edge Function：`workspace`
+ * 作為前端與 OpenAI 模型、中大即時校務查詢（iTeacher／課程系統／校內網頁摘錄）
+ * 及 Supabase 資料庫之間的核心閘道，負責：
+ * 1. Google OAuth 身分驗證與每分鐘呼叫頻率限制（`reserve_ai_call` RPC）
+ * 2. 需求整理（requirements）、資源選題（ideas）、候選諮詢（candidate）
+ * 3. 專案規劃（plan）、修訂提案（revise）、套用變更（apply）與追問（ask）
+ * 4. 教師公開信箱查詢（teacher-contact）與個人化詢問信草稿生成（teacher-mail）
+ * 5. 支援 JSON 與 Server-Sent Events（SSE）即時進度串流回應
+ */
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import {
   session,
@@ -12,6 +22,7 @@ import campusSoftware from '../_shared/software.json' with { type: 'json' };
 
 const catalog = [...campusCatalog, ...campusSoftware];
 
+/** 15 分鐘記憶體快取（上限 200 筆）；校方系統暫時異常時回退使用舊快取並附上警告。 */
 const cache = new Map<string, { at: number; value: unknown }>();
 async function cached(
   key: string,
@@ -43,6 +54,7 @@ const headers = {
 };
 const reply = (value: unknown, status = 200) =>
   Response.json(value, { headers, status });
+/** 呼叫 OpenAI Chat Completions（強制 JSON 輸出），並在系統提示附加防提示注入邊界聲明。 */
 async function model(instruction: string, input: unknown) {
   const key = Deno.env.get('OPENAI_API_KEY');
   if (!key) throw Error('請先在後端設定 OPENAI_API_KEY。');
@@ -66,6 +78,7 @@ async function model(instruction: string, input: unknown) {
     throw Error('模型暫時無法回應，請確認 API 額度或稍後重試。');
   return JSON.parse((await response.json()).choices[0].message.content);
 }
+/** 依 action 分派各類 AI 請求，並以樂觀鎖（revision）確保多視窗更新不互相覆蓋。 */
 async function handle(req: Request, progress: (stage: string) => void) {
   if (req.method === 'OPTIONS') return new Response(null, { headers });
   if (req.method !== 'POST') return reply({ error: '只支援 POST' }, 405);
@@ -392,6 +405,7 @@ async function handle(req: Request, progress: (stage: string) => void) {
           );
         }
       }
+      // 安全擷取中大網域（*.ncu.edu.tw）HTML 公開頁面文字摘要，供模型查證規定與條件
       await Promise.all(
         resources.map(async (r) => {
           const entry = catalog.find((c) => c.id === r.id);
@@ -563,6 +577,7 @@ async function handle(req: Request, progress: (stage: string) => void) {
   }
 }
 
+// Edge Function 入口：若用戶端要求 `text/event-stream` 則以 SSE 串流階段進度與最終結果
 Deno.serve(req => {
   if (req.method !== 'POST' || req.headers.get('accept') !== 'text/event-stream')
     return handle(req, () => {});

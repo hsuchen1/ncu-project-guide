@@ -1,3 +1,7 @@
+/**
+ * 個人檔案標籤編輯輸入元件
+ * 支援 Enter（排除輸入法組字中狀態）與失焦自動新增、不分大小寫去重、上限 50 筆檢核與單項移除。
+ */
 import { useId, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 

@@ -1,3 +1,6 @@
+/**
+ * 雙向同意後解鎖顯示的隊友聯絡資訊與專案路徑摘要卡片
+ */
 import type { Collaboration } from './model';
 
 export default function TeamDetails({team}:{team:Collaboration}) {

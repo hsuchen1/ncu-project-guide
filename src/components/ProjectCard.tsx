@@ -1,3 +1,7 @@
+/**
+ * 校園布告欄專案卡片與共用操作按鈕（ResourceTags／ApplicationButton／TodoButton）
+ * 依專案狀態（進行中招募／已結案交接卡）與擁有者身分切換卡片色票與對應行動按鈕。
+ */
 import { ArrowRight, Check, Mail, Plus } from 'lucide-react';
 import { resourceCategories, type BulletinProject, type OpenProject, type ResourceTag } from '../data/bulletinProjects';
 

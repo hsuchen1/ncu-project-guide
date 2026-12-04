@@ -1,3 +1,8 @@
+/**
+ * 雲端模式「找隊友」雙向隱私媒合面板
+ * 依年級、技能與每週可投入時數查詢 Supabase `partner_profiles` 開放合作名單，
+ * 管控招募名額上限與邀請送出／撤回，並在對方接受前遮蔽真實姓名與聯絡方式。
+ */
 import { useEffect, useState, type FormEvent } from 'react';
 import { Users } from 'lucide-react';
 import TeamDetails from './TeamDetails';

@@ -1,3 +1,8 @@
+/**
+ * 雲端 AI 工作台資料模型、Context 定義與場景轉接器
+ * 負責定義雲端專案／媒合／申請型別，並透過 `toScenario` 將後端回傳的計畫與資源格式
+ * 轉接為既有工作台元件通用的 `Scenario` 結構（含課程欄位解析、六大類資源分類與拓樸層級排版）。
+ */
 import { createContext, useContext } from 'react';
 import {
   resourceCategories,
@@ -105,6 +110,7 @@ export const LiveContext = createContext<null | {
   invite: (id: string, message?:string) => Promise<boolean>;
 }>(null);
 export const useLive = () => useContext(LiveContext);
+/** 將後端儲存的課程 JSON 字串解析為「學期、授課教師、上課時間、教室」結構化欄位表。 */
 export function courseFields(resource: Resource): [string, string][] | undefined {
   const raw = resource.detail?.trim();
   if (!resource.id.startsWith('course-') || !raw?.startsWith('{')) return;
@@ -127,6 +133,7 @@ export function courseFields(resource: Resource): [string, string][] | undefined
     return [['課程資訊', '請至課程查詢系統確認']];
   }
 }
+/** 依資源 id 前綴或後端類別名稱，對應至前端六大類資源色票鍵值。 */
 function category(r: Resource): ResourceCategory {
   if (r.id.startsWith('handoff-')) return 'exp';
   if (r.id.startsWith('course') || r.category === '正式課程') return 'learn';
@@ -136,6 +143,7 @@ function category(r: Resource): ResourceCategory {
   if (/資金|活動/.test(r.category || '')) return 'award';
   return 'equip';
 }
+/** 將雲端 `Project` 轉接為工作台共用的 `Scenario` 結構（對同學資源遮罩姓名，並依 `dependsOn` 計算流程圖平行層級）。 */
 export function toScenario(project?: Project): Scenario {
   const steps = project?.plan?.steps || [],
     resources = (project?.plan?.resources || []).map(r=>r.id.startsWith('peer-') ? {...r,name:Array.from(r.name)[0]+'〇〇'} : r);

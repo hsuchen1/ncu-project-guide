@@ -1,3 +1,8 @@
+/**
+ * Vite 建置與模組分包設定
+ * 正式建置與預覽時自動套用 GitHub Pages 子路徑 `/ncu-project-guide/`，
+ * 並透過 `manualChunks` 拆分 React、圖示庫與中大公開資料集以利瀏覽器長期快取。
+ */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 

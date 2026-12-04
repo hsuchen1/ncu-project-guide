@@ -1,3 +1,6 @@
+/**
+ * 個人檔案七大分類章節定義與共用外框（供檢視模式、編輯模式與側欄目錄錨點共用）
+ */
 import type { ReactNode } from 'react';
 
 export const profileSections = [
