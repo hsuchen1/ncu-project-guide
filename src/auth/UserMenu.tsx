@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, LogOut, Trash2, UserRound } from 'lucide-react';
+import Modal from '../components/Modal';
+import TeamDetails from '../live/TeamDetails';
 import { useLive } from '../live/model';
 import { useAuth } from './AuthContext';
 import type { Page } from '../components/Header';
@@ -19,6 +21,9 @@ export default function UserMenu({ onProfile, onNavigate, onLogout }: { onProfil
     ? joined ? [{ key: 'hakka:客語導讀系統', scenario: 'hakka', title: '客語導讀系統', state: '已加入・程式與 AI 串接' }] : []
     : userProjects;
   const [open, setOpen] = useState(false);
+  const [sharedId,setSharedId] = useState('');
+  const joinedProjects = live?.collaborations.filter(t=>t.partner_id===live.userId) || [];
+  const shared = joinedProjects.find(t=>t.project_id===sharedId);
   const [deleting, setDeleting] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -54,14 +59,16 @@ export default function UserMenu({ onProfile, onNavigate, onLogout }: { onProfil
     }}>
       <div className="user-menu-summary"><span className="member-avatar" aria-hidden="true">{Array.from(profile.name)[0]}</span><div><strong>{profile.name}</strong><p>{profile.department}</p><small>NCU MEMBER</small></div></div>
       <p className="user-menu-label">{deleting ? '選擇要刪除的專案' : '我的專案'}</p>
-      {projects.length === 0 && <p className="user-menu-empty">{live ? '還沒有專案，可從首頁開始規劃。' : '還沒有加入的專案；接受邀請後會出現在這裡。'}</p>}
+      {projects.length === 0 && !joinedProjects.length && <p className="user-menu-empty">{live ? '還沒有專案，可從首頁開始規劃。' : '還沒有加入的專案；接受邀請後會出現在這裡。'}</p>}
       {projects.map(project => deleting ? <button key={project.key} type="button" role="menuitem" className="project-delete" disabled={live?.busy} onClick={() => void remove(project)}><Trash2 size={16} />刪除「{project.title}」</button> : <button key={project.key} role="menuitem" type="button" aria-current={(live ? project.key === live.project?.id : project.scenario === scenario.id && project.title === projectTitle) ? 'true' : undefined} className={`user-menu-project c-${lead[project.scenario]}`} onClick={() => select(() => { if (live) {live.choose(project.key);const row=live.projects.find(p=>p.id===project.key);onNavigate(row?.plan?'workbench':row?.workflow?.mode==='res'&&!row.workflow.draft?.answers?.goal?'pick':'explore');} else {setScenario(project.scenario, project.title);onNavigate('workbench');} })}>
         <span className="res-dot" aria-hidden="true" /><span>{project.title}<small>{project.state}</small></span>
       </button>)}
+      {!deleting && joinedProjects.map(t=><button key={t.project_id} role="menuitem" className="user-menu-project c-people" onClick={()=>select(()=>setSharedId(t.project_id))}><span className="res-dot"/><span>{t.title}<small>已加入 · 合作專案</small></span></button>)}
       {live && projects.length > 0 && <button role="menuitem" type="button" disabled={live.busy} onClick={()=>setDeleting(!deleting)}><Trash2 size={16} />{deleting ? '取消刪除' : '刪除專案…'}</button>}
       <hr className="user-menu-rule" />
       <button role="menuitem" type="button" onClick={() => select(onProfile)}><UserRound size={18} aria-hidden="true" />個人檔案</button>
       <button role="menuitem" type="button" onClick={() => select(onLogout)}><LogOut size={18} aria-hidden="true" />登出</button>
     </div>}
+    {shared && <Modal title="已加入的專案" eyebrow="我的專案" onClose={()=>setSharedId('')}><TeamDetails team={shared}/></Modal>}
   </div>;
 }

@@ -5,7 +5,7 @@ import { AuthContext } from '../auth/AuthContext';
 import { DemoProvider } from '../state/DemoContext';
 import { ExplorationProvider } from '../state/ExplorationContext';
 import { parseProfile, type Profile } from '../profile/profile';
-import { LiveContext, toScenario, type Project } from './model';
+import { LiveContext, toScenario, type Project, type Invitation, type Collaboration, type MembershipRequest } from './model';
 import { cloud, loginWithGoogle } from './client';
 
 export default function LiveWorkspace() {
@@ -89,15 +89,7 @@ function Workspace({ session }: { session: Session }) {
   const [seen, setSeen] = useState<string[]>(() =>
     JSON.parse(sessionStorage.getItem(scope + '.seen') || '[]'),
   );
-  const [requests, setRequests] = useState<
-    {
-      id: string;
-      message: string;
-      sender: string;
-      kind: string;
-      status: string;
-    }[]
-  >([]);
+  const [requests, setRequests] = useState<MembershipRequest[]>([]);
   const [id, choose] = useState(
     () => sessionStorage.getItem(scope + '.current') || '',
   );
@@ -107,7 +99,8 @@ function Workspace({ session }: { session: Session }) {
   const lock = useRef(false);
   const deleted = useRef(new Set<string>());
   const [stage,setStage] = useState('');
-  const [invites, setInvites] = useState<{ id: string; message: string }[]>([]);
+  const [collaborations,setCollaborations] = useState<Collaboration[]>([]);
+  const [invites, setInvites] = useState<Invitation[]>([]);
   async function load() {
     const { data, error } = await cloud
       .from('projects')
@@ -142,21 +135,26 @@ function Workspace({ session }: { session: Session }) {
           mine: p.owner_id === user.id,
         })),
       );
-    const incoming = await cloud
-      .from('campus_requests')
-      .select('id,message,sender,kind,status');
-    if (incoming.data) setRequests(incoming.data);
+    await loadInvitations();
+  }
+  const inboxVersion = useRef(0);
+  async function loadInvitations() {
+    const version = ++inboxVersion.current;
     const inbox = await cloud
       .from('invitations')
-      .select('id,message')
-      .eq('recipient', user.id)
-      .eq('status', 'pending');
+      .select('id,message,project_id,sender,recipient,status')
+      .or('recipient.eq.'+user.id+',sender.eq.'+user.id);
+    const [teams, incoming] = await Promise.all([cloud.rpc('my_collaborations'),cloud.from('campus_requests').select('id,project_id,message,sender,kind,status')]);
+    if (version !== inboxVersion.current) return;
     if (inbox.data) setInvites(inbox.data);
+    if (teams.data) setCollaborations(teams.data);
+    if (incoming.data) setRequests(incoming.data);
   }
   useEffect(() => {
     void load();
     window.addEventListener('focus', load);
-    return () => window.removeEventListener('focus', load);
+    const timer = window.setInterval(() => { if (!document.hidden) void loadInvitations(); }, 10000);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', load); };
   }, []);
   useEffect(() => {
     sessionStorage.setItem(scope + '.current', id);
@@ -360,17 +358,40 @@ function Workspace({ session }: { session: Session }) {
         setBusy(false);
       }
     },
-    async invite(peer) {
-      if (!project) return;
+    userId:user.id,
+    applications:requests.filter(r=>r.kind==='apply'),
+    async reviewApplication(id,status) {
+      const {data,error} = await cloud.from('campus_requests').update({status}).eq('id',id).eq('kind','apply').eq('status','pending').select('id').maybeSingle();
+      await loadInvitations();
+      if(error || !data) throw Error(error?.message.includes('招募名額已滿')?'招募名額已滿':'回覆失敗，請確認申請狀態');
+      notify(status==='accepted'?'已接受加入申請':'已婉拒加入申請');
+    },
+    invitations:invites,
+    collaborations,
+    async withdrawInvitation(id) {
+      const {error,data}=await cloud.from('invitations').delete().eq('id',id).eq('sender',user.id).eq('status','pending').select('id').maybeSingle();
+      await loadInvitations();
+      notify(!error && data ? '已撤回邀請' : '無法撤回，請確認邀請狀態');
+    },
+    async respond(id,status) {
+      const {data,error} = await cloud.from('invitations').update({status}).eq('id',id).eq('recipient',user.id).eq('status','pending').select('id').maybeSingle();
+      await loadInvitations();
+      if(error || !data) throw Error(error?.message.includes('招募名額已滿') ? '招募名額已滿。' : '無法更新邀請，請確認最新狀態。');
+      notify(status === 'accepted' ? '已接受合作邀請' : '已婉拒合作邀請');
+    },
+    async invite(peer, message) {
+      if (!project) return false;
       const { error } = await cloud
         .from('invitations')
         .insert({
           project_id: project.id,
           recipient: peer.slice(5),
-          message:
+          message: message?.trim() ||
             '邀請你參與「' + project.brief.split('\n')[0].slice(0, 200) + '」',
         });
+      await loadInvitations();
       notify(error ? '邀請未送出，請確認是否已邀請過。' : '已送出合作邀請');
+      return !error;
     },
   };
   return (
@@ -438,7 +459,7 @@ function Workspace({ session }: { session: Session }) {
         </DemoProvider>
       </LiveContext.Provider>
       {requests
-        .filter((r) => r.status === 'pending' && r.sender !== user.id)
+        .filter((r) => r.kind === 'contact' && r.status === 'pending' && r.sender !== user.id)
         .slice(0, 1)
         .map((r) => (
           <aside className="member-toast visible" key={r.id}>
@@ -451,7 +472,7 @@ function Workspace({ session }: { session: Session }) {
                     .from('campus_requests')
                     .update({ status })
                     .eq('id', r.id);
-                  if (error) notify('回覆失敗');
+                  if (error) notify(error.message.includes('招募名額已滿') ? '招募名額已滿。' : '回覆失敗');
                   else await load();
                 }}
               >
@@ -463,7 +484,7 @@ function Workspace({ session }: { session: Session }) {
       {requests
         .filter(
           (r) =>
-            r.sender === user.id &&
+            r.kind === 'contact' && r.sender === user.id &&
             r.status !== 'pending' &&
             !seen.includes(r.id),
         )
@@ -483,26 +504,6 @@ function Workspace({ session }: { session: Session }) {
             </button>
           </aside>
         ))}
-      {invites.map((i) => (
-        <aside className="member-toast visible" key={i.id}>
-          合作邀請：{i.message}{' '}
-          {['accepted', 'declined'].map((status) => (
-            <button
-              key={status}
-              onClick={async () => {
-                const { error } = await cloud
-                  .from('invitations')
-                  .update({ status })
-                  .eq('id', i.id);
-                if (error) notify('回覆失敗');
-                else await load();
-              }}
-            >
-              {status === 'accepted' ? '接受' : '婉拒'}
-            </button>
-          ))}
-        </aside>
-      ))}
       <div
         role="status"
         className={'member-toast' + (notice ? ' visible' : '')}

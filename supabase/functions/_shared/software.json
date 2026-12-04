@@ -1,0 +1,173 @@
+[
+  {
+    "id": "software-windows-cloud",
+    "category": "軟體／數位資源",
+    "group": "作業系統",
+    "name": "Windows 11 企業版（Office 365 啟用）",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "Windows 專案環境。請確認校方列出的適用身分與啟用方式。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-windows-kms",
+    "category": "軟體／數位資源",
+    "group": "作業系統",
+    "name": "Windows 11 企業版（KMS 啟用）",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "Windows 專案環境。需使用校方指定的 KMS 方式。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-m365",
+    "category": "軟體／數位資源",
+    "group": "文書與流程圖",
+    "name": "Microsoft 365 Apps 企業版",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "用 Word、Excel、PowerPoint 製作文件、表格與簡報。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-office-2024",
+    "category": "軟體／數位資源",
+    "group": "文書與流程圖",
+    "name": "Microsoft Office 2024 Professional Plus",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "Windows 桌面文書、試算表與簡報。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-office-2021",
+    "category": "軟體／數位資源",
+    "group": "文書與流程圖",
+    "name": "Microsoft Office 2021 Professional Plus",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "Windows 桌面文書、試算表與簡報。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-visio",
+    "category": "軟體／數位資源",
+    "group": "文書與流程圖",
+    "name": "Microsoft Visio Professional 2021",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "繪製流程圖、架構圖與專案圖表。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-office-mac",
+    "category": "軟體／數位資源",
+    "group": "文書與流程圖",
+    "name": "Microsoft Office 2021 Standard for Mac",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "macOS 桌面文書、試算表與簡報。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-foxit",
+    "category": "軟體／數位資源",
+    "group": "研究與應用",
+    "name": "Foxit PDF Editor Pro+",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "編輯、合併與註記 PDF，功能依授權範圍。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-endnote",
+    "category": "軟體／數位資源",
+    "group": "研究與應用",
+    "name": "EndNote",
+    "url": "https://ncu.primo.exlibrisgroup.com/permalink/886UST_NCU/brhvgf/alma991011183973306773",
+    "limit": "管理文獻與引用。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-spss",
+    "category": "軟體／數位資源",
+    "group": "研究與應用",
+    "name": "IBM SPSS Statistics／AMOS",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "問卷資料分析、統計檢定與結構方程模型。請分別確認 Statistics 和 AMOS 的版本及使用方式。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-labview",
+    "category": "軟體／數位資源",
+    "group": "研究與應用",
+    "name": "LabVIEW",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "圖形化程式、儀器控制及資料擷取。請確認可用模組與裝置相容性。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-matlab",
+    "category": "軟體／數位資源",
+    "group": "研究與應用",
+    "name": "MATLAB",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "數值運算、訊號處理及模擬。請另確認 Simulink 和所需工具箱。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-turnitin",
+    "category": "軟體／數位資源",
+    "group": "研究與應用",
+    "name": "Turnitin 論文原創性比對",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "論文相似度比對。依校方規定確認身分及開通方式。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-stata",
+    "category": "軟體／數位資源",
+    "group": "研究與應用",
+    "name": "Stata SE 15（經濟系）",
+    "url": "https://www.cc.ncu.edu.tw/p/406-1033-11257%2Cr19.php?Lang=zh-tw",
+    "limit": "統計與計量分析。僅供經濟系在學學生使用，系上有 15 人版授權，請向經濟系確認。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-pccillin",
+    "category": "軟體／數位資源",
+    "group": "防毒與網路",
+    "name": "Trend Micro PC-cillin",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "端點防毒。安裝前請確認平台、授權身分及適用裝置。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-globalprotect",
+    "category": "軟體／數位資源",
+    "group": "防毒與網路",
+    "name": "GlobalProtect Agent",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "校園 VPN 工具。校外連線及可使用的校內服務依計中說明。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-autodesk",
+    "category": "軟體／數位資源",
+    "group": "免費與教育方案",
+    "name": "Autodesk Education",
+    "url": "https://www.autodesk.com/education/edu-software/overview",
+    "limit": "AutoCAD 等工具依 Autodesk 教育資格申請，使用前須確認教育用途與授權限制。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-libreoffice",
+    "category": "軟體／數位資源",
+    "group": "免費與教育方案",
+    "name": "LibreOffice",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "開放原始碼文書、試算表與簡報工具。",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "software-image-library",
+    "category": "軟體／數位資源",
+    "group": "圖庫",
+    "name": "意念圖庫（向量時尚背景圖庫集）",
+    "url": "https://software.ncu.edu.tw/softwareList",
+    "limit": "可作為簡報與設計素材。公開發布前確認校方授權範圍及素材使用條款。",
+    "checkedAt": "2026-12-04"
+  }
+]

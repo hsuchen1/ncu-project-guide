@@ -33,9 +33,12 @@ import TeacherMail from '../live/TeacherMail';
 import { courseFields, useLive, type Project } from '../live/model';
 import { useExploration } from '../state/ExplorationContext';
 import LockedPanel from './LockedPanel';
+import PartnerPanel from '../live/PartnerPanel';
 import MatchingPanel from './MatchingPanel';
+import campusSoftware from '../../supabase/functions/_shared/software.json';
 import './workbench.css';
 
+const softwareGroups = [...new Set(campusSoftware.map(resource => resource.group))];
 const groupIcons: Record<ResourceCategory, typeof Users> = { people: Users, learn: BookOpen, equip: Wrench, space: Building2, award: Trophy, exp: BookMarked };
 const actionIcons: Record<ActionIcon, typeof Mail> = {
   mail: Mail, pin: Pin, form: FileSpreadsheet, plus: Plus, book: BookMarked,
@@ -114,6 +117,7 @@ export default function Workbench({ hidden, onNavigate }: { hidden: boolean; onN
 function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const live = useLive();
   const [resourceId,setResourceId] = useState('');
+  const [softwareOpen, setSoftwareOpen] = useState(false);
   const [fieldKey,setFieldKey]=useState('');
   const [reading,setReading]=useState(false);
   const { signedIn, notify, profile } = useAuth();
@@ -182,6 +186,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   }));
   const [contactProject, setContactProject] = useState<BulletinProject | null>(null);
   // The teammate panel stays hidden until asked for, unless matching for this project is already under way.
+  const [inviteTarget,setInviteTarget] = useState<{user_id:string;name:string}>();
   const [matchingOpen, setMatchingOpen] = useState(() => !!s.matching && (
     s.matching.candidates.some(candidate => invites[candidate.id])
     || s.matching.applications.some(item => reviews[item.id])
@@ -459,7 +464,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   const deadlineChipLabel = threeDay && s.crunch
     ? s.crunch.chip
     : confirmedAnswers.deadline ? `期限 ${confirmedAnswers.deadline}` : s.deadlineChip;
-  const scopedResource = live?.project?.plan?.resources.find(r=>r.id===resourceId);
+  const scopedResource = live?.project?.plan?.resources.find(r=>r.id===resourceId) ??
+    campusSoftware.find(resource => resource.id === resourceId);
   const prompts = scopedResource ? [resourceId.startsWith('course-') ? '這門課和我的哪一步有關？' : resourceId.startsWith('teacher-') ? '適合向這位老師請教什麼？' : '這項資源怎麼用？','再找相似資源'] : selectedNode ? ['這一步要怎麼開始？','再找相似資源'] : s.quickPrompts;
   const budgetCap = confirmedAnswers.budget || s.budgetCap;
   const budgetChipLabel = `預估 ${activeApproach.estimate} / 上限 ${budgetCap}`;
@@ -555,7 +561,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
         <div className="wb-next">{s.identities[ident].next}</div>
       </>}
       <div className="wb-item-acts">{item.actions.map(action => renderActionButton(action, item, group))}</div>
-      {live && <div className="wb-item-acts"><button className="wb-btn" onClick={()=>{setSelected(null);setResourceId(item.id);setDockOpen(true);setMobileDockOpen(true);}}>詢問 AI</button>{item.id.startsWith('peer-') && <button className="wb-btn" onClick={()=>void live.invite(item.id)}>邀請合作</button>}</div>}
+      {live && <div className="wb-item-acts"><button className="wb-btn" onClick={()=>{setSelected(null);setResourceId(item.id);setDockOpen(true);setMobileDockOpen(true);}}>詢問 AI</button>{item.id.startsWith('peer-') && <button className="wb-btn" onClick={()=>{setSelected(null);setInviteTarget({user_id:item.id.slice(5),name:item.title});setMatchingOpen(true);scrollToTarget('matching');}}>邀請合作</button>}</div>}
       {live?.project && /^teacher-0x[0-9a-f]{32}$/.test(item.id) &&
         <TeacherMail key={live.project.id + item.id} projectId={live.project.id} teacherId={item.id} />}
       {drafts.map(renderDraft)}
@@ -779,6 +785,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
                 <div className="wb-items">{items.map((item, itemIndex) => renderItem(item, group, itemIndex))}</div>
                 <footer className="wb-res-foot">
                   <span>{revealed.has(group.key) || !group.more.length ? '已顯示全部' : `還有 ${group.more.length} 筆`}</span>
+                  {live && group.key==='people' && <button className="wb-btn" onClick={()=>{setMatchingOpen(true);scrollToTarget('matching');}}>找隊友</button>}
+                  {live && group.key === 'equip' && <button type="button" className="wb-btn" onClick={() => setSoftwareOpen(true)}>瀏覽校園軟體</button>}
                   {live && <button className="wb-btn" disabled={live.busy} onClick={()=>sendChat('再找其他「'+group.name+'」資源，略過已列出的項目','similar')}>＋ 讓 AI 再找</button>}{!revealed.has(group.key) && group.more.length > 0 && <button type="button" disabled={searching === group.key} onClick={() => { setSearching(group.key); window.setTimeout(() => { setRevealed(previous => new Set(previous).add(group.key)); setSearching(null); }, 650); }}>{searching === group.key ? 'AI 搜尋中…' : '＋ 讓 AI 再找'}</button>}
                 </footer>
               </div>
@@ -786,6 +794,32 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           })}
         </div>
 
+        {softwareOpen && <Modal title="中央大學校園軟體" eyebrow="設備與工具" onClose={() => setSoftwareOpen(false)}>
+          <p>請用中大帳號登入校方平台，依身分確認授權資格、適用版本與安裝方式。</p>
+          <a href="https://software.ncu.edu.tw/softwareList" target="_blank" rel="noopener noreferrer">校方授權軟體清單</a>
+          {softwareGroups.map(group => <details className="wb-item" key={group}>
+            <summary>{group}</summary>
+            <ul>
+              {campusSoftware.filter(resource => resource.group === group).map(resource => <li key={resource.id}>
+                <h4>{resource.name}</h4>
+                <p>{resource.limit}</p>
+                <div className="wb-item-acts">
+                  <a className="wb-btn" href={resource.url} target="_blank" rel="noopener noreferrer">查看來源</a>
+                  <button type="button" className="wb-btn" onClick={() => {
+                    setSoftwareOpen(false);
+                    setSelected(null);
+                    setResourceId(resource.id);
+                    setDockOpen(true);
+                    setMobileDockOpen(true);
+                  }}>詢問 AI</button>
+                </div>
+              </li>)}
+            </ul>
+          </details>)}
+          <p>校方的 VMware Horizon Client 對應舊版 VDI 服務，該服務已於 2026 年 8 月 31 日停止。 <a href="https://www.cc.ncu.edu.tw/p/406-1033-11257%2Cr19.php?Lang=zh-tw" target="_blank" rel="noopener noreferrer">查看計中公告</a></p>
+        </Modal>}
+
+        {live?.project && matchingOpen && <PartnerPanel target={inviteTarget} clearTarget={()=>setInviteTarget(undefined)} onClose={()=>{setInviteTarget(undefined);setMatchingOpen(false);scrollToTarget('people');}}/>}
         {s.matching && matchingOpen && <MatchingPanel matching={s.matching} flashing={flashKey === 'matching'} onClose={() => { setMatchingOpen(false); scrollToTarget('people'); }} onOpenBoard={() => openBoard(publishedPostId)} />}
       </div>
 
