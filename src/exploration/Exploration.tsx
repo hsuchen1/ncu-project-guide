@@ -13,6 +13,7 @@ import { answer, mustSelection, requirementChoices, setMustAnswers, suggestAnswe
 import { scenarioForDirection } from '../data/scenarios';
 import { useExploration } from '../state/ExplorationContext';
 import { useDemo } from '../state/DemoContext';
+import { useLive } from '../live/model';
 import { useAuth } from '../auth/AuthContext';
 import { useGeneration } from '../components/useGeneration';
 import LockedPanel from '../workbench/LockedPanel';
@@ -169,6 +170,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   const { setScenario, startPlan, plan } = useDemo();
   const { notify, signedIn } = useAuth();
   const [showAllResources, setShowAllResources] = useState(false);
+  const live = useLive();
   const draft = state.draft;
   const generation = useGeneration(signedIn && !hidden);
 
@@ -177,7 +179,8 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
   if (!draft) return <main className="wb-page"><div className="wb-container"><h1>尚未開始探索</h1><button className="wb-btn" onClick={() => onNavigate('project-plan')}>回首頁輸入構想</button></div></main>;
 
   const choices = requirementChoices(draft);
-  const suggestions = suggestAnswersFromInput(draft);
+  const suggestions = live ? draft.suggestions||{} : suggestAnswersFromInput(draft);
+  if(live){for(const field of allFields){const suggestion=suggestions[field];if(suggestion&&!choices[field].includes(suggestion))choices[field]=[suggestion,...choices[field]];}}
   const pendingSuggestions = (Object.entries(suggestions) as [Field, string][]).filter(([key, val]) => {
     if (!val) return false;
     if (key === 'must') return !mustSelection(draft).includes(val);
@@ -223,13 +226,16 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
         confirmed={confirmed?.input === draft.input && confirmed?.answers[key] === draft.answers[key]}
         onChange={value => update(answer(draft, key, value))}
       />;
-  const saveDirection = () => generation.start(['比對專案資源', '編排任務步驟', '準備工作台'], 700, () => {
+  const saveDirection = () => {
+    if (live) { void live.generate(draft).then(saved => { if (saved) { confirm(); onNavigate('workbench'); } }); return; }
+    generation.start(['比對專案資源', '編排任務步驟', '準備工作台'], 700, () => {
     confirm();
     setScenario(scenarioForDirection(draft.direction), draft.title);
     startPlan({ mode: plan.mode, prompt: draft.input, files: plan.files });
     notify('已儲存方向。');
     onNavigate('workbench');
   });
+  };
 
   return (
     <main className="wb-page wb-page--explore">
@@ -308,7 +314,7 @@ export default function Exploration({ hidden, onNavigate }: { hidden: boolean; o
             onNavigate('project-plan');
           }}><RotateCcw aria-hidden="true" />重設本次探索</button>
           <div className="explore-actions">
-            <button className="wb-btn primary explore-continue" disabled={!!generation.status} onClick={saveDirection}>{generation.status && <i className="generation-spinner" aria-hidden="true" />}<span aria-live="polite">{generation.status || '儲存方向'}</span></button>
+            <button className="wb-btn primary explore-continue" disabled={!!generation.status || live?.busy} onClick={saveDirection}>{generation.status && <i className="generation-spinner" aria-hidden="true" />}<span aria-live="polite">{generation.status || (live?.busy ? '產生實作路徑中…' : '儲存方向')}</span></button>
           </div>
         </div>
       </div>

@@ -37,9 +37,9 @@ type AuthValue = {
   signedIn: boolean; account: Account; profile: Profile; accounts: Record<Account, Profile>;
   loginOpen: boolean; notice: string;
   openLogin: () => void; closeLogin: () => void; login: (account: string, password: string) => boolean;
-  logout: () => void; saveProfile: (profile: Profile) => boolean; notify: (message: string) => void;
+  logout: () => void; saveProfile: (profile: Profile) => boolean | Promise<boolean>; notify: (message: string) => void;
 };
-const AuthContext = createContext<AuthValue | null>(null);
+export const AuthContext = createContext<AuthValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState(initialSession);
   const [ownerProfile, setOwnerProfile] = useState<Profile>(initialProfile);

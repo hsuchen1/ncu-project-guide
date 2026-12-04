@@ -27,6 +27,9 @@ import {
   type Action, type ActionIcon, type ApproachId, type DraftId, type FlowNode, type Identity, type Info, type ResGroup, type ResItem, type Status,
 } from '../data/workbench';
 import { useDemo } from '../state/DemoContext';
+import {acceptedFiles, readAttachments} from '../live/attachments';
+import PlanChanges from '../live/PlanChanges';
+import { useLive } from '../live/model';
 import { useExploration } from '../state/ExplorationContext';
 import LockedPanel from './LockedPanel';
 import MatchingPanel from './MatchingPanel';
@@ -92,27 +95,38 @@ function InfoModal({ info, onClose }: { info: Info; onClose: () => void }) {
 export default function Workbench({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
   const { signedIn } = useAuth();
   const { scenario } = useDemo();
+  const live = useLive();
   return (
     <main className="wb-page wb-page--workbench" hidden={hidden} aria-labelledby="wb-title">
       <div className="wb-container">
         {/* Keyed by project so drafts, AI messages and toggles reset when switching projects. */}
-        {!signedIn ? <LockedPanel /> : <WorkbenchBody key={scenario.id} hidden={hidden} onNavigate={onNavigate} />}
+        {!signedIn ? <LockedPanel /> : live && !live.project?.plan
+          ? <button className="wb-btn" onClick={() => onNavigate('project-plan')}>回首頁輸入構想</button>
+          : <WorkbenchBody key={live?.project?.id ?? scenario.id} hidden={hidden} onNavigate={onNavigate} />}
       </div>
     </main>
   );
 }
 
 function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (page: Page) => void }) {
+  const live = useLive();
+  const [resourceId,setResourceId] = useState('');
+  const [fieldKey,setFieldKey]=useState('');
+  const [reading,setReading]=useState(false);
   const { signedIn, notify, profile } = useAuth();
   const {
     scenario: s, projectTitle, todos, addTodo, toggleTodo, removeTodo, hasTodo,
-    publishProject, isPublished, publishedPostId, publishHandoff, publishedHandoff, setHighlightedBoardId,
+    publishProject, isPublished:demoPublished, publishedPostId:demoPostId, publishHandoff, publishedHandoff:demoHandoff, setHighlightedBoardId,
     savedAt, saveProject, approach, setApproach, replyState, setReplyState,
     boardProjects, plan, aiQueue, consumeAi, resourceTarget, clearResourceTarget, invites, reviews, boardApplications,
   } = useDemo();
+  const publicCard=live?.posts.find(p=>p.id===live.project?.id);
+  const isPublished=live?publicCard?.status==='open':demoPublished;
+  const publishedPostId=live?publicCard?.id:demoPostId;
+  const publishedHandoff=live?(publicCard?.status==='closed'?publicCard:null):demoHandoff;
   const { state: exploreState } = useExploration();
   // Only use confirmed exploration answers that belong to this project.
-  const confirmed = exploreState.confirmed && scenarioForDirection(exploreState.confirmed.direction) === s.id ? exploreState.confirmed : null;
+  const confirmed = exploreState.confirmed && (live || scenarioForDirection(exploreState.confirmed.direction) === s.id) ? exploreState.confirmed : null;
   const confirmedAnswers = confirmed?.answers || {};
 
   const [selected, setSelected] = useState<string | null>(null);
@@ -179,6 +193,13 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
 
   useEffect(() => {
     const initial: Msg[] = [];
+    if (live?.project) {
+      setMessages(live.project.history.flatMap(h => [
+        {id:++msgId.current,role:'me' as const,text:h.question},
+        {id:++msgId.current,role:'ai' as const,text:[h.answer,...(h.warnings || [])].join('\n')},
+      ]));
+      return;
+    }
     const add = (role: Msg['role'], text: string, options?: string[], step?: string) => initial.push({ id: ++msgId.current, role, text, options, step });
     if (plan.prompt) add('me', plan.prompt);
     if (plan.files.length) add('me', `已附上文件：${plan.files.join('、')}`);
@@ -225,7 +246,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   }, [mobileDockOpen]);
 
   useEffect(() => { if (aiQueue.length) { aiQueue.forEach(text => push('ai', text)); consumeAi(); setDockOpen(true); setMobileDockOpen(true); } }, [aiQueue]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { msgList.current?.scrollTo({ top: msgList.current.scrollHeight }); }, [messages, chatGeneration.status, dockOpen, mobileDockOpen]);
+  const replyStatus = live?.busy ? '正在整理回答…' : chatGeneration.status;
+  useEffect(() => { msgList.current?.scrollTo({ top: msgList.current.scrollHeight }); }, [messages, replyStatus, dockOpen, mobileDockOpen]);
 
   // Deep-link from header notifications to a resource card, a draft, or the matching panel.
   useEffect(() => {
@@ -262,7 +284,9 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   };
 
   /** 切換實作方案（A／B）並同步更新對應流程節點備註。 */
+  const [proposedApproach,setProposedApproach]=useState<ApproachId|null>(null);
   const selectApproach = (id: ApproachId) => {
+    if(live){const option=s.approaches.find(a=>a.id===id);if(!option||live.busy)return;setDockOpen(true);setMobileDockOpen(true);void live.request('revise','改用方案「'+option.title+'」，依此調整原路徑：'+option.summary).then(answer=>{setProposedApproach(id);push('ai',answer);}).catch(e=>notify(e.message));return;}
     setApproach(id);
     const chosen = s.approaches.find(item => item.id === id)!;
     setNodeNotes(previous => ({ ...previous, [chosen.nodeId]: `${chosen.boardNote} ✎` }));
@@ -287,6 +311,12 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
   /** 處理使用者在 AI 助手的自由提問，依關鍵字規則觸發方案切換、開啟信件草稿或跳轉找隊友。 */
   const sendChat = (preset?: string) => {
     const text = (preset ?? chat).trim(); if (!text || chatGeneration.status) return;
+    if(live){
+      if(live.busy||reading)return;
+      push('me',text);setChat('');
+      void live.request('ask',fieldKey?'【'+fieldKey+'】'+text:text,resourceId || selected || undefined).then(answer=>push('ai',answer)).catch(e=>{setChat(text);notify(e.message);});
+      return;
+    }
     push('me', text);
     if (preset === undefined) setChat('');
     later(() => {
@@ -320,7 +350,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     if (boardId) setHighlightedBoardId(boardId);
     onNavigate('bulletin-board');
   };
-  const publish = () => {
+  const publish = async () => {
+    if(live?.project){try{const card={...s.boardPost,id:live.project.id,status:'open' as const,mine:true,title:projectTitle};if(!window.confirm('公開招募「'+projectTitle+'」？將分享專案名稱、任務標題與資源名稱。'))return;await live.publish(card);notify('專案已刊登');}catch(e){notify(e instanceof Error?e.message:'刊登失敗');}return;}
     const id = publishProject();
     if (id) notify(`已將「${projectTitle}」刊登到布告欄，可點「前往布告欄查看」檢視`);
     else openBoard(publishedPostId);
@@ -454,6 +485,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
         <div className="wb-next">{s.identities[ident].next}</div>
       </>}
       <div className="wb-item-acts">{item.actions.map(action => renderActionButton(action, item, group))}</div>
+      {live && <div className="wb-item-acts"><button className="wb-btn" onClick={()=>{setSelected(null);setResourceId(item.id);setDockOpen(true);setMobileDockOpen(true);}}>詢問 AI</button>{item.id.startsWith('peer-') && <button className="wb-btn" onClick={()=>void live.invite(item.id)}>邀請合作</button>}</div>}
       {drafts.map(renderDraft)}
     </div>;
   };
@@ -500,7 +532,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
             {publishedHandoff
               ? <button type="button" className="wb-btn" onClick={() => openBoard(publishedHandoff.id)}><BookMarked aria-hidden="true" />查看已發交接卡</button>
               : <button type="button" className="wb-btn" onClick={() => setHandoffModalOpen(true)}><BookMarked aria-hidden="true" />結案交接</button>}
-            <button type="button" className="wb-btn primary" onClick={() => { const stamp = saveProject(); notify(`專案進度已儲存（${stamp}）`); }}><Save aria-hidden="true" />儲存專案</button>
+            <button type="button" className="wb-btn primary" onClick={async () => { if(live){try{const stamp=new Date().toLocaleString('zh-TW');await live.patchWorkflow({todos,approach,savedAt:stamp});saveProject();notify('專案進度已儲存至雲端');}catch(e){notify(e instanceof Error?e.message:'儲存失敗');}return;}const stamp = saveProject(); notify(`專案進度已儲存（${stamp}）`); }}><Save aria-hidden="true" />儲存專案</button>
             {savedAt && <span className="wb-saved-at" aria-live="polite">已儲存 {savedAt}</span>}
           </div>
         </div>
@@ -593,8 +625,8 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
             <div className="wb-flow">
               {s.flow.map((step, index) => <Fragment key={index}>
                 {index > 0 && <span className="wb-arrow" aria-hidden="true" />}
-                {Array.isArray(step) ? <div className="wb-stack">{step.map(node => <FlowButton key={node.id} node={node} note={nodeNotes[node.id]} selected={selected === node.id} onSelect={() => setSelected(selected === node.id || !node.res.length ? null : node.id)} />)}</div>
-                  : <FlowButton node={step} note={nodeNotes[step.id]} selected={selected === step.id} onSelect={() => setSelected(selected === step.id || !step.res.length ? null : step.id)} />}
+                {Array.isArray(step) ? <div className="wb-stack">{step.map(node => <FlowButton key={node.id} node={node} note={nodeNotes[node.id]} selected={selected === node.id} onSelect={() => {setResourceId('');setSelected(selected === node.id || (!live && !node.res.length) ? null : node.id);}} />)}</div>
+                  : <FlowButton node={step} note={nodeNotes[step.id]} selected={selected === step.id} onSelect={() => {setResourceId('');setSelected(selected === step.id || (!live && !step.res.length) ? null : step.id);}} />}
               </Fragment>)}
             </div>
           </div>
@@ -634,7 +666,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
                 <div className="wb-items">{items.map((item, itemIndex) => renderItem(item, group, itemIndex))}</div>
                 <footer className="wb-res-foot">
                   <span>{revealed.has(group.key) || !group.more.length ? '已顯示全部' : `還有 ${group.more.length} 筆`}</span>
-                  {!revealed.has(group.key) && group.more.length > 0 && <button type="button" disabled={searching === group.key} onClick={() => { setSearching(group.key); window.setTimeout(() => { setRevealed(previous => new Set(previous).add(group.key)); setSearching(null); }, 650); }}>{searching === group.key ? 'AI 搜尋中…' : '＋ 讓 AI 再找'}</button>}
+                  {live && <button className="wb-btn" disabled={live.busy} onClick={()=>sendChat('再找其他「'+group.name+'」資源，略過已列出的項目')}>＋ 讓 AI 再找</button>}{!revealed.has(group.key) && group.more.length > 0 && <button type="button" disabled={searching === group.key} onClick={() => { setSearching(group.key); window.setTimeout(() => { setRevealed(previous => new Set(previous).add(group.key)); setSearching(null); }, 650); }}>{searching === group.key ? 'AI 搜尋中…' : '＋ 讓 AI 再找'}</button>}
                 </footer>
               </div>
             </section>;
@@ -650,19 +682,22 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           <div className="wb-dock-head"><Sparkles aria-hidden="true" /><h2>詢問 AI</h2><button type="button" className="wb-btn ghost" onClick={closeDock}>收合<ChevronsRight aria-hidden="true" /></button></div>
           <div className="wb-msgs" ref={msgList} aria-live="polite">
             {messages.map(message => <div key={message.id} className={`wb-msg ${message.role}`}>
-              {rich(message.text)}
+              {rich(message.text)}{live && message.role==='ai' && live.project?.history.slice().reverse().find(h=>h.answer===message.text || [h.answer,...(h.warnings||[])].join('\n')===message.text)?.citations?.map(c=><span key={c.id}> {c.url&&/^https?:\/\//.test(c.url)?<a href={c.url} target="_blank" rel="noreferrer">{c.name}</a>:c.name}</span>)}
               {message.options && <div className={`wb-opts${message.used ? ' used' : ''}`}>{message.options.map(option => <button type="button" key={option} disabled={message.used || !!chatGeneration.status} onClick={() => pick(message, option)}>{option}</button>)}</div>}
             </div>)}
-            {chatGeneration.status && <div className="wb-msg ai generation-message"><i className="generation-spinner" aria-hidden="true" />{chatGeneration.status}</div>}
+            {replyStatus && <div className="wb-msg ai generation-message"><i className="generation-spinner" aria-hidden="true" />{replyStatus}</div>}
           </div>
           <div className="wb-quick-prompts" aria-label="快速提問">
-            {s.quickPrompts.map(text => <button type="button" key={text} disabled={!!chatGeneration.status} onClick={() => sendChat(text)}>{text}</button>)}
+            {s.quickPrompts.map(text => <button type="button" key={text} disabled={reading||live?.busy||!!chatGeneration.status} onClick={() => sendChat(text)}>{text}</button>)}
           </div>
-          <div className="wb-dock-in">
-            <button type="button" className="wb-btn" aria-label="附上文件" title="附上文件" disabled={!!chatGeneration.status} onClick={() => chatFile.current?.click()}><Paperclip aria-hidden="true" /></button>
-            <input ref={chatFile} type="file" multiple hidden onChange={event => { const names = Array.from(event.target.files || []).map(file => file.name); event.target.value = ''; if (!names.length) return; push('me', `已附上文件：${names.join('、')}`); later(() => push('ai', `收到 ${names.length} 份文件，我會從裡面擷取規格、日期與費用，更新相關的資源格。`)); }} />
+          <div className={live ? "wb-dock-in wb-live-composer" : "wb-dock-in"}>
+            {live && <div><label>追問欄位<select aria-label="追問欄位" value={fieldKey} onChange={e=>setFieldKey(e.target.value)}><option value="">整張卡或任務</option>{['期限','預算','資格','檔期','申請方式'].map(f=><option key={f}>{f}</option>)}</select></label>{selectedNode && <strong>目前任務：{selectedNode.title}</strong>}{resourceId && <button className="wb-btn" onClick={()=>setResourceId('')}>{live.project?.plan?.resources.find(r=>r.id===resourceId)?.name} ×</button>}
+              <button className="wb-btn" disabled={!chat.trim()||live.busy} onClick={()=>void live.request('revise',chat,resourceId||selected||undefined).then(answer=>{setProposedApproach(null);push('ai',answer);setChat('');}).catch(e=>notify(e.message))}>建議重排</button>
+              {live.project?.proposal && <div><p>待套用變更 · 依據：{live.project.proposal.evidence||'先前的重排要求'}</p><PlanChanges project={live.project}/><button className="wb-btn" disabled={live.busy} onClick={()=>void live.request('apply','').then(()=>{if(proposedApproach)setApproach(proposedApproach);setProposedApproach(null);notify('已套用新路徑');}).catch(e=>notify(e.message))}>確認套用</button></div>}</div>}
+            <button type="button" className="wb-btn" aria-label="附上文件" title="附上文件" disabled={reading||live?.busy||!!chatGeneration.status} onClick={() => chatFile.current?.click()}><Paperclip aria-hidden="true" /></button>
+            <input ref={chatFile} type="file" multiple hidden accept={live?acceptedFiles:undefined} onChange={async event => { if(live){const files=Array.from(event.target.files||[]);event.target.value='';setReading(true);try{const extracted=await readAttachments(files);setChat(old=>[old,extracted].filter(Boolean).join('\n\n'));}catch(e){notify(e instanceof Error?e.message:'附件讀取失敗');}finally{setReading(false);}return;} const names = Array.from(event.target.files || []).map(file => file.name); event.target.value = ''; if (!names.length) return; push('me', `已附上文件：${names.join('、')}`); later(() => push('ai', `收到 ${names.length} 份文件，我會從裡面擷取規格、日期與費用，更新相關的資源格。`)); }} />
             <textarea value={chat} aria-label="輸入給 AI 的訊息" placeholder={`例如：${s.quickPrompts[0]}`} onChange={event => setChat(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && !event.shiftKey) { event.preventDefault(); sendChat(); } }} />
-            <button type="button" className="wb-btn primary" disabled={!!chatGeneration.status} onClick={() => sendChat()}><Send aria-hidden="true" />送出</button>
+            <button type="button" className="wb-btn primary" disabled={reading||live?.busy||!!chatGeneration.status} onClick={() => sendChat()}><Send aria-hidden="true" />送出</button>
           </div>
         </div>
       </aside>
@@ -681,8 +716,9 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
     {handoffModalOpen && (
       <Modal title={`結案並建立交接卡：${projectTitle}`} eyebrow="EXPERIENCE HANDOFF / PUBLISH" onClose={() => setHandoffModalOpen(false)}>
         <p className="demo-note application-notice">記錄這次實作實際用到的資源與踩坑經驗，發布後會公開在校園布告欄「已結案」，讓下一組學弟妹直接受惠。</p>
-        <form className="application-form" onSubmit={event => {
+        <form className="application-form" onSubmit={async event => {
           event.preventDefault();
+          if(live?.project){try{await live.publish({id:live.project.id,status:'closed',mine:true,title:projectTitle,team:profile.name,summary:handoffForm.improve,tags:[{category:'exp',label:'交接卡'}],date:new Date().toISOString().slice(0,10),members:1,outcome:handoffForm.outcome,handoff:{...handoffForm,attachments:[],conditions:'依專案條件確認',checkedAt:new Date().toISOString().slice(0,10)}});setHandoffModalOpen(false);notify('交接卡已刊登');}catch(e){notify(e instanceof Error?e.message:'刊登失敗');}return;}
           const created = publishHandoff({
             team: `${new Date().getFullYear()}・${profile.department || '中央大學'}・${profile.name}`,
             ...handoffForm,
@@ -702,7 +738,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
         </form>
       </Modal>
     )}
-    {contactProject && <ContactModal project={contactProject} onClose={() => setContactProject(null)} onSubmit={() => { setContactProject(null); notify(`已傳訊給「${contactProject.title}」計畫人（對方同意後才顯示聯絡方式）`); }} />}
+    {contactProject && <ContactModal project={contactProject} onClose={() => setContactProject(null)} onSubmit={async message => { if(live){try{await live.contact(contactProject.id,'contact',message);}catch(e){notify(e instanceof Error?e.message:'送出失敗');return;}}setContactProject(null); notify(`已傳訊給「${contactProject.title}」計畫人（對方同意後才顯示聯絡方式）`); }} />}
   </>;
 }
 

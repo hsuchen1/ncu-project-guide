@@ -11,33 +11,8 @@ export const CHECKED = snapshot.fetchedAt;
 export const SEMESTER = snapshot.semester;
 
 export type Source = { id: string; category: string; name: string; url: string; limit: string };
-export const sources: Record<string, Source> = Object.fromEntries(([
-  ['S01', '教師／專長', '中大教師履歷平台 iTeacher', 'https://cis.ncu.edu.tw/iTeacher/', '查詢入口；用系所名冊核對覆蓋'],
-  ['S02', '教師／專長', '資管系師資', 'https://im.mgt.ncu.edu.tw/teacher', '官方清單；保留最新職稱'],
-  ['S03', '教師／專長', '機械系師資總覽', 'https://www.me.ncu.edu.tw/%E9%97%9C%E6%96%BC%E6%A9%9F%E6%A2%B0%E7%B3%BB/%E5%B8%AB%E8%B3%87/%E5%B8%AB%E8%B3%87%E7%B8%BD%E8%A6%BD/', '官方清單'],
-  ['S04', '教師／專長', '電機系師資入口', 'https://www2.ee.ncu.edu.tw/member.html?type=3', '入口；逐筆比對系所身分'],
-  ['S05', '正式課程', '中大課程查詢系統', 'https://cis.ncu.edu.tw/Course/main/query/byKeywords', '學期、開班與加選條件逐筆核對'],
-  ['S06', '正式課程', '資管系開課清單', 'https://cis.ncu.edu.tw/Course/main/query/byUnion?dept=deptI1I4003I0', '課程實例來源；記錄學期'],
-  ['S07', '校方／系所活動', '中大校園活動', 'https://www.ncu.edu.tw/p/403-1000-22-1.php?Lang=zh-tw', '全校入口之一；各單位個別補'],
-  ['S08', '校方／系所活動', '職涯發展中心活動系統', 'https://activity.careercenter.ncu.edu.tw/', '入口；逐筆查名額與報名條件'],
-  ['S09', '社團', '課外組社團總覽', 'https://club.adm.ncu.edu.tw/clubs', '名冊與單次活動分開'],
-  ['S10', '社團活動', '課外活動組公告', 'https://club.adm.ncu.edu.tw/', '公開活動其餘由社團補充'],
-  ['S11', '社團活動', '社團活動與場地申請指引', 'https://club.adm.ncu.edu.tw/news/15442', '申辦指引；活動公告另查'],
-  ['S12', '校內空間', '課外組場地注意事項與管理細則', 'https://club.adm.ncu.edu.tw/place/notice', '日期可用性以管理窗口或預約系統為準'],
-  ['S13', '校內空間', '總務處場館租借', 'https://property.ncu.edu.tw/frontend/rental?param=rentalTab03', '規則按場館與身分分列'],
-  ['S14', '校內空間', '課外組場地借用 FAQ', 'https://club.adm.ncu.edu.tw/qa', '每次依現行公告與場地規章核對'],
-  ['S15', '設備／材料', '課外組場地、報帳注意事項', 'https://club.adm.ncu.edu.tw/files/news/1140909%E8%AA%B2%E5%A4%96%E7%B5%84%E5%A0%B4%E5%9C%B0_%E5%A0%B1%E5%B8%B3%E5%B8%B8%E8%A6%8B%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%85.pdf', 'PDF 所列數量與現場狀態分開'],
-  ['S16', '設備／材料', '機械系表格下載', 'https://www.me.ncu.edu.tw/%E7%B6%B2%E8%B7%AF%E8%B3%87%E6%BA%90/%E8%A1%A8%E6%A0%BC%E4%B8%8B%E8%BC%89/', '只證明公開表單；費用、資格及使用狀態待查'],
-  ['S17', '設備／材料', '圖書館視聽設備借用細則', 'https://lib.ncu.edu.tw/rule/1041015avd.pdf', '規章較早，實施狀態向單位確認'],
-  ['S18', '設備／材料', '研發處校內貴儀入口', 'https://ncu.edu.tw/rd/tw/page/index.php?num=62&root=9', '候選入口；一般學生資格、代測與收費逐台查'],
-  ['S19', '校外採買／加工', '集賢科技公開型錄', 'https://knowing-tech.com/sample-page/', '商家型錄；庫存另查'],
-  ['S20', '校外採買／加工', '大洋國際電子材料（中華黃頁）', 'https://www.iyp.com.tw/034252593', '第三方目錄；門牌、營業、報價與庫存先詢問'],
-  ['S21', '軟體／數位資源', '中大校園授權軟體入口', 'https://software.ncu.edu.tw/', '只有入口時不推定特定軟體可用'],
-  ['S22', '資金／輔導', '研發處組織架構（產學營運中心）', 'https://rd.ncu.edu.tw/p/405-1012-14556%2Cc2540.php?Lang=zh-tw', '具體學生申請或計畫資格另查'],
-  ['S23', '校方／系所活動', 'AI 創新應用主題挑戰賽校方公告', 'https://igpai.ncu.edu.tw/NewsDetail.aspx?ID=6309&ItemType=EventData', '比賽日期另與競賽辦法交叉核對'],
-  ['S24', '校內空間', '體育室場地租借（表單下載）', 'https://pe.ncu.edu.tw/category/32.html', '提供運動場地借用申請單；檔期與身分向體育室確認'],
-  ['S25', '資金／輔導', 'ideaNCU 創意社群暨自主學習微課程', 'https://idea.ncu.edu.tw/announcement/1005', '每學期初收件、審查後核定補助'],
-] as const).map(([id, category, name, url, limit]) => [id, { id, category, name, url, limit }]));
+import campusCatalog from '../../../supabase/functions/_shared/catalog.json';
+export const sources: Record<string, Source> = Object.fromEntries(campusCatalog.map(source => [source.id, source]));
 
 const cite = (id: string) => `${sources[id].name}（${id}，查核 ${CHECKED}）`;
 /** Attach a source-index entry to an info panel. */

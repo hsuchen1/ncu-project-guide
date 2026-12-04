@@ -1,0 +1,65 @@
+.live {
+  max-width: 860px;
+  margin: auto;
+  padding: 32px 20px;
+  color: #202222;
+}
+.live header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.live fieldset {
+  border: 0;
+  padding: 0;
+}
+.live label {
+  display: block;
+  margin: 16px 0;
+}
+.live :is(select, textarea, input:not([type='checkbox'])) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  color: #222;
+  font: inherit;
+}
+.live textarea {
+  min-height: 100px;
+}
+.live button {
+  border: 1px solid #444;
+  border-radius: 8px;
+  background: #242626;
+  color: white;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.live button:disabled {
+  opacity: 0.5;
+}
+.live article,
+.live details,
+.live section {
+  border: 1px solid #ccc;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 10px;
+  background: white;
+}
+.live summary {
+  cursor: pointer;
+}
+.live p {
+  white-space: pre-wrap;
+}
+.live li {
+  margin: 14px 0;
+}
+.live h2 {
+  overflow-wrap: anywhere;
+}

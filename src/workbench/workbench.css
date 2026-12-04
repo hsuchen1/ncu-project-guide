@@ -651,6 +651,31 @@
   align-items: flex-end;
 }
 .wb-dock-in .wb-btn { min-height: 44px; }
+.wb-live-composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.wb-live-composer > div {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  max-height: 20dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.wb-live-composer > div label { display: inline-flex; align-items: center; gap: 6px; }
+.wb-live-composer > div .wb-btn { min-height: 32px; }
+.wb-live-composer > textarea {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 64px;
+}
+.wb-live-composer > button { grid-row: 3; justify-self: start; }
 .wb-dock-in textarea {
   flex: 1;
   min-width: 0;

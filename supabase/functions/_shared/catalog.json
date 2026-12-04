@@ -1,0 +1,177 @@
+[
+  {
+    "id": "S01",
+    "category": "教師／專長",
+    "name": "中大教師履歷平台 iTeacher",
+    "url": "https://cis.ncu.edu.tw/iTeacher/",
+    "limit": "查詢入口；用系所名冊核對覆蓋"
+  },
+  {
+    "id": "S02",
+    "category": "教師／專長",
+    "name": "資管系師資",
+    "url": "https://im.mgt.ncu.edu.tw/teacher",
+    "limit": "官方清單；保留最新職稱"
+  },
+  {
+    "id": "S03",
+    "category": "教師／專長",
+    "name": "機械系師資總覽",
+    "url": "https://www.me.ncu.edu.tw/%E9%97%9C%E6%96%BC%E6%A9%9F%E6%A2%B0%E7%B3%BB/%E5%B8%AB%E8%B3%87/%E5%B8%AB%E8%B3%87%E7%B8%BD%E8%A6%BD/",
+    "limit": "官方清單"
+  },
+  {
+    "id": "S04",
+    "category": "教師／專長",
+    "name": "電機系師資入口",
+    "url": "https://www2.ee.ncu.edu.tw/member.html?type=3",
+    "limit": "入口；逐筆比對系所身分"
+  },
+  {
+    "id": "S05",
+    "category": "正式課程",
+    "name": "中大課程查詢系統",
+    "url": "https://cis.ncu.edu.tw/Course/main/query/byKeywords",
+    "limit": "學期、開班與加選條件逐筆核對"
+  },
+  {
+    "id": "S06",
+    "category": "正式課程",
+    "name": "資管系開課清單",
+    "url": "https://cis.ncu.edu.tw/Course/main/query/byUnion?dept=deptI1I4003I0",
+    "limit": "課程實例來源；記錄學期"
+  },
+  {
+    "id": "S07",
+    "category": "校方／系所活動",
+    "name": "中大校園活動",
+    "url": "https://www.ncu.edu.tw/p/403-1000-22-1.php?Lang=zh-tw",
+    "limit": "全校入口之一；各單位個別補"
+  },
+  {
+    "id": "S08",
+    "category": "校方／系所活動",
+    "name": "職涯發展中心活動系統",
+    "url": "https://activity.careercenter.ncu.edu.tw/",
+    "limit": "入口；逐筆查名額與報名條件"
+  },
+  {
+    "id": "S09",
+    "category": "社團",
+    "name": "課外組社團總覽",
+    "url": "https://club.adm.ncu.edu.tw/clubs",
+    "limit": "名冊與單次活動分開"
+  },
+  {
+    "id": "S10",
+    "category": "社團活動",
+    "name": "課外活動組公告",
+    "url": "https://club.adm.ncu.edu.tw/",
+    "limit": "公開活動其餘由社團補充"
+  },
+  {
+    "id": "S11",
+    "category": "社團活動",
+    "name": "社團活動與場地申請指引",
+    "url": "https://club.adm.ncu.edu.tw/news/15442",
+    "limit": "申辦指引；活動公告另查"
+  },
+  {
+    "id": "S12",
+    "category": "校內空間",
+    "name": "課外組場地注意事項與管理細則",
+    "url": "https://club.adm.ncu.edu.tw/place/notice",
+    "limit": "日期可用性以管理窗口或預約系統為準"
+  },
+  {
+    "id": "S13",
+    "category": "校內空間",
+    "name": "總務處場館租借",
+    "url": "https://property.ncu.edu.tw/frontend/rental?param=rentalTab03",
+    "limit": "規則按場館與身分分列"
+  },
+  {
+    "id": "S14",
+    "category": "校內空間",
+    "name": "課外組場地借用 FAQ",
+    "url": "https://club.adm.ncu.edu.tw/qa",
+    "limit": "每次依現行公告與場地規章核對"
+  },
+  {
+    "id": "S15",
+    "category": "設備／材料",
+    "name": "課外組場地、報帳注意事項",
+    "url": "https://club.adm.ncu.edu.tw/files/news/1140909%E8%AA%B2%E5%A4%96%E7%B5%84%E5%A0%B4%E5%9C%B0_%E5%A0%B1%E5%B8%B3%E5%B8%B8%E8%A6%8B%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%85.pdf",
+    "limit": "PDF 所列數量與現場狀態分開"
+  },
+  {
+    "id": "S16",
+    "category": "設備／材料",
+    "name": "機械系表格下載",
+    "url": "https://www.me.ncu.edu.tw/%E7%B6%B2%E8%B7%AF%E8%B3%87%E6%BA%90/%E8%A1%A8%E6%A0%BC%E4%B8%8B%E8%BC%89/",
+    "limit": "只證明公開表單；費用、資格及使用狀態待查"
+  },
+  {
+    "id": "S17",
+    "category": "設備／材料",
+    "name": "圖書館視聽設備借用細則",
+    "url": "https://lib.ncu.edu.tw/rule/1041015avd.pdf",
+    "limit": "規章較早，實施狀態向單位確認"
+  },
+  {
+    "id": "S18",
+    "category": "設備／材料",
+    "name": "研發處校內貴儀入口",
+    "url": "https://ncu.edu.tw/rd/tw/page/index.php?num=62&root=9",
+    "limit": "候選入口；一般學生資格、代測與收費逐台查"
+  },
+  {
+    "id": "S19",
+    "category": "校外採買／加工",
+    "name": "集賢科技公開型錄",
+    "url": "https://knowing-tech.com/sample-page/",
+    "limit": "商家型錄；庫存另查"
+  },
+  {
+    "id": "S20",
+    "category": "校外採買／加工",
+    "name": "大洋國際電子材料（中華黃頁）",
+    "url": "https://www.iyp.com.tw/034252593",
+    "limit": "第三方目錄；門牌、營業、報價與庫存先詢問"
+  },
+  {
+    "id": "S21",
+    "category": "軟體／數位資源",
+    "name": "中大校園授權軟體入口",
+    "url": "https://software.ncu.edu.tw/",
+    "limit": "只有入口時不推定特定軟體可用"
+  },
+  {
+    "id": "S22",
+    "category": "資金／輔導",
+    "name": "研發處組織架構（產學營運中心）",
+    "url": "https://rd.ncu.edu.tw/p/405-1012-14556%2Cc2540.php?Lang=zh-tw",
+    "limit": "具體學生申請或計畫資格另查"
+  },
+  {
+    "id": "S23",
+    "category": "校方／系所活動",
+    "name": "AI 創新應用主題挑戰賽校方公告",
+    "url": "https://igpai.ncu.edu.tw/NewsDetail.aspx?ID=6309&ItemType=EventData",
+    "limit": "比賽日期另與競賽辦法交叉核對"
+  },
+  {
+    "id": "S24",
+    "category": "校內空間",
+    "name": "體育室場地租借（表單下載）",
+    "url": "https://pe.ncu.edu.tw/category/32.html",
+    "limit": "提供運動場地借用申請單；檔期與身分向體育室確認"
+  },
+  {
+    "id": "S25",
+    "category": "資金／輔導",
+    "name": "ideaNCU 創意社群暨自主學習微課程",
+    "url": "https://idea.ncu.edu.tw/announcement/1005",
+    "limit": "每學期初收件、審查後核定補助"
+  }
+]

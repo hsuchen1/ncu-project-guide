@@ -55,13 +55,13 @@ export default function ProfilePage({ hidden, onDirtyChange }: { hidden: boolean
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
-  const save = () => {
+  const save = async () => {
     if (!draft) return;
     const next = { ...draft, name: draft.name.trim(), department: draft.department.trim(), email: draft.email.trim() };
     const validation = validateProfile(next);
     setErrors(validation);
     if (Object.keys(validation).length) { requestAnimationFrame(() => document.querySelector<HTMLElement>('.profile-editor [aria-invalid="true"]')?.focus()); return; }
-    if (saveProfile(next)) { setDraft(null); setErrors({}); }
+    if (await saveProfile(next)) { setDraft(null); setErrors({}); }
     else setErrors({ storage: '無法儲存此份資料，請檢查欄位格式與日期。' });
   };
   return <main className="profile-page" hidden={hidden} aria-labelledby="profile-title"><div className="profile-container"><div className="profile-page-head"><div><p className="profile-eyebrow">// NCU / PERSONAL PROFILE</p><h1 id="profile-title">個人檔案</h1><p>讓 AI 了解你的能力、資源與合作偏好，找到更適合你的實作路徑。</p></div>{signedIn && !draft && <button className="member-button primary" type="button" onClick={() => { setDraft(structuredClone(profile)); setErrors({}); }}><Pencil size={16} aria-hidden="true" />編輯資料</button>}</div>

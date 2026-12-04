@@ -19,5 +19,9 @@ export default function LoginModal() {
       {error && <p className="member-error" role="alert">{error}</p>}
       <button className="member-button primary login-submit" type="submit">登入</button>
     </form>
+    <button type="button" className="member-button" onClick={async () => {
+      try { await (await import('../live/client')).loginWithGoogle(); }
+      catch { setError('目前無法連線到 Google 登入服務，請稍後再試。'); }
+    }}>使用 Google 登入</button>
   </Modal>;
 }

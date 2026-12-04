@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 方向探索狀態管理（Exploration Context）
  * 區分「編輯中草稿（draft）」與「已確認快照（confirmed）」，
  * 確保使用者僅在明確點擊「儲存方向」後，才會更新工作台依據的需求條件。
@@ -27,9 +27,9 @@ function valid(value: unknown): value is Requirement {
     && Array.isArray(r.explicit) && r.explicit.every(x => typeof x === 'string')
     && Array.isArray(r.resources) && r.resources.every(x => x && typeof x.label === 'string' && typeof x.active === 'boolean' && ['使用者已確認', '個人檔案帶入'].includes(x.source));
 }
-function read(): State {
+function read(key: string): State {
   try {
-    const stored = JSON.parse(sessionStorage.getItem(EXPLORATION_KEY) || 'null');
+    const stored = JSON.parse(sessionStorage.getItem(key) || 'null');
     if (valid(stored?.draft)) return {
       draft: normalize(stored.draft), confirmed: valid(stored.confirmed) ? normalize(stored.confirmed) : null,
       revision: Number.isSafeInteger(stored.revision) ? stored.revision : 0,
@@ -39,16 +39,16 @@ function read(): State {
 }
 type Value = { state: State; update: (draft: Requirement) => void; confirm: () => void; reset: () => void };
 const Context = createContext<Value | null>(null);
-export function ExplorationProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State>(read);
+export function ExplorationProvider({ children, storageKey = EXPLORATION_KEY, initialDraft, hasPlan }: { children: ReactNode; storageKey?: string; initialDraft?:Requirement; hasPlan?:boolean }) {
+  const [state, setState] = useState<State>(() => {const stored=read(storageKey);return stored.draft || !initialDraft ? stored : {draft:initialDraft,confirmed:hasPlan?initialDraft:null,revision:0};});
   const save = (next: State) => {
     setState(next);
-    try { sessionStorage.setItem(EXPLORATION_KEY, JSON.stringify(next)); }
+    try { sessionStorage.setItem(storageKey, JSON.stringify(next)); }
     catch { /* In-memory flow remains usable without browser storage. */ }
   };
   const reset = () => {
     setState(emptyState());
-    try { sessionStorage.removeItem(EXPLORATION_KEY); } catch { /* No other key is touched. */ }
+    try { sessionStorage.removeItem(storageKey); } catch { /* No other key is touched. */ }
   };
   return <Context.Provider value={{
     state, update: draft => save({ ...state, draft }),
