@@ -1,3 +1,8 @@
+/**
+ * 雲端模式教師聯繫元件（iTeacher 公開信箱查詢＋AI 詢問信草稿）
+ * 透過 `workspace` Edge Function 即時查詢教師公開信箱並生成一般／正式／精簡三種語氣草稿，
+ * 自動填入目前登入者的系所與姓名署名，草稿即時暫存於 localStorage 並支援一鍵開啟 Gmail。
+ */
 import { useEffect, useRef, useState } from 'react';
 import { Copy, ExternalLink, Mail } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';

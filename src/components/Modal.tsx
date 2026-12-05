@@ -1,3 +1,7 @@
+/**
+ * 全站共用無障礙彈窗元件（基於原生 `<dialog>`）
+ * 開啟時鎖定背景捲動並將焦點移至標題；關閉或按下 Esc／點擊遮罩時自動還原捲動與原先焦點。
+ */
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 

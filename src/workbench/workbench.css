@@ -818,6 +818,15 @@
 .mt-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--people-soft); color: #834a40; font-weight: 800; font-size: 17px; }
 .mt-avatar.is-applicant { background: var(--learn-soft); color: #3f6088; }
 .mt-body { min-width: 0; display: grid; gap: 6px; }
+.mt-live-people { min-width: 0; container: live-matching / inline-size; }
+.mt-live-people .mt-body { overflow-wrap: anywhere; }
+.mt-skill-time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4em; margin: 0; font-size: 14px; }
+.mt-skill-time > :last-child { white-space: nowrap; }
+.mt-live-people .mt-message { white-space: pre-line; }
+@container live-matching (max-width: 29rem) {
+  .mt-live-people .mt-person { grid-template-columns: 40px minmax(0, 1fr); }
+  .mt-live-people .mt-acts { grid-column: 2; justify-self: start; flex-direction: row; flex-wrap: wrap; }
+}
 .mt-name { margin: 0; font-size: 13px; color: var(--muted); }
 .mt-name strong { margin-right: 8px; font-size: 15.5px; color: var(--ink); }
 .mt-skill { font-size: 12px; padding: 1px 8px; border: 1px solid #d6ccbf; border-radius: 3px; background: #fff; }

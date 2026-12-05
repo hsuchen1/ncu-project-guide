@@ -1,4 +1,11 @@
+/**
+ * 瀏覽器端附件文字擷取工具
+ * 支援直接於前端解析 TXT／MD／CSV、PDF（pdfjs-dist，停用 eval）與 DOCX（fflate 解壓 word/document.xml），
+ * 並限制單檔上限 12 MB、彙整總文字上限 24,000 字，避免超出模型上下文額度。
+ */
 export const acceptedFiles = '.txt,.md,.csv,.pdf,.docx';
+
+/** 讀取使用者附加的參考檔案並整理成帶檔名標記的純文字段落。 */
 export async function readAttachments(files: File[]) {
   const parts: string[] = [];
   for (const file of files) {

@@ -1,3 +1,9 @@
+/**
+ * 雲端真實 AI 模式外殼元件（LiveWorkspace）
+ * 管理 Google OAuth Session、與 Supabase 資料表（專案、布告欄、招募申請、組隊邀請、個人檔案）
+ * 及 `workspace` Edge Function（含 SSE 串流進度解析與樂觀鎖版本同步）的完整互動，
+ * 並以相同的 `AuthContext`／`DemoProvider`／`ExplorationProvider` 介面包覆全站 `App`。
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import App from '../App';
@@ -98,9 +104,11 @@ function Workspace({ session }: { session: Session }) {
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const deleted = useRef(new Set<string>());
+  const postsVersion = useRef(0);
   const [stage,setStage] = useState('');
   const [collaborations,setCollaborations] = useState<Collaboration[]>([]);
   const [invites, setInvites] = useState<Invitation[]>([]);
+  /** 從 Supabase 載入目前使用者的雲端專案清單，並以 revision 避免舊資料覆蓋本機較新狀態。 */
   async function load() {
     const { data, error } = await cloud
       .from('projects')
@@ -124,10 +132,11 @@ function Workspace({ session }: { session: Session }) {
       .maybeSingle();
     const stored = parseProfile(record.data?.profile);
     if (stored) setProfile(stored);
+    const version = ++postsVersion.current;
     const published = await cloud
       .from('campus_posts')
-      .select('project_id,owner_id,card');
-    if (published.data)
+      .select('project_id,owner_id,card').eq('published',true);
+    if (published.data && version === postsVersion.current)
       setPosts(
         published.data.filter(p => !deleted.current.has(p.project_id)).map((p) => ({
           ...p.card,
@@ -194,6 +203,7 @@ function Workspace({ session }: { session: Session }) {
       if (error.context?.status === 409) await load();
       throw Error(body?.error || '連線失敗，請重試');
     }
+    // 支援 Server-Sent Events（SSE）串流：逐段更新前端階段提示（stage），遇到 409 版本衝突時重新載入
     let result = data;
     if (data instanceof Response && data.body) {
       const reader = data.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -292,10 +302,18 @@ function Workspace({ session }: { session: Session }) {
         .from('campus_posts')
         .upsert({
           project_id: project.id,
+          published: true,
           card: { ...card, id: project.id, mine: false },
         });
       if (error) throw Error('刊登失敗，請重試');
       await load();
+    },
+    async unpublish(projectId) {
+      const {error,data} = await cloud.from('campus_posts').update({published:false})
+        .eq('project_id',projectId).eq('owner_id',user.id).select('project_id').maybeSingle();
+      if(error || !data) throw Error('無法撤下刊登，請確認這是你發布的專案後再試一次。');
+      postsVersion.current++;
+      setPosts(rows=>rows.filter(row=>row.id!==projectId));
     },
     async contact(project_id, kind, message) {
       const { error } = await cloud

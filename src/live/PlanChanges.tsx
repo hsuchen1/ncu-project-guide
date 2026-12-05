@@ -1,3 +1,8 @@
+/**
+ * AI 計畫修訂差異檢視元件（Proposal Diff）
+ * 比對目前版本（`project.plan`）與待套用修訂提案（`project.proposal`）的步驟增刪、
+ * 順序異動、前置依賴與資源綁定變化，並顯示本次重排的依據說明。
+ */
 import type { Project } from './model';
 
 export default function PlanChanges({ project }: { project: Project }) {

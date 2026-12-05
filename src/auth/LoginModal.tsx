@@ -1,3 +1,7 @@
+/**
+ * 會員登入對話框
+ * 提供本機示範帳號密碼登入（搭配密碼顯示切換），以及「使用 Google 登入」銜接雲端 AI 工作台。
+ */
 import { useState } from 'react';
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import Modal from '../components/Modal';

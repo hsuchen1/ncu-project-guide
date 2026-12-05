@@ -1,3 +1,7 @@
+/**
+ * 校園布告欄專案卡片與共用操作按鈕（ResourceTags／ApplicationButton／TodoButton）
+ * 依專案狀態（進行中招募／已結案交接卡）與擁有者身分切換卡片色票與對應行動按鈕。
+ */
 import { ArrowRight, Check, Mail, Plus } from 'lucide-react';
 import { resourceCategories, type BulletinProject, type OpenProject, type ResourceTag } from '../data/bulletinProjects';
 
@@ -14,9 +18,10 @@ export function TodoButton({ saved, onSave, fullLabel = false }: { saved: boolea
   return <button className="board-button" type="button" disabled={saved} onClick={onSave}>{saved ? <><Check aria-hidden="true" />已加入待辦</> : <><Plus aria-hidden="true" />{fullLabel ? '加入我的待辦' : '加入待辦'}</>}</button>;
 }
 
-export default function ProjectCard({ project, pending, saved, highlighted = false, onDetail, onApply, onSave, onContact, onOpenWorkbench }: {
+export default function ProjectCard({ project, pending, saved, highlighted = false, onDetail, onApply, onSave, onContact, onOpenWorkbench, onUnpublish, withdrawing }: {
   project: BulletinProject; pending: boolean; saved: boolean; highlighted?: boolean;
   onDetail: () => void; onApply: () => void; onSave: () => void; onContact: () => void; onOpenWorkbench?: () => void;
+  onUnpublish?: () => void; withdrawing?: boolean;
 }) {
   const open = project.status === 'open';
   const lead = project.tags[0]?.category || 'exp';
@@ -38,6 +43,7 @@ export default function ProjectCard({ project, pending, saved, highlighted = fal
           {open
             ? <><ApplicationButton project={project} pending={pending} onApply={onApply} />{onOpenWorkbench && <button className="board-button dark" type="button" onClick={onOpenWorkbench}>開啟工作台<ArrowRight aria-hidden="true" /></button>}<button className="board-button" type="button" onClick={onDetail}>查看計畫{project.mine && !onOpenWorkbench && <ArrowRight aria-hidden="true" />}</button></>
             : <><button className="board-button dark" type="button" onClick={onDetail}>查看交接卡<ArrowRight aria-hidden="true" /></button><TodoButton saved={saved} onSave={onSave} />{!project.mine && <button className="board-button ghost" type="button" onClick={onContact}><Mail aria-hidden="true" />聯絡計畫人</button>}</>}
+          {onUnpublish && <button type="button" className="board-button ghost" onClick={onUnpublish} disabled={withdrawing}>{withdrawing?'撤下中…':'撤下刊登'}</button>}
         </div>
       </div>
     </article>

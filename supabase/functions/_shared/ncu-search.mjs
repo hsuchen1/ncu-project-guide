@@ -1,3 +1,7 @@
+/**
+ * 中央大學公開校務系統即時查詢工具（Edge Function 共用模組）
+ * 封裝 iTeacher 教師履歷平台與中大課程查詢系統的請求節流、Cookie Session 管理與 HTML 解析。
+ */
 const GAP_MS = 1100;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const decode = s => String(s || '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
@@ -5,6 +9,7 @@ const decode = s => String(s || '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&
 const text = s => decode(String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/[ \t\r]+/g, ' ').replace(/\n\s*/g, '\n').trim();
 const clean = v => String(v || '').replace(/\s+/g, ' ').trim();
 
+/** 建立具備 Cookie 保存與請求間隔節流（避免高頻存取校方伺服器）的 HTTP Session。 */
 function session() {
   const jar = new Map();
   let last = 0;
@@ -22,6 +27,7 @@ function session() {
   return { request, text: async (url, opts) => (await request(url, opts)).text() };
 }
 
+/** 依台灣時間（UTC+8）推算目前對應的中大民國學年與上／下學期代碼（如 `115-1`）。 */
 function semester(now = new Date()) {
   const t = new Date(now.getTime() + 8 * 3600e3);
   const y = t.getUTCFullYear(), m = t.getUTCMonth() + 1;
@@ -35,6 +41,7 @@ const COURSE_BASE = 'https://cis.ncu.edu.tw/Course/main';
 const PERIOD = { 1: 8, 2: 9, 3: 10, 4: 11, Z: 12, 5: 13, 6: 14, 7: 15, 8: 16, 9: 17, A: 18, B: 19, C: 20, D: 21 };
 const DAY = { Mon: '一', Tue: '二', Wed: '三', Thu: '四', Fri: '五', Sat: '六', Sun: '日' };
 const hh = h => String(h).padStart(2, '0');
+/** 解析課程查詢結果的上課節次與教室對照（將節次代碼轉為 `HH:00`–`HH:50`）。 */
 function parseTimes(raw) {
   const rooms = {}, times = [];
   for (const line of raw.split('\n').map(s => s.trim()).filter(Boolean)) {
@@ -71,6 +78,7 @@ function parseRows(html) {
 }
 export { session, semester, decode, ITEACHER, COURSE_BASE };
 
+/** 讀取指定教師的 iTeacher 個人簡歷頁並擷取其公開 `email-link` 聯絡信箱。 */
 export async function teacherEmail(s, id) {
   if (!/^0x[0-9a-f]{32}$/.test(id)) throw Error('教師識別碼無效');
   const html = await s.text(`${ITEACHER}/home/${id}`);
@@ -86,6 +94,7 @@ export async function teacherEmail(s, id) {
   return '';
 }
 
+/** 取得 iTeacher CSRF `_token` 後回傳教師關鍵字查詢函式（每次最多回傳 8 筆）。 */
 export async function teacherSearch(s) {
   const home = await s.text(`${ITEACHER}/`);
   const token = (/"_token"\s*:\s*"([^"]+)"/.exec(home) || [])[1];
@@ -106,6 +115,7 @@ export async function teacherSearch(s) {
   };
 }
 
+/** 初始化中大課程系統語系並回傳指定學期的課程關鍵字查詢函式（每次最多解析 12 筆）。 */
 export async function courseSearch(s, sem = semester()) {
   await s.text(`${COURSE_BASE}/query/byKeywords`);
   await s.text(`${COURSE_BASE}/lang`);

@@ -1,3 +1,13 @@
+/**
+ * Supabase Edge Function：`workspace`
+ * 作為前端與 OpenAI 模型、中大即時校務查詢（iTeacher／課程系統／校內網頁摘錄）
+ * 及 Supabase 資料庫之間的核心閘道，負責：
+ * 1. Google OAuth 身分驗證與每分鐘呼叫頻率限制（`reserve_ai_call` RPC）
+ * 2. 需求整理（requirements）、資源選題（ideas）、候選諮詢（candidate）
+ * 3. 專案規劃（plan）、修訂提案（revise）、套用變更（apply）與追問（ask）
+ * 4. 教師公開信箱查詢（teacher-contact）與個人化詢問信草稿生成（teacher-mail）
+ * 5. 支援 JSON 與 Server-Sent Events（SSE）即時進度串流回應
+ */
 import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
 import {
   session,
@@ -12,6 +22,7 @@ import campusSoftware from '../_shared/software.json' with { type: 'json' };
 
 const catalog = [...campusCatalog, ...campusSoftware];
 
+/** 15 分鐘記憶體快取（上限 200 筆）；校方系統暫時異常時回退使用舊快取並附上警告。 */
 const cache = new Map<string, { at: number; value: unknown }>();
 async function cached(
   key: string,
@@ -43,6 +54,7 @@ const headers = {
 };
 const reply = (value: unknown, status = 200) =>
   Response.json(value, { headers, status });
+/** 呼叫 OpenAI Chat Completions（強制 JSON 輸出），並在系統提示附加防提示注入邊界聲明。 */
 async function model(instruction: string, input: unknown) {
   const key = Deno.env.get('OPENAI_API_KEY');
   if (!key) throw Error('請先在後端設定 OPENAI_API_KEY。');
@@ -66,6 +78,7 @@ async function model(instruction: string, input: unknown) {
     throw Error('模型暫時無法回應，請確認 API 額度或稍後重試。');
   return JSON.parse((await response.json()).choices[0].message.content);
 }
+/** 依 action 分派各類 AI 請求，並以樂觀鎖（revision）確保多視窗更新不互相覆蓋。 */
 async function handle(req: Request, progress: (stage: string) => void) {
   if (req.method === 'OPTIONS') return new Response(null, { headers });
   if (req.method !== 'POST') return reply({ error: '只支援 POST' }, 405);
@@ -257,6 +270,8 @@ async function handle(req: Request, progress: (stage: string) => void) {
             '分析專案或追問要搜尋的資料，輸出 JSON。teacher 與 course 各為一個繁中專長或課名關鍵字，不需要查則空字串。campus 為從附上的目錄挑選最多四個相關 id。year 與 term 為指定民國學年及學期，未指定省略。minHours 為明確的每週最低時數；startDate、endDate 為明確的合作起迄 ISO 日期，未知省略。handoff 為搜尋前組作品、經驗或剩料的關鍵字，未要求則空字串。skills 為找隊友的最多三個技能關鍵字。similar 表示尋找其他資源，避免重列。teacherAlt、courseAlt 各提供一個不同的相近查詢詞供零筆時使用。點選資源時沿用其資料。',
             {
               ...context,
+              matchingTask: action === 'plan' || action === 'revise'
+                ? '依本次完整專案列出能分工的 1 至 3 個具體技能供首次媒合；minHours 和合作日期僅取明示條件。' : undefined,
               previousResources: p.plan?.resources?.map((r) => r.name),
               catalog: catalog.map(({ id, name, category, limit }) => ({
                 id,
@@ -350,13 +365,15 @@ async function handle(req: Request, progress: (stage: string) => void) {
       );
       if(typeof search.handoff==='string' && search.handoff.trim()){
         const term=search.handoff.trim().replace(/[%_]/g,'').slice(0,60);
-        const {data:posts,error}=await db.from('campus_posts').select('project_id,card').eq('card->>status','closed').ilike('card->>title','%'+term+'%').limit(6);
+        const {data:posts,error}=await db.from('campus_posts').select('project_id,card').eq('published',true).eq('card->>status','closed').ilike('card->>title','%'+term+'%').limit(6);
         if(error)warnings.push('交接卡搜尋暫時無法取得');
         else for(const post of posts)resources.push({id:'handoff-'+post.project_id,name:post.card.title,category:'前組經驗',detail:[post.card.outcome,post.card.handoff?.improve,post.card.handoff?.remaining].filter(Boolean).join('；')});
       }
-      if (Array.isArray(search.skills) && search.skills.length) {
-        for (const skill of search.skills.slice(0, 3)) {
-          if (typeof skill !== 'string' || !skill.trim()) continue;
+      const skills: string[] = Array.isArray(search.skills) ? [...new Set<string>(
+        search.skills.filter((s: unknown) => typeof s === 'string').map((s: string) => s.trim().slice(0,50)).filter(Boolean)
+      )].slice(0,3) : [];
+      if (skills.length) {
+        for (const skill of skills) {
           const { data, error } = await db
             .from('partner_profiles')
             .select('user_id,name,skills,hours,period')
@@ -373,7 +390,10 @@ async function handle(req: Request, progress: (stage: string) => void) {
                 : 0,
             )
             .limit(25);
-          if (error) throw Error('夥伴名單讀取失敗');
+          if (error) {
+            warnings.push('暫時無法查詢合作人選，可在找隊友面板重試。');
+            break;
+          }
           resources.push(
             ...data
               .filter((x) => {
@@ -387,11 +407,13 @@ async function handle(req: Request, progress: (stage: string) => void) {
               .map((x) => ({
                 id: 'peer-' + x.user_id,
                 name: x.name,
+                matchedKeyword: skill,
                 detail: x.skills + '；每週 ' + x.hours + ' 小時；' + x.period,
               })),
           );
         }
       }
+      // 安全擷取中大網域（*.ncu.edu.tw）HTML 公開頁面文字摘要，供模型查證規定與條件
       await Promise.all(
         resources.map(async (r) => {
           const entry = catalog.find((c) => c.id === r.id);
@@ -524,6 +546,8 @@ async function handle(req: Request, progress: (stage: string) => void) {
           : [];
         if(approaches.length!==2)throw Error('方案比較資料不足，請重試');
         const plan = {
+          matching: { skills, minHours: Number.isInteger(search.minHours) ? Math.max(0,search.minHours) : 0,
+            startDate: search.startDate, endDate: search.endDate },
           steps,
           resources: persisted,
           approaches,
@@ -563,6 +587,7 @@ async function handle(req: Request, progress: (stage: string) => void) {
   }
 }
 
+// Edge Function 入口：若用戶端要求 `text/event-stream` 則以 SSE 串流階段進度與最終結果
 Deno.serve(req => {
   if (req.method !== 'POST' || req.headers.get('accept') !== 'text/event-stream')
     return handle(req, () => {});

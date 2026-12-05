@@ -1,3 +1,6 @@
+/**
+ * 未登入存取權限提示卡片（用於選題比較、方向探索與專案工作台頁面）
+ */
 import { LockKeyhole } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 
