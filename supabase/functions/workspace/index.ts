@@ -270,6 +270,8 @@ async function handle(req: Request, progress: (stage: string) => void) {
             '分析專案或追問要搜尋的資料，輸出 JSON。teacher 與 course 各為一個繁中專長或課名關鍵字，不需要查則空字串。campus 為從附上的目錄挑選最多四個相關 id。year 與 term 為指定民國學年及學期，未指定省略。minHours 為明確的每週最低時數；startDate、endDate 為明確的合作起迄 ISO 日期，未知省略。handoff 為搜尋前組作品、經驗或剩料的關鍵字，未要求則空字串。skills 為找隊友的最多三個技能關鍵字。similar 表示尋找其他資源，避免重列。teacherAlt、courseAlt 各提供一個不同的相近查詢詞供零筆時使用。點選資源時沿用其資料。',
             {
               ...context,
+              matchingTask: action === 'plan' || action === 'revise'
+                ? '依本次完整專案列出能分工的 1 至 3 個具體技能供首次媒合；minHours 和合作日期僅取明示條件。' : undefined,
               previousResources: p.plan?.resources?.map((r) => r.name),
               catalog: catalog.map(({ id, name, category, limit }) => ({
                 id,
@@ -363,13 +365,15 @@ async function handle(req: Request, progress: (stage: string) => void) {
       );
       if(typeof search.handoff==='string' && search.handoff.trim()){
         const term=search.handoff.trim().replace(/[%_]/g,'').slice(0,60);
-        const {data:posts,error}=await db.from('campus_posts').select('project_id,card').eq('card->>status','closed').ilike('card->>title','%'+term+'%').limit(6);
+        const {data:posts,error}=await db.from('campus_posts').select('project_id,card').eq('published',true).eq('card->>status','closed').ilike('card->>title','%'+term+'%').limit(6);
         if(error)warnings.push('交接卡搜尋暫時無法取得');
         else for(const post of posts)resources.push({id:'handoff-'+post.project_id,name:post.card.title,category:'前組經驗',detail:[post.card.outcome,post.card.handoff?.improve,post.card.handoff?.remaining].filter(Boolean).join('；')});
       }
-      if (Array.isArray(search.skills) && search.skills.length) {
-        for (const skill of search.skills.slice(0, 3)) {
-          if (typeof skill !== 'string' || !skill.trim()) continue;
+      const skills: string[] = Array.isArray(search.skills) ? [...new Set<string>(
+        search.skills.filter((s: unknown) => typeof s === 'string').map((s: string) => s.trim().slice(0,50)).filter(Boolean)
+      )].slice(0,3) : [];
+      if (skills.length) {
+        for (const skill of skills) {
           const { data, error } = await db
             .from('partner_profiles')
             .select('user_id,name,skills,hours,period')
@@ -386,7 +390,10 @@ async function handle(req: Request, progress: (stage: string) => void) {
                 : 0,
             )
             .limit(25);
-          if (error) throw Error('夥伴名單讀取失敗');
+          if (error) {
+            warnings.push('暫時無法查詢合作人選，可在找隊友面板重試。');
+            break;
+          }
           resources.push(
             ...data
               .filter((x) => {
@@ -400,6 +407,7 @@ async function handle(req: Request, progress: (stage: string) => void) {
               .map((x) => ({
                 id: 'peer-' + x.user_id,
                 name: x.name,
+                matchedKeyword: skill,
                 detail: x.skills + '；每週 ' + x.hours + ' 小時；' + x.period,
               })),
           );
@@ -538,6 +546,8 @@ async function handle(req: Request, progress: (stage: string) => void) {
           : [];
         if(approaches.length!==2)throw Error('方案比較資料不足，請重試');
         const plan = {
+          matching: { skills, minHours: Number.isInteger(search.minHours) ? Math.max(0,search.minHours) : 0,
+            startDate: search.startDate, endDate: search.endDate },
           steps,
           resources: persisted,
           approaches,

@@ -72,7 +72,9 @@ try {
   }));
   const invitedPeer = crypto.randomUUID();
   const inbox = [{id:crypto.randomUUID(),project_id:crypto.randomUUID(),sender:invitedPeer,recipient:userId,status:'pending',message:'邀請你測試通知'}];
-  let finishRevision, failAsk = true;
+  const financePeer = crypto.randomUUID();
+  const application = {id:crypto.randomUUID(),sender:financePeer,kind:'apply',status:'pending',message:'我能協助整理支出明細。'};
+  let finishRevision, listing, failAsk = true;
   const course = {
     id: 'course-115-1-100', name: '程式設計', detail: JSON.stringify({
       semester: '115-1', teachers: ['教師甲', '教師乙'],
@@ -85,8 +87,30 @@ try {
       url = new URL(req.url());
     let data = [];
     if (url.pathname.includes('/auth/')) data = user;
+    if (url.pathname.endsWith('/campus_posts')) {
+      if(req.method()==='POST'){
+        listing={...req.postDataJSON(),owner_id:userId};
+        assert.equal(listing.published,true);
+      } else if(req.method()==='PATCH'){
+        assert.equal(url.searchParams.get('owner_id'),'eq.'+userId);
+        assert.equal(url.searchParams.get('project_id'),'eq.'+project.id);
+        assert.deepEqual(req.postDataJSON(),{published:false});
+        listing.published=false;
+        data={project_id:project.id};
+      } else {
+        assert.equal(url.searchParams.get('published'),'eq.true');
+        data=listing?.published ? [listing] : [];
+      }
+    }
     if (url.pathname.endsWith('/my_collaborations') && inbox[0].status==='accepted') data=[{project_id:inbox[0].project_id,owner_id:invitedPeer,partner_id:userId,title:'測試共用專案',steps:['設計原型'],name:'測試邀請人',email:'team@example.test',contact:''}];
-    if (url.pathname.endsWith('/partner_profiles')) data=[{user_id:invitedPeer,name:'測試同學',skills:'Arduino',hours:4,period:''}];
+    if (url.pathname.endsWith('/partner_profiles')) data=[
+      {user_id:invitedPeer,name:'測試同學',skills:'Arduino',hours:4,period:''},
+      {user_id:financePeer,name:'助〇〇',skills:'財務分析',hours:1,period:''}
+    ].filter(p=>p.skills.includes((url.searchParams.get('skills') || '').replace(/^ilike\.%|%$/g,'')) && p.hours>=Number((url.searchParams.get('hours') || '').replace('gte.','')));
+    if (url.pathname.endsWith('/campus_requests') && project && inbox.length>1) {
+      if(req.method()==='PATCH'){application.status=req.postDataJSON().status;data={id:application.id};}
+      else data=[{...application,project_id:project.id}];
+    }
     if (url.pathname.endsWith('/invitations')) {
       if(req.method()==='PATCH'){inbox[0].status=req.postDataJSON().status;data={id:inbox[0].id};}
       else if(req.method()==='POST'){inbox.push({...req.postDataJSON(),id:crypto.randomUUID(),sender:userId,status:'pending'});data=null;}
@@ -160,7 +184,7 @@ try {
             ...(payload.draft ? { draft: payload.draft } : {}),
           },
           brief: payload.brief || project.brief,
-          plan: { steps: [{ ...nodes[0], resourceIds: [teachers[0].id] }, nodes[1]], resources: [...teachers, course] },
+          plan: { matching:{skills:['Arduino'],minHours:2}, steps: [{ ...nodes[0], resourceIds: [teachers[0].id] }, nodes[1]], resources: [...teachers, course] },
           history: [
             ...project.history,
             { question: payload.question, id: crypto.randomUUID(), answer: '請確認尺寸', claims: [{text:'規格來自課程說明',sources:[course]}], citations: [] },
@@ -246,10 +270,36 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('#r-people').getByRole('button',{name:'找隊友',exact:true}).click();
   const partners = page.locator('#wb-matching');
+  await partners.getByText('符合技能：Arduino',{exact:true}).waitFor();
+  assert.equal(await partners.getByLabel('每週至少可投入幾小時').inputValue(),'2');
+  await partners.getByLabel('需要的技能').fill('財務分析');
   await partners.getByRole('button',{name:'搜尋開放合作的同學'}).click();
+  const financeCard = partners.getByRole('listitem').filter({has:page.getByText('財務分析',{exact:true})});
+  assert.ok(await financeCard.getByRole('button',{name:'條件不符'}).isDisabled());
+  for(const width of [1280, 390]){
+    await page.setViewportSize({width,height:850});
+    const tops = await financeCard.locator('.mt-skill-time span').evaluateAll(spans=>spans.map(s=>s.getBoundingClientRect().top));
+    assert.equal(tops.length,2);
+    assert.ok(Math.abs(tops[0]-tops[1])<2,'技能和每週時數應在同一列');
+  }
+  await page.setViewportSize({width:1280,height:850});
+  await partners.getByLabel('需要的技能').fill('Arduino');
+  await partners.getByRole('button',{name:'搜尋開放合作的同學'}).click();
+  await partners.getByRole('button',{name:'刊登招募到布告欄'}).waitFor();
   await partners.getByRole('button',{name:'邀請合作'}).click();
+  const inviteDialog = page.getByRole('dialog',{name:/邀請 /});
+  for (const width of [390,1280]){
+    await page.setViewportSize({width,height:850});
+    const box = await inviteDialog.boundingBox();
+    const field = await inviteDialog.getByLabel('邀請訊息').boundingBox();
+    const send = await inviteDialog.getByRole('button',{name:'送出邀請'}).boundingBox();
+    assert.ok(field.x>=box.x && field.x+field.width<=box.x+box.width && send.y>=field.y+field.height);
+  }
   await page.getByRole('dialog').getByRole('button',{name:'送出邀請'}).click();
   await partners.getByRole('button',{name:'等待對方回覆'}).waitFor();
+  await partners.getByRole('button',{name:'接受申請'}).click();
+  await partners.getByText('已接受',{exact:true}).waitFor();
+  assert.equal(application.status,'accepted');
   assert.equal(inbox[0].status,'accepted');
   await partners.getByRole('button',{name:'收起找隊友'}).click();
   const courseCard = page.locator('#r-learn .wb-item').filter({hasText:course.name});
@@ -327,13 +377,27 @@ try {
   await page.getByRole('button', {name:'瀏覽校園軟體'}).click();
   const software = page.getByRole('dialog', {name:'中央大學校園軟體'});
   await software.getByText('研究與應用', {exact:true}).click();
-  const matlab = software.getByRole('listitem').filter({has: software.getByRole('heading', {name:'MATLAB', exact:true})});
+  const matlab = software.getByRole('listitem').filter({has: page.getByRole('heading', {name:'MATLAB', exact:true})});
   assert.equal(await matlab.getByRole('link', {name:'查看來源'}).getAttribute('href'), 'https://software.ncu.edu.tw/softwareList');
   await matlab.getByRole('button', {name:'詢問 AI'}).click();
   await page.getByRole('button', {name:'MATLAB ×'}).waitFor();
   await page.getByRole('button', {name:'這項資源怎麼用？'}).click();
   await page.getByText('請至中大軟體清單確認 MATLAB 授權。', {exact:true}).waitFor();
   const menuButton = page.getByRole('button', {name:/個人選單/}).first();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'刊登到布告欄',exact:true}).click();
+  await page.getByRole('button',{name:'前往布告欄查看',exact:true}).click();
+  const withdraw=page.getByRole('button',{name:'撤下刊登'});
+  page.once('dialog',dialog=>dialog.dismiss());
+  await withdraw.click();
+  assert.equal(listing.published,true);
+  page.once('dialog',dialog=>dialog.accept());
+  await withdraw.click();
+  await withdraw.waitFor({state:'detached'});
+  assert.equal(listing.published,false);
+  assert.equal(project.id,listing.project_id);
+  await page.reload();
+  await page.getByText('找不到符合條件的專案',{exact:true}).waitFor();
   await menuButton.click();
   await page.getByRole('menuitem', {name:'刪除專案…'}).click();
   const remove = page.getByRole('menuitem',{name:/^刪除「/});

@@ -104,6 +104,7 @@ function Workspace({ session }: { session: Session }) {
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const deleted = useRef(new Set<string>());
+  const postsVersion = useRef(0);
   const [stage,setStage] = useState('');
   const [collaborations,setCollaborations] = useState<Collaboration[]>([]);
   const [invites, setInvites] = useState<Invitation[]>([]);
@@ -131,10 +132,11 @@ function Workspace({ session }: { session: Session }) {
       .maybeSingle();
     const stored = parseProfile(record.data?.profile);
     if (stored) setProfile(stored);
+    const version = ++postsVersion.current;
     const published = await cloud
       .from('campus_posts')
-      .select('project_id,owner_id,card');
-    if (published.data)
+      .select('project_id,owner_id,card').eq('published',true);
+    if (published.data && version === postsVersion.current)
       setPosts(
         published.data.filter(p => !deleted.current.has(p.project_id)).map((p) => ({
           ...p.card,
@@ -300,10 +302,18 @@ function Workspace({ session }: { session: Session }) {
         .from('campus_posts')
         .upsert({
           project_id: project.id,
+          published: true,
           card: { ...card, id: project.id, mine: false },
         });
       if (error) throw Error('刊登失敗，請重試');
       await load();
+    },
+    async unpublish(projectId) {
+      const {error,data} = await cloud.from('campus_posts').update({published:false})
+        .eq('project_id',projectId).eq('owner_id',user.id).select('project_id').maybeSingle();
+      if(error || !data) throw Error('無法撤下刊登，請確認這是你發布的專案後再試一次。');
+      postsVersion.current++;
+      setPosts(rows=>rows.filter(row=>row.id!==projectId));
     },
     async contact(project_id, kind, message) {
       const { error } = await cloud

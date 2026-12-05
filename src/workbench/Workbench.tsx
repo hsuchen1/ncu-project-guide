@@ -819,7 +819,7 @@ function WorkbenchBody({ hidden, onNavigate }: { hidden: boolean; onNavigate: (p
           <p>校方的 VMware Horizon Client 對應舊版 VDI 服務，該服務已於 2026 年 8 月 31 日停止。 <a href="https://www.cc.ncu.edu.tw/p/406-1033-11257%2Cr19.php?Lang=zh-tw" target="_blank" rel="noopener noreferrer">查看計中公告</a></p>
         </Modal>}
 
-        {live?.project && matchingOpen && <PartnerPanel target={inviteTarget} clearTarget={()=>setInviteTarget(undefined)} onClose={()=>{setInviteTarget(undefined);setMatchingOpen(false);scrollToTarget('people');}}/>}
+        {live?.project && matchingOpen && <PartnerPanel key={live.project.id} target={inviteTarget} clearTarget={()=>setInviteTarget(undefined)} onPublish={publish} onOpenBoard={()=>openBoard(publishedPostId)} onClose={()=>{setInviteTarget(undefined);setMatchingOpen(false);scrollToTarget('people');}}/>}
         {s.matching && matchingOpen && <MatchingPanel matching={s.matching} flashing={flashKey === 'matching'} onClose={() => { setMatchingOpen(false); scrollToTarget('people'); }} onOpenBoard={() => openBoard(publishedPostId)} />}
       </div>
 

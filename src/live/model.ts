@@ -28,6 +28,7 @@ export type Resource = {
   checkedAt?: string;
 };
 type Plan = {
+  matching?: { skills: string[]; minHours: number; startDate?: string; endDate?: string };
   evidence?: string;
   targetApproach?: 'fast' | 'durable';
   approaches?: {
@@ -86,6 +87,7 @@ export const LiveContext = createContext<null | {
   patchWorkflow: (fields: NonNullable<Project['workflow']>) => Promise<void>;
   posts: BulletinProject[];
   publish: (card: BulletinProject) => Promise<void>;
+  unpublish: (id: string) => Promise<void>;
   contact: (
     id: string,
     kind: 'apply' | 'contact',

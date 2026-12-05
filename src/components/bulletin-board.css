@@ -122,6 +122,12 @@
 .application-form label > span { margin-left: 8px; font-size: 11px; font-weight: 400; color: #776f64; }
 .application-form input, .application-form textarea { display: block; width: 100%; min-height: 44px; height: auto; margin-top: 8px; padding: 12px; font: 15px/1.6 var(--font-sans); color: var(--ink); background: #fffcf8; border: 1px solid #a1988b; border-radius: 3px; }
 .application-form textarea { resize: vertical; min-height: 100px; }
+.board-dialog.partner-invite-dialog { width: min(34rem, calc(100vw - 24px)); }
+.partner-invite-dialog .dialog-document { padding: clamp(18px, 4vw, 30px); }
+.partner-invite-dialog .application-form textarea { box-sizing: border-box; min-height: 6rem; }
+.partner-invite-dialog .invite-sharing-note { display: flex; align-items: baseline; gap: 8px; margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.partner-invite-dialog .invite-sharing-note svg { flex: none; align-self: flex-start; margin-top: 2px; }
+.partner-invite-dialog .dialog-actions { justify-content: flex-end; margin-top: 18px; padding-top: 14px; }
 .application-form input:focus-visible, .application-form textarea:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 
 @media (max-width: 1100px) {

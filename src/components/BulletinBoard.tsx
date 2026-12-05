@@ -63,6 +63,20 @@ export default function BulletinBoard({ hidden, onNavigate }: { hidden: boolean;
   const [modal, setModal] = useState<ActiveModal>(null);
   const [pending, setPending] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState('');
+  const [withdrawing, setWithdrawing] = useState<string>();
+  async function withdraw(project: BulletinProject) {
+    if (!live || !project.mine || withdrawing) return;
+    if (!window.confirm(`從布告欄撤下「${project.title}」？工作台專案與既有合作紀錄會保留，之後可以重新刊登。`)) return;
+    setWithdrawing(project.id);
+    try {
+      await live.unpublish(project.id);
+      setToast('已從布告欄撤下，可在「我的專案」開啟工作台。');
+    } catch (e) {
+      setToast(e instanceof Error ? e.message : '撤下失敗，請再試一次。');
+    } finally {
+      setWithdrawing(undefined);
+    }
+  }
   useEffect(() => {
     if (!toast) return;
     const timeout = window.setTimeout(() => setToast(''), 4500);
@@ -133,7 +147,7 @@ export default function BulletinBoard({ hidden, onNavigate }: { hidden: boolean;
         </div>
         <BoardFilters projects={boardProjects} filter={filter} onFilter={setFilter} resFilter={resFilter} onResFilter={setResFilter} search={search} onSearch={setSearch} />
         <span className="sr-only" role="status">目前顯示 {projects.length} 個專案</span>
-        <div className="project-grid">{projects.map(project => <ProjectCard key={project.id} project={project} pending={pending.has(project.id)} saved={hasTodo(`board-${project.id}`)} highlighted={highlightedBoardId === project.id} onDetail={() => setModal({ kind: 'detail', project })} onApply={() => apply(project)} onSave={() => save(project)} onContact={() => openContact(project)} onOpenWorkbench={signedIn && project.mine && onNavigate ? () => openWorkbench(project) : undefined} />)}</div>
+        <div className="project-grid">{projects.map(project => <ProjectCard key={project.id} project={project} pending={pending.has(project.id)} saved={hasTodo(`board-${project.id}`)} highlighted={highlightedBoardId === project.id} withdrawing={!!withdrawing} onUnpublish={live && project.mine ? () => void withdraw(project) : undefined} onDetail={() => setModal({ kind: 'detail', project })} onApply={() => apply(project)} onSave={() => save(project)} onContact={() => openContact(project)} onOpenWorkbench={signedIn && project.mine && onNavigate ? () => openWorkbench(project) : undefined} />)}</div>
         {projects.length === 0 && <div className="board-empty"><p>找不到符合條件的專案</p><span>試試其他關鍵字，或重設篩選條件。</span><button className="board-button" type="button" onClick={() => { setFilter('all'); setResFilter('all'); setSearch(''); }}>顯示全部專案</button></div>}
         <footer className="board-footer"><span>IDEA / RESOURCE / COLLABORATION / EXPERIENCE</span><span>////&nbsp; NCU INNOVATION HUB</span></footer>
       </div>
