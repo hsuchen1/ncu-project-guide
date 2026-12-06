@@ -90,7 +90,18 @@
 
 ## 技術架構與目錄結構
 
-Google 版由 Supabase Auth 處理登入，Postgres 儲存專案、刊登與合作紀錄。前端呼叫 `workspace` Edge Function 進行 AI 規劃與校內資源查詢。AI 金鑰存放在 Supabase Edge Function Secrets。詳見[後端與 AI 整合說明](docs/backend-ai-integration.md)。
+### Google 登入版的資料流程
+
+| 使用者操作 | 請求如何處理 |
+| --- | --- |
+| 登入、重開專案 | Supabase Auth 完成 Google 登入。前端帶著登入憑證，透過 Supabase Data API 讀取自己的 `projects`。Postgres 的資料列層級安全性（RLS）限制可讀寫的資料。 |
+| 產生路徑、追問資源 | 前端將專案 ID、問題及選取的步驟或資源送到 `workspace` Edge Function。函式驗證使用者、檢查呼叫頻率，再依需求查詢 iTeacher、課程系統、校園資源目錄或開放合作的同學。OpenAI 根據候選資料產生回答，後端核對資源 ID 後儲存結果。 |
+| 調整或套用方案 | 正式路徑、待確認草案及對話分別保存在 `projects.plan`、`proposal` 和 `history`。使用者確認後才套用草案，更新時比對 `revision`，避免舊分頁覆蓋新版。 |
+| 找隊友、刊登與撤下 | 前端透過 Data API 與資料庫函式處理操作。`partner_profiles` 提供媒合資料，`private_profiles` 保存私人檔案。`invitations` 記錄邀請，`campus_requests` 記錄申請與聯絡，雙方同意後由 `my_collaborations()` 提供聯絡資料。撤下刊登只更新 `campus_posts.published`。 |
+
+`OPENAI_API_KEY` 由 Edge Function 從 Supabase Secrets 讀取。Google 登入回呼與金鑰設定見[後端與 AI 整合說明](docs/backend-ai-integration.md#啟用分支的雲端工作台)。
+
+### 前端
 
 - **前端框架**：React 19、TypeScript、Vite 6
 - **樣式與圖示**：原生 CSS 設計系統（六類資源色票與響應式排版）、Lucide React、本機 Noto Sans TC 可變字型
@@ -110,6 +121,23 @@ src/
 ├── state/                   # 探索狀態與跨視窗同步之工作台／媒合 Context
 └── data/                    # 中大公開資源資料集、專案情境與布告欄資料
 ```
+
+### 後端
+
+```text
+supabase/
+├── config.toml                # workspace 函式設定
+├── functions/
+│   ├── workspace/index.ts     # Deno 入口、身分驗證、AI 提示詞、查詢與專案寫回
+│   └── _shared/
+│       ├── ncu-search.mjs     # iTeacher 教師與公開信箱查詢、課程查詢與解析
+│       ├── catalog.json       # 整理過的校內外資源、來源網址與使用限制
+│       ├── software.json      # 校園軟體清單與授權說明
+│       └── plans.mjs          # 合併資源，驗證步驟順序與相依關係
+└── migrations/                # 依序建立資料表、RLS 政策、合作與名額核對函式
+```
+
+追查畫面送出的請求時，可從 [LiveWorkspace.tsx](src/live/LiveWorkspace.tsx) 看前端如何呼叫服務，再到 [workspace 函式](supabase/functions/workspace/index.ts) 找對應的 `action`。GitHub Pages 工作流程只建置並發布前端。後端函式與 SQL 遷移在 Supabase 分開部署。
 
 ---
 
