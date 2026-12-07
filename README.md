@@ -2,7 +2,7 @@
 
 結合國立中央大學校內公開資源、AI 實作路徑拆解與雙向隱私媒合的校園專案工作台。協助學生從一句構想或手邊現有器材出發，釐清方向、盤點校內外可行資源、找到合適隊友，並在結案後留下可傳承的經驗交接卡。
 
-- **線上網址**：https://zhanghsun.github.io/ncu-project-guide/
+- **線上網址**：https://ncu-start.vercel.app
 - **影片介紹**：https://youtu.be/ej3VHjFTBAs
 
 ---
